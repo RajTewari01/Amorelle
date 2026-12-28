@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 340" width="1020" height="340" role="img" aria-label="22,000 Times I Love You — 120 Languages 3D Flower Garden Masthead">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 340" width="1020" height="340" role="img" aria-label="22,000 Times I Love You — Next.js, Three.js, and Hardened WebAssembly Masthead">
   <defs>
     <pattern id="kumiko" width="24" height="24" patternUnits="userSpaceOnUse">
       <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#E2DDD3" stroke-width="0.7" opacity="0.55" />
@@ -14,20 +14,16 @@
     </linearGradient>
   </defs>
 
-  <!-- Outer Washi Sheet -->
   <rect x="0.5" y="0.5" width="1019" height="339" rx="10" fill="#FAF8F4" stroke="#D8D2C6" stroke-width="1" />
   <rect x="14" y="14" width="992" height="312" rx="6" fill="url(#washiWash)" stroke="#E2DDD3" stroke-width="1" />
 
-  <!-- Right Wing Kumiko + Minimalist Botanical Line Art -->
   <g transform="translate(684, 28)">
     <rect x="0" y="0" width="298" height="178" rx="6" fill="#F7F5F0" stroke="#E2DDD3" stroke-width="1" />
     <rect x="1" y="1" width="296" height="176" rx="5" fill="url(#kumiko)" opacity="0.55" />
 
-    <!-- Stylized 8-Petal Geometric Blossom -->
     <g transform="translate(149, 86)">
       <circle cx="0" cy="0" r="62" fill="none" stroke="#D8D2C6" stroke-width="0.9" stroke-dasharray="3 4" />
       <circle cx="0" cy="0" r="44" fill="none" stroke="#E2DDD3" stroke-width="0.8" />
-      <!-- Outer Washi Petals -->
       <ellipse cx="0" cy="-36" rx="13" ry="26" fill="#FFFFFF" stroke="#B83B2A" stroke-width="1.1" opacity="0.92" transform="rotate(0)" />
       <ellipse cx="0" cy="-36" rx="13" ry="26" fill="#FFFFFF" stroke="#D8D2C6" stroke-width="1" opacity="0.88" transform="rotate(45)" />
       <ellipse cx="0" cy="-36" rx="13" ry="26" fill="#FFFFFF" stroke="#B83B2A" stroke-width="1.1" opacity="0.92" transform="rotate(90)" />
@@ -36,61 +32,50 @@
       <ellipse cx="0" cy="-36" rx="13" ry="26" fill="#FFFFFF" stroke="#D8D2C6" stroke-width="1" opacity="0.88" transform="rotate(225)" />
       <ellipse cx="0" cy="-36" rx="13" ry="26" fill="#FFFFFF" stroke="#B83B2A" stroke-width="1.1" opacity="0.92" transform="rotate(270)" />
       <ellipse cx="0" cy="-36" rx="13" ry="26" fill="#FFFFFF" stroke="#D8D2C6" stroke-width="1" opacity="0.88" transform="rotate(315)" />
-      <!-- Inner Core -->
       <circle cx="0" cy="0" r="14" fill="#FAF8F4" stroke="#B83B2A" stroke-width="1.3" />
       <circle cx="0" cy="0" r="5" fill="#B83B2A" />
     </g>
 
-    <!-- Caption inside Right Plate -->
-    <text x="16" y="164" font-family="'SF Mono', Consolas, 'Liberation Mono', monospace" font-size="10" letter-spacing="1.2" fill="#78736A">6 SPECIES · 5 PALETTES · 1024PX CANVAS</text>
+    <text x="16" y="164" font-family="'SF Mono', Consolas, 'Liberation Mono', monospace" font-size="10" letter-spacing="1.1" fill="#78736A">NEXT.JS 16 · THREE.JS · HARDENED WASM</text>
   </g>
 
-  <!-- Hanko Vermilion Seal -->
   <g transform="translate(44, 34)">
     <rect x="0" y="0" width="44" height="44" rx="5" fill="#B83B2A" />
     <rect x="3" y="3" width="38" height="38" rx="3" fill="none" stroke="#FAF8F4" stroke-width="1" opacity="0.65" />
     <text x="22" y="30" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="700" fill="#FAF8F4">花</text>
   </g>
 
-  <!-- Eyebrow Label -->
-  <text x="104" y="51" font-family="'SF Mono', Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="600" letter-spacing="1.8" fill="#B83B2A">SINGLE-FILE THREE.JS r128 · WEBGL BOTANICAL STUDIO</text>
-  <text x="104" y="70" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#78736A">Zero-build HTML · Procedural Petal Typography · Real-Time Reel Video Exporter</text>
+  <text x="104" y="51" font-family="'SF Mono', Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.7" fill="#B83B2A">NEXT.JS · TYPESCRIPT · HARDENED WEBASSEMBLY</text>
+  <text x="104" y="70" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#78736A">Modular WebGL Botanical Engine · Private Gift Links · Docker &amp; CI/CD Verified</text>
 
-  <!-- Stepped Serif Masthead Title -->
   <text x="44" y="128" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" fill="#141413" letter-spacing="-0.5">22,000 Times <tspan font-style="italic" fill="#B83B2A">“I Love You”</tspan></text>
   <rect x="44" y="142" width="140" height="2.5" rx="1.25" fill="url(#vermilionAccent)" />
 
-  <!-- Lead Summary -->
-  <text x="44" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#4A4742">Interactive 3D flower garden and multi-species bouquet rendered across</text>
-  <text x="44" y="194" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#4A4742">procedural canvas textures, with live search in 120 languages and 9:16 WebM capture.</text>
+  <text x="44" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#4A4742">Personalized 3D flower garden &amp; bouquet with AssemblyScript WASM geometry kernels,</text>
+  <text x="44" y="194" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#4A4742">named gift links in 120 languages, 9:16 Reel video export, and single-file HTML archive.</text>
 
-  <!-- Hairline Divider Above Spec Strip -->
   <line x1="44" y1="224" x2="982" y2="224" stroke="#E2DDD3" stroke-width="1" />
 
-  <!-- Metric Column 1 -->
   <text x="44" y="256" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#141413">21,709+</text>
-  <text x="44" y="276" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#141413">Rendered Phrases</text>
-  <text x="44" y="293" font-family="'SF Mono', Consolas, monospace" font-size="10.5" fill="#78736A">Rose default · up to ~22K</text>
+  <text x="44" y="276" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#141413">Rendered Phrases</text>
+  <text x="44" y="293" font-family="'SF Mono', Consolas, monospace" font-size="10.5" fill="#78736A">120 languages · 6 species</text>
 
   <line x1="252" y1="238" x2="252" y2="300" stroke="#E2DDD3" stroke-width="1" />
 
-  <!-- Metric Column 2 -->
-  <text x="274" y="256" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#141413">120</text>
-  <text x="274" y="276" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#141413">World Languages</text>
-  <text x="274" y="293" font-family="'SF Mono', Consolas, monospace" font-size="10.5" fill="#78736A">Live filterable search drawer</text>
+  <text x="274" y="256" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#141413">13.3 KB</text>
+  <text x="274" y="276" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#141413">Hardened WASM</text>
+  <text x="274" y="293" font-family="'SF Mono', Consolas, monospace" font-size="10.5" fill="#78736A">13 compiled 3D kernels</text>
 
   <line x1="482" y1="238" x2="482" y2="300" stroke="#E2DDD3" stroke-width="1" />
 
-  <!-- Metric Column 3 -->
-  <text x="504" y="256" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#141413">6 · 5</text>
-  <text x="504" y="276" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#141413">Species &amp; Palettes</text>
-  <text x="504" y="293" font-family="'SF Mono', Consolas, monospace" font-size="10.5" fill="#78736A">Rose to Bouquet · Bloom 18–100%</text>
+  <text x="504" y="256" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" fill="#141413">Zero Map</text>
+  <text x="504" y="276" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#141413">Private Gift Links</text>
+  <text x="504" y="293" font-family="'SF Mono', Consolas, monospace" font-size="10.5" fill="#78736A">No .ts sourcemaps · /?g=...</text>
 
   <line x1="712" y1="238" x2="712" y2="300" stroke="#E2DDD3" stroke-width="1" />
 
-  <!-- Right Spec Plate -->
   <rect x="734" y="240" width="248" height="60" rx="6" fill="#F7F5F0" stroke="#D8D2C6" stroke-width="1" />
   <circle cx="752" cy="259" r="4" fill="#B83B2A" />
-  <text x="764" y="263" font-family="'SF Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#141413">REEL STUDIO EXPORT</text>
-  <text x="750" y="284" font-family="'SF Mono', Consolas, monospace" font-size="10.5" fill="#5E5B55">720×1280 · 16s WebM + Audio</text>
+  <text x="764" y="263" font-family="'SF Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#141413">CI/CD &amp; DOCKER READY</text>
+  <text x="750" y="284" font-family="'SF Mono', Consolas, monospace" font-size="10.5" fill="#5E5B55">Node 22 Alpine · Vercel CD</text>
 </svg>

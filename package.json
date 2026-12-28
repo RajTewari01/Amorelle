@@ -1,0 +1,32 @@
+{
+  "name": "love-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "22,000 Times I Love You — 120 Languages 3D Flower Garden & Personalized Gift Studio powered by Next.js, Three.js, and Hardened WebAssembly",
+  "scripts": {
+    "build:wasm": "node -e \"require('fs').mkdirSync('public/wasm',{recursive:true})\" && asc wasm/petal-kernel.ts -o public/wasm/flower_kernel.wasm --config wasm/tsconfig.json --optimizeLevel 3 --shrinkLevel 2 --noAssert --runtime stub",
+    "dev": "npm run build:wasm && next dev",
+    "build": "npm run build:wasm && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "test": "npm run build:wasm && tsx --test tests/giftCodec.test.ts tests/wasmKernel.test.ts"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.188.0",
+    "assemblyscript": "^0.28.21",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.5.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.3"
+  }
+}
