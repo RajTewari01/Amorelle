@@ -3,11 +3,8 @@ import type { BubbleThemeKey } from "@/types/garden";
 export interface BubbleThemeMeta {
   readonly key: BubbleThemeKey;
   readonly label: string;
-  readonly subtitle: string;
-  readonly swatchBg: string;
-  readonly swatchAccent: string;
-  readonly heartColors: readonly [string, string, string];
-  readonly sealGlyph: string;
+  readonly imageSrc?: string;
+  readonly aspectRatio?: string;
 }
 
 export const DEFAULT_GIFT_NOTE = '22,000 times "I love you" across every language.';
@@ -15,39 +12,31 @@ export const DEFAULT_GIFT_NOTE = '22,000 times "I love you" across every languag
 export const BUBBLE_THEMES: readonly BubbleThemeMeta[] = [
   {
     key: "washi",
-    label: "Washi Seal",
-    subtitle: "Kyoto paper & hanko",
-    swatchBg: "linear-gradient(145deg, #fbf7f0, #f1e9db)",
-    swatchAccent: "#b83b2a",
-    heartColors: ["#c43225", "#e11d48", "#fb7185"],
-    sealGlyph: "愛"
+    label: "Washi"
   },
   {
-    key: "rose",
-    label: "Rose Quartz",
-    subtitle: "Blush frosted glass",
-    swatchBg: "linear-gradient(145deg, #4b1232, #220617)",
-    swatchAccent: "#f472b6",
-    heartColors: ["#f472b6", "#fb7185", "#fbcfe8"],
-    sealGlyph: "♥"
+    key: "pink_bow",
+    label: "Pink Bow",
+    imageSrc: "/images/bubbles/bubble_1_pink_bow_tulips.png",
+    aspectRatio: "717 / 487"
   },
   {
-    key: "crimson",
-    label: "Velvet Crimson",
-    subtitle: "Burgundy silk & gold",
-    swatchBg: "linear-gradient(145deg, #590a1d, #1c0208)",
-    swatchAccent: "#fbbf24",
-    heartColors: ["#fb7185", "#f43f5e", "#fde047"],
-    sealGlyph: "♥"
+    key: "green_butterflies",
+    label: "Butterflies",
+    imageSrc: "/images/bubbles/bubble_2_green_butterflies.png",
+    aspectRatio: "675 / 280"
   },
   {
-    key: "midnight",
-    label: "Midnight Gold",
-    subtitle: "Noir satin & foil",
-    swatchBg: "linear-gradient(145deg, #1b1b24, #09090d)",
-    swatchAccent: "#e5c17b",
-    heartColors: ["#e5c17b", "#fb7185", "#fde68a"],
-    sealGlyph: "✦"
+    key: "purple_floral",
+    label: "Floral",
+    imageSrc: "/images/bubbles/bubble_3_purple_floral.png",
+    aspectRatio: "672 / 419"
+  },
+  {
+    key: "sketch_quote",
+    label: "Sketch",
+    imageSrc: "/images/bubbles/bubble_4_sketch_quote.png",
+    aspectRatio: "500 / 333"
   }
 ];
 

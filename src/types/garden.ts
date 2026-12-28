@@ -13,7 +13,12 @@ export type PaletteKey =
 
 export type AtmosphereKey = "obsidian" | "velvetNight" | "botanicalMoss" | "roseMist";
 
-export type BubbleThemeKey = "washi" | "rose" | "crimson" | "midnight";
+export type BubbleThemeKey =
+  | "washi"
+  | "pink_bow"
+  | "green_butterflies"
+  | "purple_floral"
+  | "sketch_quote";
 
 export type LanguageEntry = readonly [language: string, phrase: string];
 

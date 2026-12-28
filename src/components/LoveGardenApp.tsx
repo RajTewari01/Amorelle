@@ -351,14 +351,16 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
         </Link>
       </div>
 
-      {/* Top-Right: Single Compact Transparent Box (Language -> Number -> Phrase) */}
-      <header className="top-right-stats" aria-live="polite">
-        <div className="right-stat-box">
-          <div className="toast-lang">{showWords ? currentLang.lang : "Procedural"}</div>
-          <div className="right-count">{phraseCount.toLocaleString()}</div>
-          <div className="toast-text">{showWords ? currentLang.phrase : "Pure Sculpted Form"}</div>
-        </div>
-      </header>
+      {/* Top-Right: Single Compact Transparent Box (only when words are enabled) */}
+      {showWords ? (
+        <header className="top-right-stats" aria-live="polite">
+          <div className="right-stat-box">
+            <div className="toast-lang">{currentLang.lang}</div>
+            <div className="right-count">{phraseCount.toLocaleString()}</div>
+            <div className="toast-text">{currentLang.phrase}</div>
+          </div>
+        </header>
+      ) : null}
 
       {/* Personalized Custom Message Bubble + Rising Hearts */}
       {activeGift && !giftModalOpen && !reelOpen ? (

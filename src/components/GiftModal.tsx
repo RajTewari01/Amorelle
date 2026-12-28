@@ -32,6 +32,7 @@ export function GiftModal({
   const [palette, setPalette] = useState<PaletteKey>(activeGift?.palette ?? initialPalette);
   const [bubbleTheme, setBubbleTheme] = useState<BubbleThemeKey>(activeGift?.bubbleTheme ?? "washi");
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+  const [copiedFeedback, setCopiedFeedback] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!open) return null;
@@ -46,7 +47,7 @@ export function GiftModal({
       bubbleTheme
     });
     if (!normalized) {
-      setErrorMsg("Enter your partner's name first so the flower greets them.");
+      setErrorMsg("Please enter a name for the person receiving this flower.");
       return null;
     }
     setErrorMsg(null);
@@ -60,8 +61,10 @@ export function GiftModal({
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedUrl(shareUrl);
+      setCopiedFeedback(true);
     } catch {
       setCopiedUrl(shareUrl);
+      setCopiedFeedback(true);
     }
   };
 
@@ -73,173 +76,176 @@ export function GiftModal({
   };
 
   return (
-    <div className="gift-modal open" role="dialog" aria-modal="true" aria-label="Personalize Gift Link">
-      <div className="gift-card">
-        <div className="gift-header">
-          <div>
-            <div className="gift-title">Send a Personalized Bloom</div>
-            <div className="gift-subtitle">
-              Add their name &amp; get a private share link — zero code visible.
-            </div>
-          </div>
+    <div className="cu-gift-overlay" role="dialog" aria-modal="true" aria-label="Send a Gift">
+      <div className="cu-gift-sheet">
+        <header className="cu-gift-topbar">
+          <span className="cu-topbar-spacer" aria-hidden="true" />
+          <h2 className="cu-script-title cu-gift-title">Send a Gift</h2>
           <button
             type="button"
-            className="drawer-close"
+            className="cu-gift-close-btn"
             onClick={onClose}
-            aria-label="Close gift builder"
+            aria-label="Close"
           >
             ✕
           </button>
-        </div>
+        </header>
 
-        <div className="gift-form">
-          <label className="gift-field">
-            <span>Lover&apos;s Name *</span>
-            <input
-              type="text"
-              maxLength={40}
-              value={toName}
-              onChange={(e) => {
-                setToName(e.target.value);
-                setCopiedUrl(null);
-              }}
-              placeholder="e.g. Ananya"
-            />
-          </label>
-
-          <label className="gift-field">
-            <span>Your Name (optional)</span>
-            <input
-              type="text"
-              maxLength={40}
-              value={fromName}
-              onChange={(e) => {
-                setFromName(e.target.value);
-                setCopiedUrl(null);
-              }}
-              placeholder="e.g. Raj"
-            />
-          </label>
-
-          <label className="gift-field">
-            <span>Personal Note (optional)</span>
-            <input
-              type="text"
-              maxLength={140}
-              value={note}
-              onChange={(e) => {
-                setNote(e.target.value);
-                setCopiedUrl(null);
-              }}
-              placeholder='22,000 times "I love you" isn&apos;t enough.'
-            />
-          </label>
-
-          <div className="gift-row">
-            <label className="gift-field">
-              <span>Opening Flower</span>
-              <select
-                value={species}
+        <div className="cu-gift-body">
+          <div className="cu-card cu-gift-bento">
+            <label className="cu-gift-input-row">
+              <span className="cu-gift-label">For</span>
+              <input
+                type="text"
+                maxLength={40}
+                value={toName}
                 onChange={(e) => {
-                  const next = e.target.value as SpeciesKey;
-                  setSpecies(next);
-                  setPalette(SPECIES_META[next].defaultPalette);
+                  setToName(e.target.value);
                   setCopiedUrl(null);
+                  setCopiedFeedback(false);
                 }}
-              >
-                {SPECIES_ORDER.map((key) => (
-                  <option key={key} value={key}>
-                    {SPECIES_META[key].name}
-                  </option>
-                ))}
-              </select>
+                placeholder="Their name"
+              />
             </label>
 
-            <label className="gift-field">
-              <span>Color Palette</span>
-              <select
-                value={palette}
+            <label className="cu-gift-input-row">
+              <span className="cu-gift-label">From</span>
+              <input
+                type="text"
+                maxLength={40}
+                value={fromName}
                 onChange={(e) => {
-                  setPalette(e.target.value as PaletteKey);
+                  setFromName(e.target.value);
                   setCopiedUrl(null);
+                  setCopiedFeedback(false);
                 }}
-              >
-                {PALETTE_SWATCH_STYLES.map((item) => (
-                  <option key={item.key} value={item.key}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+                placeholder="Your name"
+              />
+            </label>
+
+            <label className="cu-gift-input-col">
+              <span className="cu-gift-label">Message</span>
+              <input
+                type="text"
+                maxLength={140}
+                value={note}
+                onChange={(e) => {
+                  setNote(e.target.value);
+                  setCopiedUrl(null);
+                  setCopiedFeedback(false);
+                }}
+                placeholder="Write a loving message…"
+              />
             </label>
           </div>
 
-          <div className="gift-field">
-            <span>Message Bubble Theme</span>
-            <div
-              className="gift-bubble-theme-grid"
-              role="radiogroup"
-              aria-label="Message Bubble Theme"
-            >
-              {BUBBLE_THEMES.map((item) => {
-                const selected = bubbleTheme === item.key;
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    className={`gift-theme-option${selected ? " selected" : ""}`}
-                    onClick={() => {
-                      setBubbleTheme(item.key);
-                      setCopiedUrl(null);
-                    }}
-                  >
-                    <span
-                      className="gift-theme-swatch"
-                      style={{ background: item.swatchBg }}
-                      aria-hidden="true"
+          <div className="cu-card cu-gift-bento">
+            <div className="cu-gift-select-grid">
+              <label className="cu-gift-input-col">
+                <span className="cu-gift-label">Flower</span>
+                <select
+                  value={species}
+                  onChange={(e) => {
+                    const next = e.target.value as SpeciesKey;
+                    setSpecies(next);
+                    setPalette(SPECIES_META[next].defaultPalette);
+                    setCopiedUrl(null);
+                    setCopiedFeedback(false);
+                  }}
+                >
+                  {SPECIES_ORDER.map((key) => (
+                    <option key={key} value={key}>
+                      {SPECIES_META[key].name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="cu-gift-input-col">
+                <span className="cu-gift-label">Color</span>
+                <select
+                  value={palette}
+                  onChange={(e) => {
+                    setPalette(e.target.value as PaletteKey);
+                    setCopiedUrl(null);
+                    setCopiedFeedback(false);
+                  }}
+                >
+                  {PALETTE_SWATCH_STYLES.map((item) => (
+                    <option key={item.key} value={item.key}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="cu-gift-input-col">
+              <span className="cu-gift-label">Message Bubble</span>
+              <div
+                className="cu-bubble-picker"
+                role="radiogroup"
+                aria-label="Message Bubble"
+              >
+                {BUBBLE_THEMES.map((item) => {
+                  const selected = bubbleTheme === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      className={`cu-bubble-chip${selected ? " selected" : ""}`}
+                      onClick={() => {
+                        setBubbleTheme(item.key);
+                        setCopiedUrl(null);
+                        setCopiedFeedback(false);
+                      }}
                     >
-                      <span
-                        className="gift-theme-swatch-seal"
-                        style={{ background: item.swatchAccent }}
-                      />
-                    </span>
-                    <span className="gift-theme-meta">
-                      <strong>{item.label}</strong>
-                      <small>{item.subtitle}</small>
-                    </span>
-                  </button>
-                );
-              })}
+                      <span className="cu-bubble-thumb" aria-hidden="true">
+                        {item.imageSrc ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={item.imageSrc} alt="" />
+                        ) : (
+                          <span className="cu-bubble-washi-thumb">愛</span>
+                        )}
+                      </span>
+                      <span className="cu-bubble-chip-label">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          <div className="gift-field">
-            <span>Live Message Bubble Preview</span>
-            <GiftMessageBubble
-              to={toName}
-              from={fromName}
-              note={note}
-              bubbleTheme={bubbleTheme}
-              mode="preview"
-            />
-          </div>
+          <GiftMessageBubble
+            to={toName}
+            from={fromName}
+            note={note}
+            bubbleTheme={bubbleTheme}
+            mode="preview"
+          />
 
-          {errorMsg ? <p className="gift-error">{errorMsg}</p> : null}
+          {errorMsg ? <p className="cu-gift-error">{errorMsg}</p> : null}
 
           {copiedUrl ? (
-            <div className="gift-copied-box">
-              <span>Ready to send! Link copied to clipboard:</span>
-              <input type="text" readOnly value={copiedUrl} onFocus={(e) => e.target.select()} />
+            <div className="cu-card cu-gift-copied-pill">
+              <input
+                type="text"
+                readOnly
+                value={copiedUrl}
+                aria-label="Gift share link"
+                onFocus={(e) => e.target.select()}
+              />
             </div>
           ) : null}
 
-          <div className="gift-actions">
-            <button type="button" className="ctrl-btn" onClick={handlePreview}>
-              Preview Gift View
+          <div className="cu-gift-actions">
+            <button type="button" className="cu-pill-btn cu-pill-secondary" onClick={handlePreview}>
+              Preview
             </button>
-            <button type="button" className="ctrl-btn reel-btn" onClick={handleCopyLink}>
-              {copiedUrl ? "Copy Link Again" : "Create & Copy Gift Link"}
+            <button type="button" className="cu-pill-btn cu-pill-primary" onClick={handleCopyLink}>
+              {copiedFeedback ? "Link Copied!" : "Copy Gift Link"}
             </button>
           </div>
         </div>

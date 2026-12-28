@@ -23,9 +23,10 @@ const VALID_PALETTES: ReadonlySet<string> = new Set<PaletteKey>([
 
 const VALID_BUBBLE_THEMES: ReadonlySet<string> = new Set<BubbleThemeKey>([
   "washi",
-  "rose",
-  "crimson",
-  "midnight"
+  "pink_bow",
+  "green_butterflies",
+  "purple_floral",
+  "sketch_quote"
 ]);
 
 export function sanitizeGiftText(input: unknown, maxLen: number): string {
