@@ -53,9 +53,9 @@ export const SPECIES_META: Record<SpeciesKey, SpeciesMetaConfig> = {
   bouquet: {
     name: "Bouquet",
     defaultPalette: "rose",
-    headTiltX: 0.22,
-    defaultRadiusDesktop: 14.6,
-    defaultRadiusMobile: 17.6,
-    headY: 0.34
+    headTiltX: 0.24,
+    defaultRadiusDesktop: 14.0,
+    defaultRadiusMobile: 17.0,
+    headY: 0.4
   }
 };

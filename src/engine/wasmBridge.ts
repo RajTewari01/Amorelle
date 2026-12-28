@@ -11,8 +11,7 @@ export const enum KernelKind {
   SunflowerLeaf = 9,
   LilyLeaf = 10,
   SakuraLeaf = 11,
-  PaperSheet = 12,
-  BouquetCone = 13
+  PaperSheet = 12
 }
 
 export interface FlowerWasmExports {

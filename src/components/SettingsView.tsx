@@ -21,7 +21,12 @@ interface SettingsViewProps {
   readonly giftToken: string | null;
 }
 
-const ATMOSPHERE_KEYS: readonly AtmosphereKey[] = ["washi", "shoji", "sand", "sumi"];
+const ATMOSPHERE_KEYS: readonly AtmosphereKey[] = [
+  "obsidian",
+  "velvetNight",
+  "botanicalMoss",
+  "roseMist"
+];
 
 export function SettingsView({ giftToken }: SettingsViewProps) {
   const settings = useSyncExternalStore(
@@ -42,8 +47,10 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
 
   const backHref = giftToken ? `/?g=${encodeURIComponent(giftToken)}` : "/";
   const bloomPct = Math.round(((settings.bloom - 0.18) / (1.0 - 0.18)) * 100);
-  const bgInfo = ATMOSPHERE_BACKGROUNDS[settings.atmosphere] ?? ATMOSPHERE_BACKGROUNDS.washi;
-  const isDarkPaper = Boolean(bgInfo.darkSurface);
+  const activePal = PALETTES[settings.palette ?? "rose"];
+  const pageBg =
+    ATMOSPHERE_BACKGROUNDS[settings.atmosphere].bg ||
+    `radial-gradient(circle at 24% 12%, ${activePal.midTone} 0%, ${activePal.baseDark} 36%, #040103 78%)`;
 
   const update = (patch: Partial<typeof settings>) => {
     saveGardenSettings({ ...settings, ...patch });
@@ -51,8 +58,12 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
 
   return (
     <main
-      className={`settings-page${isDarkPaper ? " sumi-mode" : ""}`}
-      style={{ background: bgInfo.bg }}
+      className="settings-page"
+      style={{
+        background: pageBg,
+        ["--accent" as string]: activePal.uiAccent,
+        ["--accent-glow" as string]: activePal.uiGlow
+      }}
     >
       <div className="settings-shell">
         <header className="settings-topbar">
@@ -73,10 +84,10 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
         </header>
 
         <section className="settings-hero">
-          <div className="header-eyebrow">WASHI GARDEN ATELIER</div>
-          <h1 className="settings-title">Camera, Color &amp; 120 Languages</h1>
+          <div className="header-eyebrow">GARDEN ATELIER</div>
+          <h1 className="settings-title">Camera, Color &amp; 120 Languages Settings</h1>
           <p className="settings-subtitle">
-            Configure Auto-Spin, Close-Up macro view, paper surface, all 9 botanical color palettes,
+            Configure Auto-Spin, Close-Up macro view, backdrop mood, all 9 botanical color themes,
             and browse or pin any of the 120 languages.
           </p>
         </section>
@@ -140,7 +151,7 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
           </div>
 
           <div className="settings-panel">
-            <div className="settings-panel-title">Washi Paper Surface</div>
+            <div className="settings-panel-title">Backdrop Atmosphere</div>
             <div className="atmosphere-grid">
               {ATMOSPHERE_KEYS.map((key) => {
                 const item = ATMOSPHERE_BACKGROUNDS[key];
@@ -152,7 +163,14 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
                     className={`atmosphere-card${isActive ? " active" : ""}`}
                     onClick={() => update({ atmosphere: key })}
                   >
-                    <span className="atmosphere-preview" style={{ background: item.bg }} />
+                    <span
+                      className="atmosphere-preview"
+                      style={{
+                        background:
+                          item.bg ||
+                          `radial-gradient(circle at 50% 45%, ${activePal.tipTone} 0%, ${activePal.baseDark} 85%)`
+                      }}
+                    />
                     <span className="atmosphere-label">{item.label}</span>
                   </button>
                 );
@@ -165,10 +183,10 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
           <div className="settings-panel-head-row">
             <div>
               <div className="settings-panel-title">
-                Botanical Color Themes ({PALETTE_SWATCH_STYLES.length} Palettes)
+                Botanical Color Themes ({PALETTE_SWATCH_STYLES.length} Curated Palettes)
               </div>
               <div className="settings-item-desc">
-                Select a multi-stop pigment palette for the 3D petals.
+                Select a multi-stop petal, glow, and lighting palette for your bloom.
               </div>
             </div>
             <button
@@ -189,9 +207,19 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
                   key={sw.key}
                   type="button"
                   className={`palette-card${isSelected ? " active" : ""}`}
+                  style={{
+                    borderColor: isSelected ? cfg.uiAccent : undefined,
+                    boxShadow: isSelected ? `0 8px 26px ${cfg.uiGlow}` : undefined
+                  }}
                   onClick={() => update({ palette: sw.key as PaletteKey })}
                 >
-                  <span className="palette-orb" style={{ background: sw.gradient }} />
+                  <span
+                    className="palette-orb"
+                    style={{
+                      background: sw.gradient,
+                      boxShadow: `0 0 18px ${cfg.uiGlow}`
+                    }}
+                  />
                   <span className="palette-card-copy">
                     <span className="palette-card-name">{sw.label}</span>
                     <span className="palette-card-note">{sw.toneNote}</span>

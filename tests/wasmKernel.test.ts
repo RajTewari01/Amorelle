@@ -27,8 +27,7 @@ describe("hardened WebAssembly botanical geometry kernel", () => {
       { kind: KernelKind.SunflowerLeaf, segU: 16, segV: 18, params: [1.32, 1.62] },
       { kind: KernelKind.LilyLeaf, segU: 10, segV: 18, params: [0.3, 1.72] },
       { kind: KernelKind.SakuraLeaf, segU: 12, segV: 16, params: [0.54, 1.24] },
-      { kind: KernelKind.PaperSheet, segU: 14, segV: 16, params: [2.4, 0.54, 2.55, 1.42, 0.16, 1] },
-      { kind: KernelKind.BouquetCone, segU: 72, segV: 24, params: [0.42, 1.9, 1.98, 1.05, 0.095, 9, 1] }
+      { kind: KernelKind.PaperSheet, segU: 14, segV: 16, params: [2.4, 0.54, 2.55, 1.42, 0.16, 1] }
     ];
 
     for (const c of cases) {

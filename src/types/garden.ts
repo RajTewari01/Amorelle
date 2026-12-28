@@ -11,7 +11,7 @@ export type PaletteKey =
   | "sapphire"
   | "violet";
 
-export type AtmosphereKey = "washi" | "shoji" | "sand" | "sumi";
+export type AtmosphereKey = "obsidian" | "velvetNight" | "botanicalMoss" | "roseMist";
 
 export type LanguageEntry = readonly [language: string, phrase: string];
 

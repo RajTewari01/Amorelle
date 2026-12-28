@@ -6,7 +6,7 @@ import { GiftModal } from "@/components/GiftModal";
 import { LanguageDrawer } from "@/components/LanguageDrawer";
 import { ReelStudioModal } from "@/components/ReelStudioModal";
 import { LANGUAGES } from "@/data/languages";
-import { ATMOSPHERE_BACKGROUNDS } from "@/data/palettes";
+import { PALETTES } from "@/data/palettes";
 import { SPECIES_META, SPECIES_ORDER } from "@/data/speciesMeta";
 import { GardenViewport } from "@/engine/gardenViewport";
 import { ReelEngine } from "@/engine/reelEngine";
@@ -62,7 +62,7 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   const [reelRecording, setReelRecording] = useState(false);
   const [reelTimer, setReelTimer] = useState("00:00 / 01:00");
   const [reelStatus, setReelStatus] = useState(
-    "Preview looping (1m) · Click Record & Export to save."
+    "Preview looping (1m) · Click Record & Export Video to save."
   );
   const [musicEnabled, setMusicEnabled] = useState(true);
   const [exportUrl, setExportUrl] = useState<string | null>(null);
@@ -139,8 +139,6 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
             },
             onBackgroundChange: (bg) => {
               document.body.style.background = bg;
-              const isDarkPaper = Boolean(ATMOSPHERE_BACKGROUNDS[latestSettings.atmosphere]?.darkSurface);
-              document.body.classList.toggle("sumi-paper", isDarkPaper);
             },
             onInteract: () => setHideHint(true),
             onReelTick: () => {
@@ -431,6 +429,7 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
             type="button"
             className="ctrl-btn"
             onClick={() => setGiftModalOpen(true)}
+            style={{ background: PALETTES[palette].uiGlow }}
           >
             {activeGift ? "Make Your Own" : "Send Gift"}
           </button>

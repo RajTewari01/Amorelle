@@ -557,59 +557,6 @@ function buildPaperSheet(): i32 {
   return vi;
 }
 
-function buildBouquetCone(): i32 {
-  const segU: i32 = 72;
-  const segV: i32 = 24;
-  const rWaist = p(0);
-  const rRim = p(1);
-  const hBase = p(2);
-  const backLift = p(3);
-  const pleatAmp = p(4);
-  const pleatFreq = p(5);
-  const dirY = p(6) === 0.0 ? 1.0 : p(6);
-
-  let vi: i32 = 0;
-  for (let iv: i32 = 0; iv <= segV; iv++) {
-    const v = <f64>iv / <f64>segV;
-    const flareCurve = Math.pow(v, 0.82);
-    const vSin = Math.sin(v * Math.PI * 0.88);
-    const vRim = Math.pow(v, 1.35);
-    const lum = 0.68 + 0.38 * Math.pow(v, 0.55);
-
-    for (let iu: i32 = 0; iu <= segU; iu++) {
-      const uNorm = <f64>iu / <f64>segU;
-      const theta = uNorm * Math.PI * 2.0;
-      const cosT = Math.cos(theta);
-      const sinT = Math.sin(theta);
-
-      // Smooth periodic asymmetry: 0 at front (+Z), 1 at back (-Z)
-      const backFactor = 0.5 * (1.0 - cosT);
-      // 5 soft couture overlapping sheet crests around the upper rim (periodic across seam)
-      const crestWave =
-        dirY > 0.0
-          ? 0.14 * Math.pow(Math.abs(Math.sin(theta * 2.5 + 0.25)), 1.35) * vRim
-          : 0.03 * Math.abs(Math.sin(theta * 3.5)) * vRim;
-
-      const pleat = pleatAmp * Math.sin(theta * pleatFreq) * vSin;
-      const baseRadius = rWaist + (rRim - rWaist) * flareCurve;
-      const radius = baseRadius + (dirY > 0.0 ? 0.2 * backFactor * v : 0.0) + pleat;
-
-      const heightTotal =
-        dirY > 0.0
-          ? hBase + backLift * Math.pow(backFactor, 1.12) + crestWave
-          : hBase + crestWave;
-
-      const x = radius * sinT;
-      const y = dirY * v * heightTotal;
-      const z = radius * cosT;
-
-      // v=1 maps to canvas top (champagne-gold foil rim via Three.js flipY), v=0 maps to shadowed waist
-      writeVertex(vi++, x, y, z, uNorm, v, lum, lum, lum);
-    }
-  }
-  return vi;
-}
-
 // Single numeric dispatch entrypoint so internal botanical formulas stay opaque inside WASM binary
 export function run(kind: i32): i32 {
   switch (kind) {
@@ -626,7 +573,6 @@ export function run(kind: i32): i32 {
     case 10: return buildLilyLeaf();
     case 11: return buildSakuraLeaf();
     case 12: return buildPaperSheet();
-    case 13: return buildBouquetCone();
     default: return 0;
   }
 }

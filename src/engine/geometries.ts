@@ -165,26 +165,6 @@ export function createFoldedPaperSheetGeo(
   ]);
 }
 
-export function createBouquetConeGeo(
-  rWaist: number,
-  rRim: number,
-  hBase: number,
-  backLift: number,
-  pleatAmp: number,
-  pleatFreq: number,
-  dirY = 1
-): THREE.BufferGeometry {
-  return buildGeometryFromKernel(KernelKind.BouquetCone, 72, 24, [
-    rWaist,
-    rRim,
-    hBase,
-    backLift,
-    pleatAmp,
-    pleatFreq,
-    dirY
-  ]);
-}
-
 export function createReceptacleGeometry(
   topRadius: number,
   neckRadius: number,
