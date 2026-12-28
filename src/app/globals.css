@@ -97,7 +97,7 @@ body {
   height: 20px;
 }
 
-/* Top-Right: Rendered Count + Cycling "I Love You" in 120 Languages */
+/* Top-Right: Small Transparent Glass Box (Language -> Number -> Phrase) */
 .top-right-stats {
   position: fixed;
   top: 20px;
@@ -106,83 +106,62 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 8px;
+  gap: 6px;
   text-align: right;
-  max-width: min(320px, calc(100vw - 88px));
+  max-width: min(250px, calc(100vw - 84px));
   pointer-events: none;
 }
 
 .right-gift-tag {
-  padding: 4px 11px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.11);
-  border: 1px solid rgba(255, 210, 232, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 210, 232, 0.22);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: #ffe6f2;
 }
 
-.right-count-row {
+.right-stat-box {
+  background: rgba(20, 14, 19, 0.34);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 11px 15px;
+  min-width: 144px;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
 }
 
-.right-count {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.7rem, 3.6vw, 2.55rem);
-  font-weight: 700;
-  line-height: 0.96;
-  letter-spacing: -0.02em;
-  color: #ffe6f2;
-  text-shadow: 0 4px 24px rgba(244, 63, 142, 0.35);
-}
-
-.right-count-sub {
-  margin-top: 4px;
-  font-size: clamp(0.75rem, 1.3vw, 0.88rem);
-  color: var(--muted);
-}
-
-.right-count-sub strong {
-  color: #fbcfe8;
-  font-weight: 500;
-}
-
-.right-lang-pill {
-  background: rgba(24, 24, 28, 0.48);
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  border-radius: 14px;
-  padding: 9px 13px;
-  text-align: right;
-  max-width: 100%;
-}
-
 .toast-lang {
-  font-size: 0.66rem;
+  font-size: 0.65rem;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: var(--accent);
   font-weight: 600;
 }
 
-.toast-text {
-  margin-top: 2px;
+.right-count {
+  margin: 4px 0 3px;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 1rem;
-  color: #ffffff;
-  word-break: break-word;
+  font-size: clamp(1.65rem, 3.2vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff5fa;
+  text-shadow: 0 4px 20px rgba(244, 63, 142, 0.3);
 }
 
-.right-gift-note {
+.toast-text {
   font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-size: 0.8rem;
-  color: rgba(255, 228, 242, 0.84);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+  font-size: 0.96rem;
+  color: #ffe6f2;
+  word-break: break-word;
 }
 
 /* Header Eyebrow shared with /settings */

@@ -343,28 +343,20 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
         </Link>
       </div>
 
-      {/* Top-Right: Rendered Number & Cycling "I Love You" in 120 Languages */}
+      {/* Top-Right: Single Compact Transparent Box (Language -> Number -> Phrase) */}
       <header className="top-right-stats" aria-live="polite">
         {activeGift ? (
           <div className="right-gift-tag">
             For {activeGift.to}
-            {activeGift.from ? ` · From ${activeGift.from}` : ""}
+            {activeGift.from ? ` · ${activeGift.from}` : ""}
           </div>
         ) : null}
 
-        <div className="right-count-row">
-          <div className="right-count">{phraseCount.toLocaleString()}</div>
-          <div className="right-count-sub">
-            times <strong>“I love you”</strong> · {SPECIES_META[species].name}
-          </div>
-        </div>
-
-        <div className="right-lang-pill">
+        <div className="right-stat-box">
           <div className="toast-lang">{currentLang.lang}</div>
+          <div className="right-count">{phraseCount.toLocaleString()}</div>
           <div className="toast-text">{currentLang.phrase}</div>
         </div>
-
-        {activeGift?.note ? <p className="right-gift-note">“{activeGift.note}”</p> : null}
       </header>
 
       {/* Bottom Controls Stack */}
