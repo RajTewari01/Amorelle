@@ -130,12 +130,13 @@ body {
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  padding: 11px 15px;
-  min-width: 144px;
-  max-width: 100%;
-  display: flex;
+  padding: 10px 15px;
+  width: fit-content;
+  max-width: calc(100vw - 84px);
+  display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
+  transition: width 0.25s ease, padding 0.25s ease;
 }
 
 .toast-lang {
@@ -144,16 +145,18 @@ body {
   letter-spacing: 0.14em;
   color: var(--accent);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .right-count {
   margin: 4px 0 3px;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.65rem, 3.2vw, 2.3rem);
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
   color: #fff5fa;
+  white-space: nowrap;
   text-shadow: 0 4px 20px rgba(244, 63, 142, 0.3);
 }
 

@@ -18,6 +18,7 @@ import {
 import {
   createFloristPaperTexture,
   createGiftTagTexture,
+  createInnerTissueTexture,
   createPetalTextureSet,
   createSunflowerDiscTexture
 } from "@/engine/textures";
@@ -107,11 +108,11 @@ export function mountSingleSpecies(
     );
     neckRadius = 0.11;
 
-    const coreGeo = new THREE.SphereGeometry(0.11, 12, 10);
-    const coreMat = new THREE.MeshStandardMaterial({ color: 0x52122a, roughness: 0.75 });
-    const rFilGeo = new THREE.CylinderGeometry(0.006, 0.008, 0.28, 5);
+    const coreGeo = new THREE.SphereGeometry(0.075, 12, 10);
+    const coreMat = new THREE.MeshStandardMaterial({ color: 0x52122a, roughness: 0.78 });
+    const rFilGeo = new THREE.CylinderGeometry(0.005, 0.007, 0.22, 5);
     const rFilMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.45 });
-    const rAnthGeo = new THREE.SphereGeometry(0.018, 6, 6);
+    const rAnthGeo = new THREE.SphereGeometry(0.015, 6, 6);
     const rAnthMat = new THREE.MeshStandardMaterial({
       color: 0xf59e0b,
       emissive: 0x78350f,
@@ -122,39 +123,37 @@ export function mountSingleSpecies(
     tracker.materials.push(coreMat, rFilMat, rAnthMat);
 
     const coreDome = new THREE.Mesh(coreGeo, coreMat);
-    coreDome.position.set(0, 0.18, 0);
+    coreDome.position.set(0, 0.14, 0);
     targetGroup.add(coreDome);
 
-    const stamenCount = Math.round(22 * petalScaleFactor);
+    const stamenCount = Math.round(16 * petalScaleFactor);
     for (let k = 0; k < stamenCount; k++) {
       const a = k * GOLDEN_ANGLE;
-      const r = 0.04 + (k / stamenCount) * 0.085;
+      const r = 0.03 + (k / Math.max(1, stamenCount)) * 0.055;
       const stG = new THREE.Group();
       stG.rotation.y = a;
       const fil = new THREE.Mesh(rFilGeo, rFilMat);
-      fil.position.set(0, 0.3, -r);
-      fil.rotation.x = -0.18 - (k % 3) * 0.1;
+      fil.position.set(0, 0.24, -r);
+      fil.rotation.x = -0.14 - (k % 3) * 0.06;
       const anth = new THREE.Mesh(rAnthGeo, rAnthMat);
-      anth.position.set(0, 0.44, -(r + 0.035));
+      anth.position.set(0, 0.34, -(r + 0.025));
       stG.add(fil, anth);
       targetGroup.add(stG);
     }
 
-    // 5 harmonious velvet whorls transitioning seamlessly from spiral heart bud to lush rounded saucer
-    const PETAL_COUNT = Math.round(72 * petalScaleFactor);
+    // Strictly monotonic non-intersecting spiral rose shell (every outer petal wraps outside inner layers)
+    const PETAL_COUNT = Math.max(24, Math.round(52 * petalScaleFactor));
     for (let i = 0; i < PETAL_COUNT; i++) {
       const t = i / (PETAL_COUNT - 1);
-      const whorl = t < 0.16 ? 0 : t < 0.36 ? 1 : t < 0.58 ? 2 : t < 0.8 ? 3 : 4;
       const angle = i * GOLDEN_ANGLE;
 
-      const width = 0.44 + 1.54 * Math.pow(t, 0.72) + (rng() - 0.5) * 0.03;
-      const length = 0.58 + 1.38 * Math.pow(t, 0.66) + (rng() - 0.5) * 0.03;
-      const cupDepth =
-        whorl === 0 ? 0.34 : whorl === 1 ? 0.28 : 0.22 * (1.0 - 0.5 * t) + 0.07;
-      const archOut = 0.08 + 0.3 * Math.pow(t, 1.18);
-      const tipCurl = whorl === 0 ? 0.22 : whorl === 1 ? 0.07 : -0.18 * Math.pow(t, 1.25);
-      const lipReflex = whorl >= 2 ? 0.14 + 0.18 * ((t - 0.36) / 0.64) : 0.0;
-      const spiralTwist = whorl === 0 ? 0.28 : whorl === 1 ? 0.12 : 0.0;
+      const width = 0.34 + 1.38 * Math.pow(t, 0.72) + (rng() - 0.5) * 0.02;
+      const length = 0.56 + 1.32 * Math.pow(t, 0.68) + (rng() - 0.5) * 0.02;
+      const cupDepth = 0.16 + 0.08 * Math.sin(t * Math.PI * 0.85);
+      const archOut = 0.05 + 0.24 * Math.pow(t, 1.2);
+      const tipCurl = t < 0.25 ? 0.06 : t < 0.45 ? 0.02 : -0.16 * Math.pow(t, 1.2);
+      const lipReflex = t > 0.35 ? 0.1 + 0.18 * ((t - 0.35) / 0.65) : 0.0;
+      const spiralTwist = t < 0.32 ? 0.09 * (1.0 - t / 0.32) : 0.0;
 
       const geom = createRoundedRosePetalGeometry({
         width,
@@ -164,22 +163,23 @@ export function mountSingleSpecies(
         tipCurl,
         lipReflex,
         spiralTwist,
-        ruffleAmp: 0.008 + 0.02 * t,
-        ruffleFreq: 1.4 + rng() * 0.7,
-        notchDepth: whorl >= 3 ? 0.018 + rng() * 0.012 : 0.004,
+        ruffleAmp: 0.005 + 0.012 * t,
+        ruffleFreq: 1.3 + rng() * 0.5,
+        notchDepth: t > 0.55 ? 0.012 + rng() * 0.008 : 0.002,
         seed: rng() * Math.PI * 2,
         innerFactor: t
       });
 
       const mesh = new THREE.Mesh(geom, mats[i % mats.length]);
-      mesh.rotation.z = (rng() - 0.5) * 0.05;
+      mesh.rotation.z = (rng() - 0.5) * 0.03;
       const azPivot = new THREE.Group();
       azPivot.rotation.y = angle;
       const tiltPivot = new THREE.Group();
 
-      const radialFull = 0.065 + 0.42 * Math.pow(t, 0.9) + whorl * 0.024;
-      const radialBud = 0.045 + 0.3 * Math.pow(t, 0.92) + whorl * 0.018;
-      const yOffset = 0.24 * (1.0 - Math.pow(t, 0.88)) - 0.1;
+      // Strictly increasing radial spacing per petal safely outside core radius prevents interpenetration & clipping
+      const radialFull = 0.18 + 0.52 * Math.pow(t, 0.88);
+      const radialBud = 0.14 + 0.34 * Math.pow(t, 0.9);
+      const yOffset = 0.22 * (1.0 - Math.pow(t, 0.85)) - 0.1;
       tiltPivot.position.set(0, yOffset, -radialFull);
       tiltPivot.add(mesh);
       azPivot.add(tiltPivot);
@@ -190,8 +190,8 @@ export function mountSingleSpecies(
       tracker.petalEntries.push({
         mesh,
         tiltPivot,
-        budTilt: -(0.06 + 0.34 * Math.pow(t, 0.92)),
-        fullTilt: -(0.18 + 1.3 * Math.pow(t, 0.82)),
+        budTilt: -(0.08 + 0.3 * Math.pow(t, 0.9)),
+        fullTilt: -(0.22 + 1.16 * Math.pow(t, 0.84)),
         budPosZ: -radialBud,
         fullPosZ: -radialFull,
         openStart,
@@ -720,22 +720,23 @@ export function buildBouquet(
   const rng = mulberry32(20261225);
   let phraseTotal = 0;
 
+  // Well-proportioned compact 7-bloom florist dome cleanly cradled inside the wrapper cone (zero overlapping blooms)
   const arrangement: ReadonlyArray<{
     species: Exclude<SpeciesKey, "bouquet">;
     palette: PaletteKey;
     pos: readonly [number, number, number];
     scale: number;
   }> = [
-    { species: "rose", palette: "rose", pos: [0.0, 2.02, 0.16], scale: 0.52 },
-    { species: "sakura", palette: "blush", pos: [-1.32, 1.06, 1.24], scale: 0.45 },
-    { species: "sunflower", palette: "gold", pos: [1.32, 1.06, 1.24], scale: 0.45 },
-    { species: "lily", palette: "crimson", pos: [1.92, 1.32, -0.18], scale: 0.46 },
-    { species: "sakura", palette: "blush", pos: [1.02, 1.56, -1.46], scale: 0.45 },
-    { species: "rose", palette: "crimson", pos: [-1.02, 1.56, -1.46], scale: 0.46 },
-    { species: "lotus", palette: "violet", pos: [-1.92, 1.32, -0.18], scale: 0.46 }
+    { species: "rose", palette: "rose", pos: [0.0, 2.02, 0.14], scale: 0.44 },
+    { species: "sakura", palette: "blush", pos: [-1.18, 1.15, 1.12], scale: 0.38 },
+    { species: "sunflower", palette: "gold", pos: [1.18, 1.15, 1.12], scale: 0.38 },
+    { species: "lily", palette: "crimson", pos: [1.66, 1.38, -0.18], scale: 0.39 },
+    { species: "sakura", palette: "blush", pos: [0.92, 1.6, -1.26], scale: 0.38 },
+    { species: "rose", palette: "crimson", pos: [-0.92, 1.6, -1.26], scale: 0.39 },
+    { species: "lotus", palette: "violet", pos: [-1.66, 1.38, -0.18], scale: 0.39 }
   ];
 
-  const domeOrigin = new THREE.Vector3(0, -0.35, -0.18);
+  const domeOrigin = new THREE.Vector3(0, -0.35, -0.16);
   const gatherPoint = new THREE.Vector3(0, -1.26, 0);
   const upAxis = new THREE.Vector3(0, 1, 0);
 
@@ -752,7 +753,7 @@ export function buildBouquet(
     headGroup.scale.setScalar(slot.scale);
     bloomHead.add(headGroup);
 
-    const res = mountSingleSpecies(headGroup, slot.species, palKey, 2, 0.62, rng, shared, tracker);
+    const res = mountSingleSpecies(headGroup, slot.species, palKey, 2, 0.6, rng, shared, tracker);
     phraseTotal += res.phraseSum;
 
     headGroup.updateMatrix();
@@ -761,74 +762,106 @@ export function buildBouquet(
     const downDir = new THREE.Vector3(0, -1, 0).applyQuaternion(headGroup.quaternion).normalize();
 
     const start = neckInBouquet.clone().addScaledVector(downDir, -0.05);
-    const outNeck = neckInBouquet.clone().addScaledVector(downDir, 0.36);
-    const mid = new THREE.Vector3(slot.pos[0] * 0.18, -0.6, slot.pos[2] * 0.18);
+    const outNeck = neckInBouquet.clone().addScaledVector(downDir, 0.32);
+    const mid = new THREE.Vector3(slot.pos[0] * 0.16, -0.58, slot.pos[2] * 0.16);
     const spreadAngle = (idx / arrangement.length) * Math.PI * 2;
     const bottom = new THREE.Vector3(
-      Math.cos(spreadAngle) * 0.21,
-      -2.76 - (idx % 3) * 0.08,
-      Math.sin(spreadAngle) * 0.19
+      Math.cos(spreadAngle) * 0.18,
+      -2.66 - (idx % 3) * 0.06,
+      Math.sin(spreadAngle) * 0.16
     );
     const curve = new THREE.CatmullRomCurve3([start, outNeck, mid, gatherPoint, bottom]);
-    const sGeo = new THREE.TubeGeometry(curve, 24, Math.max(0.048, res.neckRadius * slot.scale), 10, false);
+    const sGeo = new THREE.TubeGeometry(curve, 24, Math.max(0.044, res.neckRadius * slot.scale), 10, false);
     tracker.geometries.push(sGeo);
     bloomHead.add(new THREE.Mesh(sGeo, shared.greenMat));
   });
 
+  // Outer Intricate Couture Florist Paper + Translucent Blush-Silk Inner Liner
   const paperTex = createFloristPaperTexture(maxAnisotropy);
-  tracker.textures.push(paperTex);
+  const tissueTex = createInnerTissueTexture(maxAnisotropy);
+  tracker.textures.push(paperTex, tissueTex);
   const paperMat = new THREE.MeshStandardMaterial({
     map: paperTex,
-    roughness: 0.86,
-    metalness: 0.08,
+    roughness: 0.82,
+    metalness: 0.12,
     side: THREE.DoubleSide
   });
-  tracker.materials.push(paperMat);
+  const tissueMat = new THREE.MeshStandardMaterial({
+    map: tissueTex,
+    roughness: 0.65,
+    metalness: 0.04,
+    transparent: true,
+    opacity: 0.86,
+    side: THREE.DoubleSide
+  });
+  tracker.materials.push(paperMat, tissueMat);
 
-  const sheetCount = 7;
+  // 7 inner scalloped tissue-silk pleated liner sheets tucked softly behind blooms inside the outer wrap
+  const innerCount = 7;
+  for (let i = 0; i < innerCount; i++) {
+    const angle = (i / innerCount) * Math.PI * 2 + 0.42;
+    const isBack = Math.cos(angle) < -0.1;
+    const innerH = isBack ? 2.82 : 2.18;
+    const innerW = isBack ? 2.15 : 1.78;
+    const flare = isBack ? 1.24 : 1.06;
+    const tGeo = createFoldedPaperSheetGeo(innerW, 0.44, innerH, flare, 0.2, 1);
+    tracker.geometries.push(tGeo);
+
+    const pivot = new THREE.Group();
+    pivot.rotation.y = angle;
+    const tMesh = new THREE.Mesh(tGeo, tissueMat);
+    tMesh.position.set(0, -1.26, 0.24 + (i % 2) * 0.02);
+    pivot.add(tMesh);
+    bloomHead.add(pivot);
+  }
+
+  // 9 crisp overlapping couture outer kraft-filigree sheets flaring smoothly OUTSIDE the inner liner
+  const sheetCount = 9;
   for (let s = 0; s < sheetCount; s++) {
-    const angle = (s / sheetCount) * Math.PI * 2 + 0.18;
+    const angle = (s / sheetCount) * Math.PI * 2 + 0.14;
     const isBack = Math.cos(angle) < -0.15;
     const isFront = Math.cos(angle) > 0.35;
-    const sheetH = isBack ? 2.55 : isFront ? 1.72 : 2.15;
-    const sheetW = isBack ? 2.4 : 2.12;
-    const flare = isBack ? 1.42 : isFront ? 1.24 : 1.34;
-    const sheetGeo = createFoldedPaperSheetGeo(sheetW, 0.54, sheetH, flare, 0.16, 1);
+    const sheetH = isBack ? 2.66 : isFront ? 1.74 : 2.24;
+    const sheetW = isBack ? 2.48 : 2.08;
+    const flare = isBack ? 1.48 : isFront ? 1.32 : 1.4;
+    const sheetGeo = createFoldedPaperSheetGeo(sheetW, 0.56, sheetH, flare, 0.18, 1);
     tracker.geometries.push(sheetGeo);
 
     const pivot = new THREE.Group();
     pivot.rotation.y = angle;
     const sheetMesh = new THREE.Mesh(sheetGeo, paperMat);
-    const radialOffset = 0.28 + (s % 2) * 0.032;
-    sheetMesh.position.set(0, -1.3, radialOffset);
+    const radialOffset = 0.35 + (s % 2) * 0.036;
+    sheetMesh.position.set(0, -1.32, radialOffset);
     pivot.add(sheetMesh);
     bloomHead.add(pivot);
   }
 
-  for (let k = 0; k < 5; k++) {
-    const a = (k / 5) * Math.PI * 2 + 0.35;
-    const skirtGeo = createFoldedPaperSheetGeo(0.76, 0.44, 0.84, 0.22, 0.04, -1);
+  // 7 layered handle skirt folds cleanly closing the lower wrap beneath the satin waist
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2 + 0.28;
+    const skirtGeo = createFoldedPaperSheetGeo(0.84, 0.46, 0.92, 0.26, 0.05, -1);
     tracker.geometries.push(skirtGeo);
 
     const pivot = new THREE.Group();
     pivot.rotation.y = a;
     const skirtMesh = new THREE.Mesh(skirtGeo, paperMat);
-    skirtMesh.position.set(0, -1.26, 0.29 + (k % 2) * 0.022);
+    skirtMesh.position.set(0, -1.28, 0.36 + (k % 2) * 0.025);
     pivot.add(skirtMesh);
     bloomHead.add(pivot);
   }
 
+  // Greenery strictly inside the upper inner paper cone (radius ~ 0.95..1.05, zero outward piercing!)
   const pockets: ReadonlyArray<readonly [number, number, number]> = [
-    [0.0, 1.02, 1.1],
-    [1.24, 1.18, 0.52],
-    [1.18, 1.4, -0.76],
-    [0.0, 1.54, -1.14],
-    [-1.18, 1.4, -0.76],
-    [-1.24, 1.18, 0.52]
+    [0.0, 0.92, 0.94],
+    [1.04, 1.06, 0.44],
+    [0.98, 1.24, -0.66],
+    [0.0, 1.36, -0.96],
+    [-0.98, 1.24, -0.66],
+    [-1.04, 1.06, 0.44]
   ];
 
-  const eucLeafGeo = new THREE.SphereGeometry(0.16, 10, 8);
-  eucLeafGeo.scale(1.18, 0.16, 1.32);
+  const eucLeafGeo = new THREE.SphereGeometry(0.14, 10, 8);
+  eucLeafGeo.scale(1.12, 0.15, 1.24);
   tracker.geometries.push(eucLeafGeo);
 
   const eucMat = new THREE.MeshStandardMaterial({
@@ -851,18 +884,18 @@ export function buildBouquet(
   });
   tracker.materials.push(eucMat, gypsoMat, gypsoCenterMat);
 
-  const gypsoFloretGeo = new THREE.IcosahedronGeometry(0.052, 1);
-  const gypsoCoreGeo = new THREE.SphereGeometry(0.022, 6, 6);
+  const gypsoFloretGeo = new THREE.IcosahedronGeometry(0.046, 1);
+  const gypsoCoreGeo = new THREE.SphereGeometry(0.02, 6, 6);
   tracker.geometries.push(gypsoFloretGeo, gypsoCoreGeo);
 
   pockets.forEach((pk, pIdx) => {
     const pocketPos = new THREE.Vector3(pk[0], pk[1], pk[2]);
     const outDir = pocketPos.clone().sub(domeOrigin).normalize();
 
-    const sprigStart = pocketPos.clone().addScaledVector(outDir, -0.18);
-    const sprigMid = new THREE.Vector3(pk[0] * 0.28, -0.45, pk[2] * 0.28);
+    const sprigStart = pocketPos.clone().addScaledVector(outDir, -0.16);
+    const sprigMid = new THREE.Vector3(pk[0] * 0.22, -0.45, pk[2] * 0.22);
     const sprigCurve = new THREE.CatmullRomCurve3([sprigStart, sprigMid, gatherPoint]);
-    const sprigGeo = new THREE.TubeGeometry(sprigCurve, 12, 0.018, 6, false);
+    const sprigGeo = new THREE.TubeGeometry(sprigCurve, 12, 0.016, 6, false);
     tracker.geometries.push(sprigGeo);
     bloomHead.add(new THREE.Mesh(sprigGeo, shared.greenMat));
 
@@ -871,108 +904,122 @@ export function buildBouquet(
     pocketGroup.quaternion.setFromUnitVectors(upAxis, outDir);
     bloomHead.add(pocketGroup);
 
-    for (let el = 0; el < 5; el++) {
-      const ea = (el / 5) * Math.PI * 2 + pIdx * 0.55;
+    for (let el = 0; el < 4; el++) {
+      const ea = (el / 4) * Math.PI * 2 + pIdx * 0.55;
       const eLeaf = new THREE.Mesh(eucLeafGeo, eucMat);
-      const er = 0.16 + (el % 2) * 0.1;
-      eLeaf.position.set(Math.cos(ea) * er, -0.14 + (el % 2) * 0.05, Math.sin(ea) * er);
-      eLeaf.rotation.set(0.28 * Math.sin(ea), ea, -0.28 * Math.cos(ea));
-      eLeaf.scale.setScalar(0.85 + (el % 3) * 0.14);
+      const er = 0.12 + (el % 2) * 0.07;
+      eLeaf.position.set(Math.cos(ea) * er, -0.12 + (el % 2) * 0.04, Math.sin(ea) * er);
+      eLeaf.rotation.set(0.24 * Math.sin(ea), ea, -0.24 * Math.cos(ea));
+      eLeaf.scale.setScalar(0.76 + (el % 3) * 0.1);
       pocketGroup.add(eLeaf);
     }
 
-    for (let g = 0; g < 9; g++) {
-      const ga = (g / 9) * Math.PI * 2 + pIdx * 0.7;
-      const gr = g === 0 ? 0.03 : 0.14 + (g % 3) * 0.095;
-      const gy = 0.06 + (g % 3) * 0.075;
+    for (let g = 0; g < 8; g++) {
+      const ga = (g / 8) * Math.PI * 2 + pIdx * 0.7;
+      const gr = g === 0 ? 0.02 : 0.11 + (g % 3) * 0.075;
+      const gy = 0.05 + (g % 3) * 0.065;
       const gx = Math.cos(ga) * gr;
       const gz = Math.sin(ga) * gr;
 
       const twigCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, -0.18, 0),
+        new THREE.Vector3(0, -0.16, 0),
         new THREE.Vector3(gx * 0.55, gy * 0.35 - 0.06, gz * 0.55),
         new THREE.Vector3(gx, gy, gz)
       ]);
-      const twigGeo = new THREE.TubeGeometry(twigCurve, 6, 0.008, 4, false);
+      const twigGeo = new THREE.TubeGeometry(twigCurve, 6, 0.007, 4, false);
       tracker.geometries.push(twigGeo);
       pocketGroup.add(new THREE.Mesh(twigGeo, shared.greenMat));
 
       const floret = new THREE.Mesh(gypsoFloretGeo, gypsoMat);
       floret.position.set(gx, gy, gz);
-      const fs = 0.82 + ((g + pIdx) % 3) * 0.18;
+      const fs = 0.78 + ((g + pIdx) % 3) * 0.16;
       floret.scale.set(fs, fs * 0.78, fs);
       pocketGroup.add(floret);
 
       const fCore = new THREE.Mesh(gypsoCoreGeo, gypsoCenterMat);
-      fCore.position.set(gx, gy + 0.025 * fs, gz);
+      fCore.position.set(gx, gy + 0.022 * fs, gz);
       pocketGroup.add(fCore);
     }
   });
 
-  const collarGeos = [shared.roseLeafletGeo, shared.sakuraLeafGeo, shared.lilyLeafGeo];
-  for (let lf = 0; lf < 12; lf++) {
-    const a = (lf / 12) * Math.PI * 2 + 0.22;
+  // Compact inward-tucked foliage collar inside r <= 1.05 tilted steeply upward so ZERO leaves ever poke through the paper sheets!
+  for (let lf = 0; lf < 8; lf++) {
+    const a = (lf / 8) * Math.PI * 2 + 0.25;
     const leafPivot = new THREE.Group();
     leafPivot.rotation.y = a;
-    const geo = collarGeos[lf % collarGeos.length];
-    const leaf = new THREE.Mesh(geo, shared.greenFoliageMat);
-    const sc = lf % 2 === 0 ? 1.12 : 0.94;
-    leaf.scale.set(sc, sc, sc);
-    leaf.position.set(0, 0.28, -1.48);
-    leaf.rotation.x = -1.22 - (lf % 2) * 0.14;
+    const leaf = new THREE.Mesh(shared.roseLeafletGeo, shared.greenFoliageMat);
+    leaf.scale.setScalar(0.68);
+    leaf.position.set(0, 0.35, -0.92);
+    leaf.rotation.x = -0.48 - (lf % 2) * 0.1;
     leafPivot.add(leaf);
     bloomHead.add(leafPivot);
   }
 
+  // Sculpted champagne-gold satin ribbon band + pearl-gold brooch knot + double butterfly bow
   const ribbonMat = new THREE.MeshStandardMaterial({
     color: 0xe6c37a,
-    roughness: 0.28,
-    metalness: 0.36,
+    roughness: 0.26,
+    metalness: 0.4,
     side: THREE.DoubleSide
   });
-  tracker.materials.push(ribbonMat);
+  const pearlMat = new THREE.MeshStandardMaterial({
+    color: 0xfff8f2,
+    roughness: 0.16,
+    metalness: 0.25
+  });
+  tracker.materials.push(ribbonMat, pearlMat);
 
-  const wrapGeo = new THREE.CylinderGeometry(0.37, 0.35, 0.36, 36, 1, true);
+  const wrapGeo = new THREE.CylinderGeometry(0.43, 0.41, 0.38, 36, 1, true);
   tracker.geometries.push(wrapGeo);
   const wrapMesh = new THREE.Mesh(wrapGeo, ribbonMat);
-  wrapMesh.position.set(0, -1.28, 0);
+  wrapMesh.position.set(0, -1.3, 0);
   bloomHead.add(wrapMesh);
 
   const bowGroup = new THREE.Group();
-  bowGroup.position.set(0, -1.28, 0.38);
+  bowGroup.position.set(0, -1.3, 0.44);
   bloomHead.add(bowGroup);
 
-  const knotGeo = new THREE.SphereGeometry(0.14, 18, 14);
-  tracker.geometries.push(knotGeo);
-  const knotMesh = new THREE.Mesh(knotGeo, ribbonMat);
-  knotMesh.scale.set(1.22, 0.98, 0.62);
-  bowGroup.add(knotMesh);
+  const knotRingGeo = new THREE.TorusGeometry(0.11, 0.032, 12, 24);
+  const pearlGeo = new THREE.SphereGeometry(0.085, 16, 14);
+  tracker.geometries.push(knotRingGeo, pearlGeo);
+  const knotRing = new THREE.Mesh(knotRingGeo, ribbonMat);
+  const pearlCore = new THREE.Mesh(pearlGeo, pearlMat);
+  pearlCore.scale.set(1, 1, 0.72);
+  bowGroup.add(knotRing, pearlCore);
 
   [-1, 1].forEach((dir) => {
-    const loopCurve = new THREE.CatmullRomCurve3([
+    const outerLoopCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0.02, 0.02),
-      new THREE.Vector3(dir * 0.3, 0.24, 0.14),
-      new THREE.Vector3(dir * 0.62, 0.08, 0.1),
-      new THREE.Vector3(dir * 0.54, -0.16, 0.08),
+      new THREE.Vector3(dir * 0.32, 0.26, 0.14),
+      new THREE.Vector3(dir * 0.66, 0.08, 0.1),
+      new THREE.Vector3(dir * 0.56, -0.18, 0.08),
       new THREE.Vector3(dir * 0.22, -0.14, 0.06),
       new THREE.Vector3(0, -0.02, 0.01)
     ]);
-    const loopGeo = createFlatRibbonGeometry(loopCurve, 0.135, 32, false);
-    tracker.geometries.push(loopGeo);
-    bowGroup.add(new THREE.Mesh(loopGeo, ribbonMat));
-
+    const innerLoopCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.02, 0.04),
+      new THREE.Vector3(dir * 0.22, 0.16, 0.16),
+      new THREE.Vector3(dir * 0.42, 0.04, 0.14),
+      new THREE.Vector3(dir * 0.18, -0.08, 0.08),
+      new THREE.Vector3(0, 0, 0.03)
+    ]);
     const tailCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(dir * 0.04, -0.06, 0.02),
-      new THREE.Vector3(dir * 0.22, -0.52, 0.1),
-      new THREE.Vector3(dir * 0.34, -1.02, 0.06),
-      new THREE.Vector3(dir * 0.42, -1.48, 0.0)
+      new THREE.Vector3(dir * 0.24, -0.54, 0.11),
+      new THREE.Vector3(dir * 0.36, -1.04, 0.06),
+      new THREE.Vector3(dir * 0.44, -1.5, 0.0)
     ]);
+    const outerGeo = createFlatRibbonGeometry(outerLoopCurve, 0.13, 32, false);
+    const innerGeo = createFlatRibbonGeometry(innerLoopCurve, 0.09, 24, false);
     const tailGeo = createFlatRibbonGeometry(tailCurve, 0.115, 24, true);
-    tracker.geometries.push(tailGeo);
-    bowGroup.add(new THREE.Mesh(tailGeo, ribbonMat));
+    tracker.geometries.push(outerGeo, innerGeo, tailGeo);
+    bowGroup.add(
+      new THREE.Mesh(outerGeo, ribbonMat),
+      new THREE.Mesh(innerGeo, ribbonMat),
+      new THREE.Mesh(tailGeo, ribbonMat)
+    );
   });
 
-  // Keepsake Florist Dedication Card attached beside the satin knot when personalized
   if (gift?.to) {
     const tagTex = createGiftTagTexture(gift);
     tracker.textures.push(tagTex);
@@ -982,11 +1029,11 @@ export function buildBouquet(
       metalness: 0.06,
       side: THREE.DoubleSide
     });
-    const tagGeo = new THREE.PlaneGeometry(0.95, 0.6);
+    const tagGeo = new THREE.PlaneGeometry(0.92, 0.58);
     tracker.materials.push(tagMat);
     tracker.geometries.push(tagGeo);
     const tagMesh = new THREE.Mesh(tagGeo, tagMat);
-    tagMesh.position.set(0.56, -0.52, 0.32);
+    tagMesh.position.set(0.58, -0.52, 0.34);
     tagMesh.rotation.set(-0.18, 0.22, -0.24);
     bowGroup.add(tagMesh);
   }

@@ -62,61 +62,54 @@ function buildRosePetal(): i32 {
   const seed = p(10);
   const innerFactor = p(11);
 
-  const baseHalfW = width * 0.13;
+  const baseHalfW = width * 0.12;
   let vi: i32 = 0;
 
   for (let iv: i32 = 0; iv <= segV; iv++) {
     const v = <f64>iv / <f64>segV;
     const smoothV = v * v * (3.0 - 2.0 * v);
     const upperWeight = smoothV * smoothV;
-    // Silky teardrop/obovate swell peaking gracefully around 70% up and rounding smoothly at crown
     const bodyWidth =
-      Math.pow(Math.max(0.0, Math.sin(v * Math.PI * 0.68)), 0.72) * (1.0 - 0.1 * v * v);
-    const cupProfile = Math.sin(v * Math.PI * 0.92);
-    const zArch = -archOut * Math.pow(v, 1.8);
-    const tipZone = Math.max(0.0, (v - 0.54) / 0.46);
+      Math.pow(Math.max(0.0, Math.sin(v * Math.PI * 0.66)), 0.76) * (1.0 - 0.12 * v * v);
+    const cupProfile = Math.sin(v * Math.PI * 0.9);
+    const zArch = -archOut * Math.pow(v, 1.85);
+    const tipZone = Math.max(0.0, (v - 0.56) / 0.44);
     const smoothTip = tipZone * tipZone * (3.0 - 2.0 * tipZone);
     const zTip = tipCurl * smoothTip;
-    const lipZone = Math.max(0.0, (v - 0.72) / 0.28);
+    const lipZone = Math.max(0.0, (v - 0.74) / 0.26);
     const smoothLip = lipZone * lipZone * (3.0 - 2.0 * lipZone);
     const vSin = Math.sin(v * Math.PI);
-    const vWave = Math.pow(v, 2.2);
+    const vWave = Math.pow(v, 2.25);
 
-    const baseShade = 0.22 + 0.78 * Math.pow(v, 0.48);
-    const layerShade = 0.44 + 0.56 * Math.pow(innerFactor, 0.58);
-    const rimLift = 1.0 + 0.18 * Math.pow(v, 2.8) + 0.08 * smoothLip;
-    const lum = Math.min(1.2, baseShade * layerShade * rimLift);
+    const baseShade = 0.24 + 0.76 * Math.pow(v, 0.48);
+    const layerShade = 0.48 + 0.52 * Math.pow(innerFactor, 0.55);
+    const rimLift = 1.0 + 0.16 * Math.pow(v, 2.8) + 0.08 * smoothLip;
+    const lum = Math.min(1.18, baseShade * layerShade * rimLift);
 
     for (let iu: i32 = 0; iu <= segU; iu++) {
       const uNorm = <f64>iu / <f64>segU;
       const u = uNorm * 2.0 - 1.0;
       const phi = u * Math.PI * 0.5;
 
-      // Smooth rounded margin with gentle soft heart dimple on outer petals (no sharp edge noise)
       const softHeart = -notchDepth * Math.exp(-u * u * 7.5) * upperWeight;
-      const gentleQuill =
-        innerFactor > 0.25 && innerFactor < 0.78
-          ? 0.022 * Math.exp(-u * u * 12.0) * upperWeight
-          : 0.0;
-
       const xEdge = width * 0.5 * Math.sin(phi);
       let x = u * baseHalfW * (1.0 - v) + xEdge * bodyWidth;
 
-      const yCrown = 0.38 * v + 0.62 * Math.pow(v, 0.94) * Math.cos(phi * 0.88);
-      let y = length * (yCrown + softHeart + gentleQuill);
+      const yCrown = 0.4 * v + 0.6 * Math.pow(v, 0.95) * Math.cos(phi * 0.86);
+      let y = length * (yCrown + softHeart);
 
-      // Deep velvety bowl spooning + rolled-back smooth hybrid-tea lip
-      const zCup = cupDepth * (u * u * (1.0 - 0.16 * u * u) - 0.5) * cupProfile;
-      const zLip = -lipReflex * smoothLip * (0.48 + 0.52 * Math.cos(phi * 0.85));
-      y -= Math.abs(zLip) * 0.24;
+      // Gentle cylindrical spoon cupping biased outward (-0.30..+0.55) so edges hug center without piercing opposite petals
+      const zCup = cupDepth * (u * u * 0.85 - 0.32) * cupProfile;
+      const zLip = -lipReflex * smoothLip * (0.45 + 0.55 * Math.cos(phi * 0.84));
+      y -= Math.abs(zLip) * 0.22;
 
-      // Low-frequency silky satin undulation + soft veins well below Nyquist
-      const ruffle = ruffleAmp * Math.sin(u * Math.PI * ruffleFreq + seed) * vWave * (1.0 - 0.15 * u * u);
-      const vein = 0.003 * Math.cos(u * Math.PI * 5.0) * vSin;
+      const ruffle =
+        ruffleAmp * Math.sin(u * Math.PI * ruffleFreq + seed) * vWave * (1.0 - 0.2 * u * u);
+      const vein = 0.0025 * Math.cos(u * Math.PI * 5.0) * vSin;
       let z = zCup + zArch + zTip + zLip + ruffle + vein;
 
       if (spiralTwist !== 0.0) {
-        const ang = spiralTwist * Math.pow(v, 1.32);
+        const ang = spiralTwist * Math.pow(v, 1.35);
         const ca = Math.cos(ang);
         const sa = Math.sin(ang);
         const rx = x * ca - z * sa;

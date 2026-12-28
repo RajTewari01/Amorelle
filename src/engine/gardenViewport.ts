@@ -170,7 +170,7 @@ export class GardenViewport {
     topGlow.position.set(0.5, 5.5, 2.5);
     this.scene.add(topGlow);
 
-    this.flowerRoot.position.set(0, 0.42, 0);
+    this.flowerRoot.position.set(0, 0.16, 0);
     this.flowerRoot.add(this.bloomHead);
     this.flowerRoot.add(this.soloStemGroup);
     this.scene.add(this.flowerRoot);
@@ -384,7 +384,7 @@ export class GardenViewport {
     const base = aspect < 0.85 ? meta.defaultRadiusMobile : meta.defaultRadiusDesktop;
     if (!this.camState.closeUp) {
       this.camState.targetRadius = base;
-      this.camState.targetY = speciesKey === "bouquet" ? 0.15 : 0.08;
+      this.camState.targetY = speciesKey === "bouquet" ? 0.02 : -0.05;
       if (immediate) {
         this.camState.radius = base;
         this.camState.currentY = this.camState.targetY;
