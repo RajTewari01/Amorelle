@@ -5,16 +5,16 @@ import type { GardenViewport } from "@/engine/gardenViewport";
 import type { GiftPayload, PaletteKey, ReelSceneSegment, SpeciesKey } from "@/types/garden";
 import { easeOutCubic } from "@/utils/prng";
 
-export const REEL_DURATION = 16.0;
+export const REEL_DURATION = 60.0;
 
 export const REEL_TIMELINE: readonly ReelSceneSegment[] = [
-  { start: 0.0, end: 3.8, species: "rose", palette: "rose", label: "Rose", r0: 8.8, r1: 7.4, phi0: 1.56, phi1: 1.48, bloom0: 0.18, bloom1: 1.0, y: 0.18, spin: 0.72 },
-  { start: 3.8, end: 6.4, species: "rose", palette: "rose", label: "Macro", r0: 7.4, r1: 3.25, phi0: 1.48, phi1: 1.34, bloom0: 1.0, bloom1: 1.0, y: 0.56, spin: 0.55 },
-  { start: 6.4, end: 7.8, species: "lotus", palette: "rose", label: "Lotus", r0: 8.6, r1: 7.8, phi0: 1.42, phi1: 1.32, bloom0: 0.25, bloom1: 1.0, y: 0.18, spin: 0.85 },
-  { start: 7.8, end: 9.2, species: "sunflower", palette: "gold", label: "Sunflower", r0: 9.2, r1: 8.2, phi0: 1.5, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.22, spin: 0.85 },
-  { start: 9.2, end: 10.6, species: "lily", palette: "crimson", label: "Lily", r0: 8.9, r1: 8.0, phi0: 1.44, phi1: 1.34, bloom0: 0.25, bloom1: 1.0, y: 0.14, spin: 0.85 },
-  { start: 10.6, end: 11.8, species: "sakura", palette: "blush", label: "Sakura", r0: 7.8, r1: 7.0, phi0: 1.52, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.26, spin: 0.85 },
-  { start: 11.8, end: 16.0, species: "bouquet", palette: "rose", label: "Bouquet", r0: 13.4, r1: 11.2, phi0: 1.46, phi1: 1.34, bloom0: 0.22, bloom1: 1.0, y: 0.18, spin: 1.1 }
+  { start: 0.0, end: 10.0, species: "rose", palette: "rose", label: "Rose Unfold", r0: 9.0, r1: 7.4, phi0: 1.56, phi1: 1.48, bloom0: 0.18, bloom1: 1.0, y: 0.18, spin: 0.5 },
+  { start: 10.0, end: 17.0, species: "rose", palette: "crimson", label: "Crimson Macro", r0: 7.4, r1: 3.3, phi0: 1.48, phi1: 1.34, bloom0: 1.0, bloom1: 1.0, y: 0.56, spin: 0.44 },
+  { start: 17.0, end: 25.0, species: "lotus", palette: "rose", label: "Lotus", r0: 8.6, r1: 7.7, phi0: 1.42, phi1: 1.32, bloom0: 0.25, bloom1: 1.0, y: 0.18, spin: 0.52 },
+  { start: 25.0, end: 33.0, species: "sunflower", palette: "gold", label: "Sunflower", r0: 9.2, r1: 8.2, phi0: 1.5, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.22, spin: 0.52 },
+  { start: 33.0, end: 41.0, species: "lily", palette: "crimson", label: "Lily", r0: 8.9, r1: 7.9, phi0: 1.44, phi1: 1.34, bloom0: 0.25, bloom1: 1.0, y: 0.14, spin: 0.52 },
+  { start: 41.0, end: 49.0, species: "sakura", palette: "blush", label: "Sakura", r0: 7.8, r1: 6.9, phi0: 1.52, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.26, spin: 0.52 },
+  { start: 49.0, end: 60.0, species: "bouquet", palette: "rose", label: "Bouquet Finale", r0: 13.6, r1: 11.0, phi0: 1.46, phi1: 1.34, bloom0: 0.22, bloom1: 1.0, y: 0.18, spin: 0.62 }
 ];
 
 const REEL_VERSES: ReadonlyArray<readonly [string, string]> = [
@@ -29,6 +29,18 @@ const REEL_VERSES: ReadonlyArray<readonly [string, string]> = [
 
 interface WebAudioWindow extends Window {
   webkitAudioContext?: typeof AudioContext;
+}
+
+export function formatClock(sec: number): string {
+  const whole = Math.max(0, Math.floor(sec));
+  const mins = Math.floor(whole / 60);
+  const rem = whole % 60;
+  return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+}
+
+export function formatReelTimer(elapsedSec: number, totalSec: number = REEL_DURATION): string {
+  const clamped = Math.max(0, Math.min(totalSec, elapsedSec));
+  return `${formatClock(clamped)} / ${formatClock(totalSec)}`;
 }
 
 export interface ReelSavedState {
@@ -119,12 +131,18 @@ export class ReelEngine {
       osc.stop(now + dur + 0.05);
     };
 
-    for (let bar = 0; bar < 4; bar++) {
-      const ch = chords[bar];
+    // 15 x 4.0s bars = full 60-second dreamy progression
+    const barCount = Math.round(REEL_DURATION / 4.0);
+    for (let bar = 0; bar < barCount; bar++) {
+      const ch = chords[bar % chords.length];
       const tBar = bar * 4.0;
+      const isBridge = bar >= 8 && bar <= 11;
       ch.slice(0, 4).forEach((f) => playNote(f * 0.5, tBar, 4.1, 0.08, "triangle"));
       const arp = [ch[0], ch[1], ch[2], ch[3], ch[4], ch[3], ch[2], ch[4]];
-      arp.forEach((f, idx) => playNote(f, tBar + idx * 0.48, 1.85, 0.11, "sine"));
+      arp.forEach((f, idx) => {
+        const pitch = isBridge && idx % 2 === 1 ? f * 1.5 : f;
+        playNote(pitch, tBar + idx * 0.48, 1.85, 0.11, "sine");
+      });
     }
 
     return dest.stream;
@@ -148,7 +166,7 @@ export class ReelEngine {
 
     if (!shouldRecord) {
       callbacks.onRecordingChange(false);
-      callbacks.onStatusChange("Playing live 16s Reel preview · Click Record & Export to save");
+      callbacks.onStatusChange("Playing live 1-minute Reel preview · Click Record & Export to save");
       return;
     }
 
@@ -207,12 +225,12 @@ export class ReelEngine {
         this.blobUrl,
         isMp4 ? "love-flower-reel.mp4" : "love-flower-reel.webm"
       );
-      callbacks.onStatusChange("Video recorded! Watch above or click Download Video to save.");
+      callbacks.onStatusChange("1-minute video recorded! Watch above or click Download Video.");
     };
 
     this.recorder.start(200);
-    callbacks.onRecordingChange(true, "00:00 / 00:16");
-    callbacks.onStatusChange("Recording 16-second 9:16 Reel directly from 3D flowers...");
+    callbacks.onRecordingChange(true, formatReelTimer(0));
+    callbacks.onStatusChange("Recording 1-minute (60s) 9:16 Reel directly from 3D flowers...");
   }
 
   stopAll(): void {
@@ -251,8 +269,7 @@ export class ReelEngine {
     }
 
     if (this.recording) {
-      const s = String(Math.floor(tSec)).padStart(2, "0");
-      callbacks.onRecordingChange(true, `00:${s} / 00:16`);
+      callbacks.onRecordingChange(true, formatReelTimer(tSec));
     }
 
     let idx = REEL_TIMELINE.length - 1;
@@ -269,9 +286,13 @@ export class ReelEngine {
 
     if (idx !== this.currentSceneIdx) {
       this.currentSceneIdx = idx;
-      if (viewport.currentSpecies !== seg.species) {
+      if (viewport.currentSpecies !== seg.species || viewport.currentPaletteKey !== seg.palette) {
         viewport.paletteOverrideInBouquet = null;
-        viewport.buildFlower(seg.species, seg.palette);
+        if (viewport.currentSpecies === seg.species && seg.species !== "bouquet") {
+          viewport.swapSoloPalette(seg.palette);
+        } else {
+          viewport.buildFlower(seg.species, seg.palette);
+        }
       }
     }
 
@@ -348,8 +369,8 @@ export class ReelEngine {
 
     reelCtx.textAlign = "left";
     const displayCount =
-      tSec < 2.2
-        ? Math.round(viewport.totalRenderedPhrases * easeOutCubic(tSec / 2.2))
+      tSec < 3.0
+        ? Math.round(viewport.totalRenderedPhrases * easeOutCubic(tSec / 3.0))
         : viewport.totalRenderedPhrases;
     reelCtx.font = '700 58px Georgia, "Times New Roman", serif';
     reelCtx.fillStyle = "#ffe8f3";
@@ -361,7 +382,8 @@ export class ReelEngine {
     reelCtx.fillStyle = pal.uiAccent;
     reelCtx.fillText(`120 languages · ${SPECIES_META[viewport.currentSpecies].name}`, 36, 188);
 
-    const langIdx = Math.floor(tSec * 2.2) % LANGUAGES.length;
+    // Across 60s at 2 languages/sec, all 120 languages appear sequentially
+    const langIdx = Math.floor(tSec * 2.0) % LANGUAGES.length;
     const [langName, langPhrase] = LANGUAGES[langIdx];
     reelCtx.textAlign = "right";
     reelCtx.font = '600 14px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
@@ -387,7 +409,6 @@ export class ReelEngine {
       H * 0.785
     );
 
-    // Keepsake glass Dedication Card (zero JS code snippets)
     const cardX = 34;
     const cardY = H * 0.815;
     const cardW = W - 68;
@@ -419,7 +440,7 @@ export class ReelEngine {
     reelCtx.stroke();
 
     const totalChars = REEL_VERSES.reduce((acc, l) => acc + l[1].length, 0);
-    const visibleChars = Math.floor((tSec * 18) % (totalChars + 24));
+    const visibleChars = Math.floor((tSec * 14) % (totalChars + 24));
     let charCursor = 0;
 
     reelCtx.font = '500 17px Georgia, "Times New Roman", serif';

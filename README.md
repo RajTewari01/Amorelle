@@ -59,7 +59,7 @@
 
 - **Species Dock:** `Rose` (`21,709` phrases default), `Lotus`, `Sunflower`, `Lily`, `Sakura`, `Bouquet`
 - **Palette Swatches:** `Magenta Rose`, `Velvet Crimson`, `Blush Pearl`, `Golden Sun`, `Midnight Orchid`
-- **Toggles & Scrubbers:** `Auto-Spin`, `Close-Up`, `Bloom` (`18%–100%`), searchable `120 Languages` drawer, `9:16` `Reel Video` studio (`16s` `.webm` + synthesized `Fmaj7 → G6 → Em7 → Am9` soundtrack)
+- **Toggles & Scrubbers:** `Auto-Spin`, `Close-Up`, `Bloom` (`18%–100%`), searchable `120 Languages` drawer, `9:16` `Reel Video` studio (`60s` / `1m` `.webm` cycling all `120` languages + synthesized `Fmaj7 → G6 → Em7 → Am9` soundtrack)
 
 </td>
 </tr>

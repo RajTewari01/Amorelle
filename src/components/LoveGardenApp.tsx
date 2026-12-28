@@ -47,8 +47,8 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   // Reel modal UI state
   const [reelOpen, setReelOpen] = useState(false);
   const [reelRecording, setReelRecording] = useState(false);
-  const [reelTimer, setReelTimer] = useState("00:00 / 00:16");
-  const [reelStatus, setReelStatus] = useState("Preview looping · Click Record & Export Video to save.");
+  const [reelTimer, setReelTimer] = useState("00:00 / 01:00");
+  const [reelStatus, setReelStatus] = useState("Preview looping (1m) · Click Record & Export Video to save.");
   const [musicEnabled, setMusicEnabled] = useState(true);
   const [exportUrl, setExportUrl] = useState<string | null>(null);
   const [exportFilename, setExportFilename] = useState("love-flower-reel.webm");
