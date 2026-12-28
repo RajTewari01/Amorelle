@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { BackgroundSettingsView } from "@/components/settings/BackgroundSettingsView";
-import { settingsScriptFont } from "@/lib/settingsFont";
 import { extractGiftToken } from "@/lib/settingsPageHelpers";
 
 export const metadata: Metadata = {
@@ -16,10 +15,5 @@ export default async function SettingsBackgroundPage({
   searchParams
 }: BackgroundPageProps) {
   const giftToken = await extractGiftToken(searchParams);
-  return (
-    <BackgroundSettingsView
-      giftToken={giftToken}
-      scriptClassName={settingsScriptFont.className}
-    />
-  );
+  return <BackgroundSettingsView giftToken={giftToken} />;
 }

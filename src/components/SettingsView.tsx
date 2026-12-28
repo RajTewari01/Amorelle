@@ -2,28 +2,30 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { BeatingHeartArrowIcon } from "@/components/settings/BeatingHeartArrowIcon";
 import { SettingsShell } from "@/components/settings/SettingsShell";
+import { ATMOSPHERE_BACKGROUNDS, PALETTE_SWATCH_STYLES } from "@/data/palettes";
 import {
-  ATMOSPHERE_BACKGROUNDS,
-  PALETTES,
-  PALETTE_SWATCH_STYLES
-} from "@/data/palettes";
-import {
+  DEFAULT_GARDEN_SETTINGS,
   getServerSettingsSnapshot,
   getSettingsSnapshot,
   saveGardenSettings,
   subscribeGardenSettings
 } from "@/lib/gardenSettings";
 import { buildSettingsHref } from "@/lib/settingsPageHelpers";
-import type { PaletteKey } from "@/types/garden";
 
 interface SettingsViewProps {
   readonly giftToken: string | null;
-  readonly scriptClassName?: string;
 }
 
-export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewProps) {
+function ChevronRightSvg() {
+  return (
+    <svg viewBox="0 0 24 24" className="ios-chevron" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+export function SettingsView({ giftToken }: SettingsViewProps) {
   const settings = useSyncExternalStore(
     subscribeGardenSettings,
     getSettingsSnapshot,
@@ -33,13 +35,11 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
   const backHref = buildSettingsHref("/", giftToken);
   const themesHref = buildSettingsHref("/settings/themes", giftToken);
   const backgroundHref = buildSettingsHref("/settings/background", giftToken);
-  const studioHref = buildSettingsHref("/settings/studio", giftToken);
+  const languagesHref = buildSettingsHref("/settings/languages", giftToken);
 
-  const bloomPct = Math.round(((settings.bloom - 0.18) / (1.0 - 0.18)) * 100);
-  const activePalKey: PaletteKey = settings.palette ?? "rose";
-  const activePal = PALETTES[activePalKey];
-  const activePalSwatch =
-    PALETTE_SWATCH_STYLES.find((s) => s.key === activePalKey) ?? PALETTE_SWATCH_STYLES[0];
+  const activePalSwatch = settings.palette
+    ? PALETTE_SWATCH_STYLES.find((s) => s.key === settings.palette)?.label ?? "Rose"
+    : "Auto";
   const bgDisplayLabel = settings.customBg
     ? "Custom Gradient"
     : ATMOSPHERE_BACKGROUNDS[settings.atmosphere].label;
@@ -49,52 +49,29 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
   };
 
   return (
-    <SettingsShell
-      title="Settings"
-      backHref={backHref}
-      backLabel="Back to 3D Garden"
-      scriptClassName={scriptClassName}
-    >
-      {/* Asymmetrical 2-Column Bento Telemetry Grid (no profile card) */}
-      <div className="mint-bento-grid">
-        <Link href={studioHref} className="mint-card mint-bento-tall">
-          <div className="mint-bento-top">
-            <span className="mint-heart-tile">
-              <BeatingHeartArrowIcon />
-            </span>
-            <span className="mint-bento-big">{bloomPct}%</span>
-          </div>
-          <div className="mint-bento-foot">
-            <div className="mint-bento-name">Bloom</div>
-            <div className="mint-bento-sub">Tap to calibrate petals</div>
-          </div>
-        </Link>
-
-        <Link href={themesHref} className="mint-card mint-bento-mini">
-          <span className="mint-mini-label">Theme</span>
-          <span className="mint-mini-right">
-            <span className="mint-mini-val">
-              {settings.palette ? activePalSwatch.label.split(" ")[0] : "Auto"}
-            </span>
-            <span
-              className="mint-status-dot"
-              style={{ background: activePal.uiAccent }}
-            />
+    <SettingsShell title="Settings" backHref={backHref} backText="Garden" showFooter>
+      {/* Compact 2-Pill Summary Row (Theme -> /settings/themes | static Langs 120 number badge) */}
+      <div className="ios-bento-pair">
+        <Link href={themesHref} className="ios-card ios-bento-pill">
+          <span className="ios-bento-pill-label">Theme</span>
+          <span className="ios-bento-pill-right">
+            <span className="ios-muted-value">{activePalSwatch}</span>
+            <ChevronRightSvg />
           </span>
         </Link>
 
-        {/* Static non-interactive Languages count pill (numbers only, no icon, no redirect) */}
-        <div className="mint-card mint-bento-mini mint-langs-static">
-          <span className="mint-mini-label">Langs</span>
-          <span className="mint-mini-num">120</span>
+        {/* Non-clickable static counter pill showing numbers only */}
+        <div className="ios-card ios-bento-pill ios-bento-static">
+          <span className="ios-bento-pill-label">Langs</span>
+          <span className="ios-bento-number">120</span>
         </div>
       </div>
 
-      {/* Section 1: Appearance -> dedicated endpoints */}
-      <div className="mint-section-label">APPEARANCE</div>
-      <section className="mint-card mint-list-card" aria-label="Appearance endpoints">
-        <Link href={themesHref} className="mint-list-row">
-          <span className="mint-icon-tile" aria-hidden="true">
+      {/* Section 1: Appearance (Zero colors rendered on main /settings overview) */}
+      <div className="ios-section-header">APPEARANCE</div>
+      <section className="ios-card ios-group" aria-label="Appearance settings">
+        <Link href={themesHref} className="ios-row ios-row-link">
+          <span className="ios-squircle ios-sq-rose" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path
                 strokeLinecap="round"
@@ -103,16 +80,15 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
               />
             </svg>
           </span>
-          <span className="mint-row-title">Color Theme</span>
-          <span className="mint-row-meta">
-            <span>{settings.palette ? activePalSwatch.label : "Auto per Flower"}</span>
-            <span className="mint-swatch-dot" style={{ background: activePalSwatch.gradient }} />
-            <span className="mint-chev" aria-hidden="true">›</span>
+          <span className="ios-row-label">Flower Color Theme</span>
+          <span className="ios-row-right">
+            <span className="ios-muted-value">{activePalSwatch}</span>
+            <ChevronRightSvg />
           </span>
         </Link>
 
-        <Link href={backgroundHref} className="mint-list-row">
-          <span className="mint-icon-tile" aria-hidden="true">
+        <Link href={backgroundHref} className="ios-row ios-row-link">
+          <span className="ios-squircle ios-sq-indigo" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path
                 strokeLinecap="round"
@@ -121,28 +97,35 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
               />
             </svg>
           </span>
-          <span className="mint-row-title">Background Color</span>
-          <span className="mint-row-meta">
-            <span>{bgDisplayLabel}</span>
-            <span
-              className="mint-swatch-dot"
-              style={{
-                background:
-                  settings.customBg ||
-                  ATMOSPHERE_BACKGROUNDS[settings.atmosphere].bg ||
-                  activePalSwatch.gradient
-              }}
-            />
-            <span className="mint-chev" aria-hidden="true">›</span>
+          <span className="ios-row-label">Background Color</span>
+          <span className="ios-row-right">
+            <span className="ios-muted-value">{bgDisplayLabel}</span>
+            <ChevronRightSvg />
           </span>
         </Link>
       </section>
 
-      {/* Section 2: Preferences (Spotlight Language removed) */}
-      <div className="mint-section-label">PREFERENCES</div>
-      <section className="mint-card mint-list-card" aria-label="Garden preferences">
-        <div className="mint-list-row mint-row-static">
-          <span className="mint-icon-tile" aria-hidden="true">
+      {/* Section 2: Preferences (Includes Languages endpoint + Toggles) */}
+      <div className="ios-section-header">PREFERENCES</div>
+      <section className="ios-card ios-group" aria-label="Garden preferences">
+        <Link href={languagesHref} className="ios-row ios-row-link">
+          <span className="ios-squircle ios-sq-blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" />
+            </svg>
+          </span>
+          <span className="ios-row-label">Languages</span>
+          <span className="ios-row-right">
+            <span className="ios-muted-value">
+              {settings.featuredLanguage ?? "120 Languages"}
+            </span>
+            <ChevronRightSvg />
+          </span>
+        </Link>
+
+        <div className="ios-row">
+          <span className="ios-squircle ios-sq-green" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path
                 strokeLinecap="round"
@@ -151,54 +134,49 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
               />
             </svg>
           </span>
-          <span className="mint-row-title">Auto-Spin</span>
+          <span className="ios-row-label">Auto-Spin</span>
           <button
             type="button"
             role="switch"
             aria-label="Toggle Auto-Spin"
             aria-checked={settings.autoRotate}
-            className={`mint-switch${settings.autoRotate ? " on" : ""}`}
+            className={`ios-switch${settings.autoRotate ? " on" : ""}`}
             onClick={() => update({ autoRotate: !settings.autoRotate })}
           >
-            <span className="mint-switch-knob" />
+            <span className="ios-switch-knob" />
           </button>
         </div>
 
-        <div className="mint-list-row mint-row-static">
-          <span className="mint-icon-tile" aria-hidden="true">
+        <div className="ios-row">
+          <span className="ios-squircle ios-sq-orange" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="6.5" />
               <path strokeLinecap="round" d="M16 16l4 4M11 8.5v5M8.5 11h5" />
             </svg>
           </span>
-          <span className="mint-row-title">Close-Up View</span>
+          <span className="ios-row-label">Close-Up View</span>
           <button
             type="button"
             role="switch"
-            aria-label="Toggle Close-Up Macro View"
+            aria-label="Toggle Close-Up View"
             aria-checked={settings.closeUp}
-            className={`mint-switch mint-switch-indigo${settings.closeUp ? " on" : ""}`}
+            className={`ios-switch${settings.closeUp ? " on" : ""}`}
             onClick={() => update({ closeUp: !settings.closeUp })}
           >
-            <span className="mint-switch-knob" />
+            <span className="ios-switch-knob" />
           </button>
         </div>
+      </section>
 
-        <Link href={studioHref} className="mint-list-row">
-          <span className="mint-icon-tile" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
-              <circle cx="9" cy="7" r="2" fill="currentColor" />
-              <circle cx="15" cy="12" r="2" fill="currentColor" />
-              <circle cx="10" cy="17" r="2" fill="currentColor" />
-            </svg>
-          </span>
-          <span className="mint-row-title">Bloom Studio</span>
-          <span className="mint-row-meta">
-            <span>{bloomPct}%</span>
-            <span className="mint-chev" aria-hidden="true">›</span>
-          </span>
-        </Link>
+      {/* Section 3: Apple-style Destructive / Reset Group */}
+      <section className="ios-card ios-group" aria-label="Reset settings">
+        <button
+          type="button"
+          className="ios-row ios-row-center ios-reset-btn"
+          onClick={() => saveGardenSettings(DEFAULT_GARDEN_SETTINGS)}
+        >
+          Reset All Settings
+        </button>
       </section>
     </SettingsShell>
   );

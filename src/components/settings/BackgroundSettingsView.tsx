@@ -18,7 +18,6 @@ import type { AtmosphereKey } from "@/types/garden";
 
 interface BackgroundSettingsViewProps {
   readonly giftToken: string | null;
-  readonly scriptClassName?: string;
 }
 
 type GradientStyle = "radial" | "vertical" | "diagonal";
@@ -59,10 +58,15 @@ function buildGradientCss(c1: string, c2: string, style: GradientStyle): string 
   return `radial-gradient(circle at 50% 45%, ${c1} 0%, ${c2} 88%)`;
 }
 
-export function BackgroundSettingsView({
-  giftToken,
-  scriptClassName = ""
-}: BackgroundSettingsViewProps) {
+function CheckmarkSvg() {
+  return (
+    <svg viewBox="0 0 24 24" className="ios-check-icon" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+  );
+}
+
+export function BackgroundSettingsView({ giftToken }: BackgroundSettingsViewProps) {
   const settings = useSyncExternalStore(
     subscribeGardenSettings,
     getSettingsSnapshot,
@@ -90,30 +94,19 @@ export function BackgroundSettingsView({
   };
 
   return (
-    <SettingsShell
-      title="Background"
-      backHref={backHref}
-      backLabel="Back to Settings"
-      scriptClassName={scriptClassName}
-    >
-      {/* Part 1: Make Your Own Custom Gradient */}
-      <div className="mint-section-label">MAKE YOUR OWN GRADIENT</div>
-      <section className="mint-card mint-bg-builder-card" aria-label="Custom gradient builder">
-        <div
-          className="mint-bg-preview"
-          style={{ background: livePreviewCss }}
-        >
-          <span className="mint-bg-preview-tag">
-            {settings.customBg === livePreviewCss || appliedToast
-              ? "Active on Garden"
-              : "Live Preview"}
+    <SettingsShell title="Background Color" backHref={backHref} backText="Settings">
+      <div className="ios-section-header">MAKE YOUR OWN GRADIENT</div>
+      <section className="ios-card ios-pad-card" aria-label="Custom gradient builder">
+        <div className="ios-grad-preview" style={{ background: livePreviewCss }}>
+          <span className="ios-grad-badge">
+            {settings.customBg === livePreviewCss || appliedToast ? "Active" : "Preview"}
           </span>
         </div>
 
-        <div className="mint-color-pickers">
-          <label className="mint-color-well">
-            <span className="mint-color-well-label">Center / Top</span>
-            <span className="mint-color-well-input-row">
+        <div className="ios-color-pair">
+          <label className="ios-color-field">
+            <span className="ios-color-caption">Color 1</span>
+            <span className="ios-color-ctrl">
               <input
                 type="color"
                 value={colorOne}
@@ -124,9 +117,9 @@ export function BackgroundSettingsView({
             </span>
           </label>
 
-          <label className="mint-color-well">
-            <span className="mint-color-well-label">Outer / Bottom</span>
-            <span className="mint-color-well-input-row">
+          <label className="ios-color-field">
+            <span className="ios-color-caption">Color 2</span>
+            <span className="ios-color-ctrl">
               <input
                 type="color"
                 value={colorTwo}
@@ -138,10 +131,10 @@ export function BackgroundSettingsView({
           </label>
         </div>
 
-        <div className="mint-grad-mode-row" role="group" aria-label="Gradient direction">
+        <div className="ios-segmented" role="group" aria-label="Gradient direction">
           {(
             [
-              { id: "radial", label: "Radial Glow" },
+              { id: "radial", label: "Radial" },
               { id: "vertical", label: "Linear" },
               { id: "diagonal", label: "Diagonal" }
             ] as const
@@ -149,7 +142,7 @@ export function BackgroundSettingsView({
             <button
               key={mode.id}
               type="button"
-              className={`mint-atmo-chip${gradientStyle === mode.id ? " active" : ""}`}
+              className={`ios-seg-btn${gradientStyle === mode.id ? " active" : ""}`}
               onClick={() => setGradientStyle(mode.id)}
             >
               {mode.label}
@@ -157,65 +150,62 @@ export function BackgroundSettingsView({
           ))}
         </div>
 
-        <div className="mint-bg-builder-actions">
-          <button
-            type="button"
-            className="mint-primary-apply-btn"
-            onClick={() => applyCustomGradient(livePreviewCss)}
-          >
-            {appliedToast ? "Applied to Garden ✓" : "Use This Gradient"}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="ios-primary-btn"
+          onClick={() => applyCustomGradient(livePreviewCss)}
+        >
+          {appliedToast ? "Applied to Garden" : "Apply Custom Gradient"}
+        </button>
       </section>
 
-      {/* Part 2: Choose Background Color by Theme */}
-      <div className="mint-section-label">CHOOSE COLOR BY THEME</div>
-      <section className="mint-card mint-bg-themes-card" aria-label="Theme color backgrounds">
-        <div className="mint-theme-color-grid">
-          {PALETTE_SWATCH_STYLES.map((sw) => {
-            const pal = PALETTES[sw.key];
-            const themeGradient = buildGradientCss(pal.midTone, pal.baseDark, "radial");
-            const isActive = settings.customBg === themeGradient;
-            return (
-              <button
-                key={sw.key}
-                type="button"
-                className={`mint-palette-chip${isActive ? " active" : ""}`}
-                onClick={() => {
-                  setColorOne(pal.midTone);
-                  setColorTwo(pal.baseDark);
-                  setGradientStyle("radial");
-                  applyCustomGradient(themeGradient);
-                }}
-              >
-                <span
-                  className="mint-palette-dot"
-                  style={{ background: themeGradient }}
-                />
-                <span className="mint-palette-name">{sw.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      <div className="ios-section-header">CHOOSE BY THEME COLOR</div>
+      <section className="ios-card ios-group" aria-label="Theme color backgrounds">
+        {PALETTE_SWATCH_STYLES.map((sw) => {
+          const pal = PALETTES[sw.key];
+          const themeGradient = buildGradientCss(pal.midTone, pal.baseDark, "radial");
+          const isActive = settings.customBg === themeGradient;
+          return (
+            <button
+              key={sw.key}
+              type="button"
+              className="ios-row ios-row-link ios-theme-row"
+              onClick={() => {
+                setColorOne(pal.midTone);
+                setColorTwo(pal.baseDark);
+                setGradientStyle("radial");
+                applyCustomGradient(themeGradient);
+              }}
+            >
+              <span
+                className="ios-palette-orb ios-palette-orb-sm"
+                style={{ background: themeGradient }}
+                aria-hidden="true"
+              />
+              <span className="ios-row-label">{sw.label}</span>
+              {isActive ? <CheckmarkSvg /> : null}
+            </button>
+          );
+        })}
+      </section>
 
-        <div className="mint-calib-divider" />
-
-        <div className="mint-atmo-strip mint-atmo-strip-flush">
-          {ATMOSPHERE_KEYS.map((key) => {
-            const item = ATMOSPHERE_BACKGROUNDS[key];
-            const isSelected = !settings.customBg && settings.atmosphere === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                className={`mint-atmo-chip${isSelected ? " active" : ""}`}
-                onClick={() => chooseAtmosphere(key)}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
+      <div className="ios-section-header">PRESET MOODS</div>
+      <section className="ios-card ios-group" aria-label="Mood presets">
+        {ATMOSPHERE_KEYS.map((key) => {
+          const item = ATMOSPHERE_BACKGROUNDS[key];
+          const isSelected = !settings.customBg && settings.atmosphere === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              className="ios-row ios-row-link ios-theme-row"
+              onClick={() => chooseAtmosphere(key)}
+            >
+              <span className="ios-row-label">{item.label}</span>
+              {isSelected ? <CheckmarkSvg /> : null}
+            </button>
+          );
+        })}
       </section>
     </SettingsShell>
   );
