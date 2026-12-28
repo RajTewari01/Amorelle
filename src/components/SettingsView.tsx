@@ -41,6 +41,9 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
     saveGardenSettings({ ...settings, ...patch });
   };
 
+  const hbWavePath =
+    "M0,86 L34,86 Q42,78 49,86 L62,86 L70,96 L82,22 L94,112 L106,65 L116,86 Q128,76 138,86 L154,86 L164,74 L175,86 L220,86";
+
   return (
     <SettingsShell
       title="Settings"
@@ -63,51 +66,104 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
             aria-hidden="true"
           >
             <defs>
+              <radialGradient id="cuHbAura" cx="0.16" cy="0.24" r="0.62">
+                <stop offset="0%" stopColor="rgba(244, 63, 94, 0.16)" />
+                <stop offset="100%" stopColor="rgba(244, 63, 94, 0)" />
+              </radialGradient>
               <linearGradient id="cuHbArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="rgba(225, 29, 72, 0.22)" />
+                <stop offset="0%" stopColor="rgba(225, 29, 72, 0.28)" />
+                <stop offset="65%" stopColor="rgba(225, 29, 72, 0.08)" />
                 <stop offset="100%" stopColor="rgba(225, 29, 72, 0.0)" />
               </linearGradient>
-              <linearGradient id="cuHbHeart" x1="0" y1="0" x2="1" y2="1">
+              <linearGradient id="cuHbBeam" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stopColor="#fb7185" />
-                <stop offset="55%" stopColor="#e11d48" />
-                <stop offset="100%" stopColor="#9f1239" />
+                <stop offset="52%" stopColor="#e11d48" />
+                <stop offset="100%" stopColor="#fda4af" />
               </linearGradient>
+              <linearGradient id="cuHbHeart" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#fda4af" />
+                <stop offset="45%" stopColor="#f43f5e" />
+                <stop offset="100%" stopColor="#be123c" />
+              </linearGradient>
+              <filter id="cuHbGlow" x="-15%" y="-20%" width="130%" height="140%">
+                <feGaussianBlur stdDeviation="2.6" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
 
-            {/* Subtle area fill beneath continuous EKG heartbeat trace */}
-            <path
-              d="M0,84 L52,84 L62,74 L70,84 L82,84 L90,96 L102,26 L114,110 L124,68 L132,84 L152,84 L162,74 L172,84 L220,84 L220,128 L0,128 Z"
-              fill="url(#cuHbArea)"
-            />
+            {/* Ambient blush aura & subtle clinical EKG hairline grid */}
+            <rect x="0" y="0" width="220" height="128" fill="url(#cuHbAura)" />
+            <g className="cu-hb-grid">
+              <path d="M0,26 H220 M0,54 H220 M0,86 H220 M0,112 H220 M44,0 V128 M88,0 V128 M132,0 V128 M176,0 V128" />
+            </g>
 
-            {/* Faint resting reference EKG track */}
+            {/* Rich gradient wash beneath ECG trace */}
+            <path d={`${hbWavePath} L220,128 L0,128 Z`} fill="url(#cuHbArea)" />
+
+            {/* Subtle resting reference EKG track */}
             <path
-              d="M0,84 L52,84 L62,74 L70,84 L82,84 L90,96 L102,26 L114,110 L124,68 L132,84 L152,84 L162,74 L172,84 L220,84"
+              d={hbWavePath}
               fill="none"
-              stroke="rgba(159, 18, 57, 0.16)"
-              strokeWidth="2.2"
+              stroke="rgba(159, 18, 57, 0.14)"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
 
-            {/* Live animated crimson heartbeat pulse sweeping across the whole rectangle */}
+            {/* Soft outer luminous sweep */}
+            <path
+              className="cu-hb-trace-glow"
+              pathLength={100}
+              d={hbWavePath}
+              fill="none"
+              stroke="rgba(244, 63, 94, 0.45)"
+              strokeWidth="5.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              filter="url(#cuHbGlow)"
+            />
+
+            {/* Razor-sharp animated ruby pulse beam */}
             <path
               className="cu-hb-trace"
               pathLength={100}
-              d="M0,84 L52,84 L62,74 L70,84 L82,84 L90,96 L102,26 L114,110 L124,68 L132,84 L152,84 L162,74 L172,84 L220,84"
+              d={hbWavePath}
               fill="none"
-              stroke="#e11d48"
-              strokeWidth="2.8"
+              stroke="url(#cuHbBeam)"
+              strokeWidth="2.6"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
 
-            {/* Gently pulsing heart nestled cleanly in the upper-left corner */}
-            <path
-              className="cu-hb-heart"
-              d="M28,40 C26.6,40 16,32.6 16,25 C16,20.8 19,17.5 23,17.5 C25.3,17.5 27.2,18.7 28,20.2 C28.8,18.7 30.7,17.5 33,17.5 C37,17.5 40,20.8 40,25 C40,32.6 29.4,40 28,40 Z"
-              fill="url(#cuHbHeart)"
-            />
+            {/* Traveling neon photon bead riding along the PQRST spikes */}
+            <g>
+              <circle r="7.5" fill="rgba(244, 63, 94, 0.28)" />
+              <circle r="3.4" fill="#fff1f2" stroke="#e11d48" strokeWidth="1.2" />
+              <animateMotion dur="1.85s" repeatCount="indefinite" path={hbWavePath} />
+            </g>
+
+            {/* Concentric sonar ripples radiating from the heart */}
+            <circle cx="30" cy="30" r="10" className="cu-hb-ring" />
+            <circle cx="30" cy="30" r="10" className="cu-hb-ring cu-hb-ring-2" />
+
+            {/* Glossy sculpted ruby heart synced to double lub-dub beat */}
+            <g className="cu-hb-heart">
+              <path
+                d="M30,43 C28.5,43 17,35.2 17,27 C17,22.4 20.3,18.8 24.6,18.8 C27.1,18.8 29.1,20.1 30,21.8 C30.9,20.1 32.9,18.8 35.4,18.8 C39.7,18.8 43,22.4 43,27 C43,35.2 31.5,43 30,43 Z"
+                fill="url(#cuHbHeart)"
+              />
+              <ellipse
+                cx="24.2"
+                cy="24.2"
+                rx="3.1"
+                ry="1.7"
+                transform="rotate(-26 24.2 24.2)"
+                fill="rgba(255, 255, 255, 0.45)"
+              />
+            </g>
           </svg>
         </Link>
 
@@ -219,6 +275,30 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
             aria-checked={settings.closeUp}
             className={`cu-switch cu-switch-indigo${settings.closeUp ? " on" : ""}`}
             onClick={() => update({ closeUp: !settings.closeUp })}
+          >
+            <span className="cu-switch-knob" />
+          </button>
+        </div>
+
+        <div className="cu-list-row cu-row-static">
+          <span className="cu-icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"
+              />
+              <path strokeLinecap="round" d="M3 3l18 18" />
+            </svg>
+          </span>
+          <span className="cu-row-title">Hide Words</span>
+          <button
+            type="button"
+            role="switch"
+            aria-label="Toggle Hide Words"
+            aria-checked={!settings.showWords}
+            className={`cu-switch${!settings.showWords ? " on" : ""}`}
+            onClick={() => update({ showWords: !settings.showWords })}
           >
             <span className="cu-switch-knob" />
           </button>

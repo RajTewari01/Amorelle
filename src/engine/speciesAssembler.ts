@@ -21,6 +21,7 @@ import {
   createPetalTextureSet,
   createSunflowerDiscTexture
 } from "@/engine/textures";
+import { attachBotanicalWaveShader, type BotanicalWaveUniforms } from "@/engine/waveShader";
 import type { GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
 import { mulberry32 } from "@/utils/prng";
 
@@ -28,13 +29,15 @@ export function createMaterialsFor(
   paletteKey: PaletteKey,
   speciesKey: SpeciesKey,
   variantCount: number,
-  tracker: FlowerResourceTracker
+  tracker: FlowerResourceTracker,
+  showWords = true,
+  waveUniforms?: BotanicalWaveUniforms
 ): { mats: THREE.MeshStandardMaterial[]; avgPhrases: number } {
   const pal = PALETTES[paletteKey];
   const mats: THREE.MeshStandardMaterial[] = [];
   let avgPhrases = 0;
   for (let i = 0; i < variantCount; i++) {
-    const set = createPetalTextureSet(pal, i, speciesKey);
+    const set = createPetalTextureSet(pal, i, speciesKey, showWords);
     avgPhrases += set.phraseCount;
     const mat = new THREE.MeshStandardMaterial({
       map: set.map,
@@ -45,6 +48,9 @@ export function createMaterialsFor(
       vertexColors: true,
       side: THREE.DoubleSide
     });
+    if (waveUniforms) {
+      attachBotanicalWaveShader(mat, waveUniforms);
+    }
     mats.push(mat);
     tracker.petalMaterials.push(mat);
   }
@@ -59,9 +65,18 @@ export function mountSingleSpecies(
   petalScaleFactor: number,
   rng: () => number,
   shared: FlowerSharedAssets,
-  tracker: FlowerResourceTracker
+  tracker: FlowerResourceTracker,
+  showWords = true,
+  waveUniforms?: BotanicalWaveUniforms
 ): { phraseSum: number; neckDepth: number; neckRadius: number } {
-  const { mats, avgPhrases } = createMaterialsFor(paletteKey, speciesKey, variantCount, tracker);
+  const { mats, avgPhrases } = createMaterialsFor(
+    paletteKey,
+    speciesKey,
+    variantCount,
+    tracker,
+    showWords,
+    waveUniforms
+  );
   let phraseSum = 0;
   let neckDepth = 0.64;
   let neckRadius = 0.11;
@@ -389,7 +404,7 @@ export function mountSingleSpecies(
     );
     neckRadius = 0.14;
 
-    const discSet = createSunflowerDiscTexture();
+    const discSet = createSunflowerDiscTexture(showWords);
     tracker.textures.push(discSet.map, discSet.bumpMap);
 
     const discGeo = new THREE.SphereGeometry(1.06, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.45);
@@ -407,6 +422,9 @@ export function mountSingleSpecies(
       roughness: 0.72,
       metalness: 0.06
     });
+    if (waveUniforms) {
+      attachBotanicalWaveShader(discMat, waveUniforms);
+    }
     tracker.geometries.push(discGeo);
     tracker.materials.push(discMat);
 
@@ -714,7 +732,9 @@ export function buildBouquet(
   maxAnisotropy: number,
   shared: FlowerSharedAssets,
   tracker: FlowerResourceTracker,
-  gift: GiftPayload | null
+  gift: GiftPayload | null,
+  showWords = true,
+  waveUniforms?: BotanicalWaveUniforms
 ): number {
   const rng = mulberry32(20261225);
   let phraseTotal = 0;
@@ -752,7 +772,18 @@ export function buildBouquet(
     headGroup.scale.setScalar(slot.scale);
     bloomHead.add(headGroup);
 
-    const res = mountSingleSpecies(headGroup, slot.species, palKey, 2, 0.62, rng, shared, tracker);
+    const res = mountSingleSpecies(
+      headGroup,
+      slot.species,
+      palKey,
+      2,
+      0.62,
+      rng,
+      shared,
+      tracker,
+      showWords,
+      waveUniforms
+    );
     phraseTotal += res.phraseSum;
 
     headGroup.updateMatrix();

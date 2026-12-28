@@ -61,6 +61,7 @@ export interface GardenSettings {
   atmosphere: AtmosphereKey;
   customBg: string | null;
   featuredLanguage: string | null;
+  showWords: boolean;
 }
 
 export interface ReelSceneSegment {

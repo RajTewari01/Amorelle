@@ -15,7 +15,12 @@ import {
   type FlowerSharedAssets,
   type PetalAnimEntry
 } from "@/engine/stemsAndUnderside";
-import { createBarkTexture, createGreenTexture } from "@/engine/textures";
+import { createBarkTexture, createGreenTexture, type TextureWithCount } from "@/engine/textures";
+import {
+  attachBotanicalWaveShader,
+  type BotanicalWaveUniforms,
+  createWaveUniforms
+} from "@/engine/waveShader";
 import type { AtmosphereKey, GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
 import { mulberry32 } from "@/utils/prng";
 
@@ -40,6 +45,7 @@ export interface InitialViewportOptions {
   readonly bloom?: number;
   readonly atmosphere?: AtmosphereKey;
   readonly customBg?: string | null;
+  readonly showWords?: boolean;
 }
 export interface ViewportCallbacks {
   onFlowerBuilt?: (phraseCount: number, species: SpeciesKey, palette: PaletteKey) => void;
@@ -99,6 +105,9 @@ export class GardenViewport {
   private readonly dustMat: THREE.PointsMaterial;
   private readonly dustPoints: THREE.Points;
   private readonly shared: FlowerSharedAssets;
+  private readonly greenTexWords: TextureWithCount;
+  private readonly greenTexClean: TextureWithCount;
+  private readonly waveUniforms: BotanicalWaveUniforms = createWaveUniforms();
   private readonly sharedDisposables: Array<{ dispose: () => void }> = [];
   private readonly tracker = new FlowerResourceTracker();
   private readonly clock = new THREE.Clock();
@@ -106,6 +115,14 @@ export class GardenViewport {
   private gift: GiftPayload | null;
   private atmosphere: AtmosphereKey;
   private customBg: string | null;
+  private showWords: boolean;
+  private ascentActive = false;
+  private ascentElapsed = 0;
+  private readonly ascentDuration = 4.4;
+  private entryBloomActive = false;
+  private entryStartBloom = 0.24;
+  private entrySavedTargetBloom = 1.0;
+  private lastElapsed = 0;
   private reelMode = false;
   private rafId: number | null = null;
   private isDragging = false;
@@ -127,6 +144,8 @@ export class GardenViewport {
     this.gift = initialGift;
     this.atmosphere = options.atmosphere ?? "obsidian";
     this.customBg = options.customBg ?? null;
+    this.showWords = options.showWords ?? true;
+    this.waveUniforms.uShowWords.value = this.showWords ? 1.0 : 0.0;
 
     if (typeof options.autoRotate === "boolean") {
       this.camState.autoRotate = options.autoRotate;
@@ -181,16 +200,22 @@ export class GardenViewport {
     this.flowerRoot.add(this.soloStemGroup);
     this.scene.add(this.flowerRoot);
 
-    const greenTex = createGreenTexture();
+    this.greenTexWords = createGreenTexture(true);
+    this.greenTexClean = createGreenTexture(false);
+    const activeGreen = this.showWords ? this.greenTexWords : this.greenTexClean;
     const barkTex = createBarkTexture();
     const greenMat = new THREE.MeshStandardMaterial({
-      map: greenTex,
+      map: activeGreen.map,
+      bumpMap: activeGreen.bumpMap,
+      bumpScale: 0.012,
       roughness: 0.58,
       metalness: 0.06,
       side: THREE.DoubleSide
     });
     const greenFoliageMat = new THREE.MeshStandardMaterial({
-      map: greenTex,
+      map: activeGreen.map,
+      bumpMap: activeGreen.bumpMap,
+      bumpScale: 0.012,
       roughness: 0.56,
       metalness: 0.06,
       vertexColors: true,
@@ -202,13 +227,20 @@ export class GardenViewport {
       metalness: 0.04
     });
     const sakuraCalyxMat = new THREE.MeshStandardMaterial({
-      map: greenTex,
+      map: activeGreen.map,
+      bumpMap: activeGreen.bumpMap,
+      bumpScale: 0.012,
       color: 0xb85d74,
       roughness: 0.55,
       metalness: 0.06,
       side: THREE.DoubleSide
     });
+    attachBotanicalWaveShader(greenMat, this.waveUniforms);
+    attachBotanicalWaveShader(greenFoliageMat, this.waveUniforms);
+    attachBotanicalWaveShader(sakuraCalyxMat, this.waveUniforms);
     const thornMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.72 });
+    attachBotanicalWaveShader(barkMat, this.waveUniforms);
+    attachBotanicalWaveShader(thornMat, this.waveUniforms);
 
     const roseLeafletGeo = createRoseLeafletGeometry(0.46, 0.78);
     const lotusPadGeo = createLotusPadGeometry(0.92);
@@ -229,7 +261,10 @@ export class GardenViewport {
       sakuraLeafGeo
     };
     this.sharedDisposables.push(
-      greenTex,
+      this.greenTexWords.map,
+      this.greenTexWords.bumpMap,
+      this.greenTexClean.map,
+      this.greenTexClean.bumpMap,
       barkTex,
       greenMat,
       greenFoliageMat,
@@ -265,6 +300,7 @@ export class GardenViewport {
 
     this.bindEvents();
     this.buildFlower(initialSpecies, initialPalette);
+    this.triggerWordAscent(true);
     if (this.camState.closeUp) {
       this.applyCloseUpImmediate(initialSpecies);
     } else {
@@ -291,8 +327,49 @@ export class GardenViewport {
     this.fillLight.color.setHex(pal.fillLight);
     document.documentElement.style.setProperty("--accent", pal.uiAccent);
     document.documentElement.style.setProperty("--accent-glow", pal.uiGlow);
+    this.waveUniforms.uWaveGlowColor.value.set(pal.uiAccent);
     const atmoBg = ATMOSPHERE_BACKGROUNDS[this.atmosphere]?.bg;
     this.callbacks.onBackgroundChange?.(this.customBg || atmoBg || pal.bg, pal.uiAccent, pal.uiGlow);
+  }
+
+  triggerWordAscent(animateBloom = false): void {
+    this.ascentActive = true;
+    this.ascentElapsed = 0;
+    this.waveUniforms.uAscentY.value = -4.6;
+    this.waveUniforms.uWaveRevealMix.value = 1.0;
+    this.waveUniforms.uWavePulse.value = 1.0;
+    if (animateBloom && !this.reelMode) {
+      this.entrySavedTargetBloom = Math.max(0.24, this.camState.targetBloom);
+      this.entryStartBloom = Math.min(this.entrySavedTargetBloom, 0.26);
+      this.camState.bloom = this.entryStartBloom;
+      this.entryBloomActive = true;
+    } else {
+      this.entryBloomActive = false;
+    }
+  }
+
+  cancelEntryBloom(): void {
+    this.entryBloomActive = false;
+  }
+
+  setShowWords(show: boolean): void {
+    if (this.showWords === show) return;
+    this.showWords = show;
+    this.waveUniforms.uShowWords.value = show ? 1.0 : 0.0;
+    const activeGreen = show ? this.greenTexWords : this.greenTexClean;
+    for (const mat of [
+      this.shared.greenMat,
+      this.shared.greenFoliageMat,
+      this.shared.sakuraCalyxMat
+    ]) {
+      mat.map = activeGreen.map;
+      mat.bumpMap = activeGreen.bumpMap;
+      mat.needsUpdate = true;
+    }
+    this.buildFlower(this.currentSpecies, this.currentPaletteKey);
+    if (show) {
+      this.triggerWordAscent(false);
+    }
   }
 
   setGift(gift: GiftPayload | null): void {
@@ -330,7 +407,9 @@ export class GardenViewport {
         maxAniso,
         this.shared,
         this.tracker,
-        this.gift
+        this.gift,
+        this.showWords,
+        this.waveUniforms
       );
     } else {
       const rng = mulberry32(20261225);
@@ -342,7 +421,9 @@ export class GardenViewport {
         1.0,
         rng,
         this.shared,
-        this.tracker
+        this.tracker,
+        this.showWords,
+        this.waveUniforms
       );
       this.totalRenderedPhrases = res.phraseSum;
       buildSeamlessSoloStem(
@@ -354,6 +435,12 @@ export class GardenViewport {
         this.shared,
         this.tracker
       );
+    }
+
+    for (const mat of this.tracker.materials) {
+      if (mat instanceof THREE.MeshStandardMaterial) {
+        attachBotanicalWaveShader(mat, this.waveUniforms);
+      }
     }
 
     this.callbacks.onFlowerBuilt?.(this.totalRenderedPhrases, speciesKey, paletteKey);
@@ -376,7 +463,14 @@ export class GardenViewport {
     }
     this.tracker.petalMaterials = [];
 
-    const { mats } = createMaterialsFor(paletteKey, this.currentSpecies, 6, this.tracker);
+    const { mats } = createMaterialsFor(
+      paletteKey,
+      this.currentSpecies,
+      6,
+      this.tracker,
+      this.showWords,
+      this.waveUniforms
+    );
     this.applyPaletteTheme(paletteKey);
     this.tracker.petalEntries.forEach((entry, idx) => {
       if (entry.mesh) entry.mesh.material = mats[idx % mats.length];
@@ -511,6 +605,49 @@ export class GardenViewport {
     const tick = () => {
       this.rafId = requestAnimationFrame(tick);
       const elapsed = this.clock.getElapsedTime();
+      const dt = Math.min(0.05, Math.max(0.001, elapsed - this.lastElapsed));
+      this.lastElapsed = elapsed;
+
+      if (this.reelMode) {
+        this.waveUniforms.uAscentY.value = 10.0;
+        this.waveUniforms.uWaveRevealMix.value = 0.0;
+        this.waveUniforms.uWavePulse.value = 0.0;
+      } else {
+        this.waveUniforms.uFlowTime.value = elapsed;
+        if (this.ascentActive) {
+          this.ascentElapsed += dt;
+          const p = Math.min(1.0, this.ascentElapsed / this.ascentDuration);
+          // Rise smoothly from pitch-black root stem (-4.6) -> leaves -> unfolding petals (+4.4)
+          const easedY = p * p * (3.0 - 2.0 * p);
+          this.waveUniforms.uAscentY.value = -4.6 + 9.0 * easedY;
+          this.waveUniforms.uWaveRevealMix.value = p < 0.88 ? 1.0 : Math.max(0.0, 1.0 - (p - 0.88) / 0.12);
+          const fadeOut = p < 0.8 ? 1.0 : Math.max(0.0, 1.0 - (p - 0.8) / 0.2);
+          this.waveUniforms.uWavePulse.value = fadeOut;
+
+          if (this.entryBloomActive) {
+            if (p < 0.34) {
+              this.camState.bloom = this.entryStartBloom;
+            } else {
+              const bloomT = Math.min(1.0, (p - 0.34) / 0.6);
+              const smoothBloom = bloomT * bloomT * (3.0 - 2.0 * bloomT);
+              this.camState.bloom =
+                this.entryStartBloom + (this.entrySavedTargetBloom - this.entryStartBloom) * smoothBloom;
+            }
+          }
+
+          if (p >= 1.0) {
+            this.ascentActive = false;
+            this.entryBloomActive = false;
+            this.waveUniforms.uAscentY.value = 10.0;
+            this.waveUniforms.uWaveRevealMix.value = 0.0;
+            this.waveUniforms.uWavePulse.value = 0.0;
+          }
+        } else {
+          this.waveUniforms.uAscentY.value = 10.0;
+          this.waveUniforms.uWaveRevealMix.value = 0.0;
+          this.waveUniforms.uWavePulse.value = 0.0;
+        }
+      }
 
       if (this.camState.autoRotate && !this.isDragging) {
         this.camState.targetTheta += 0.0028;
@@ -520,7 +657,9 @@ export class GardenViewport {
       this.camState.phi += (this.camState.targetPhi - this.camState.phi) * 0.075;
       this.camState.radius += (this.camState.targetRadius - this.camState.radius) * 0.075;
       this.camState.currentY += (this.camState.targetY - this.camState.currentY) * 0.075;
-      this.camState.bloom += (this.camState.targetBloom - this.camState.bloom) * 0.08;
+      if (!this.entryBloomActive) {
+        this.camState.bloom += (this.camState.targetBloom - this.camState.bloom) * 0.08;
+      }
 
       const sinPhi = Math.sin(this.camState.phi);
       this.camera.position.set(

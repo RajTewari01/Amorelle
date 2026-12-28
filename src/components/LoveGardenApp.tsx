@@ -50,6 +50,7 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   const [palette, setPalette] = useState<PaletteKey>(initialPalette);
   const [phraseCount, setPhraseCount] = useState(21709);
   const [bloom, setBloom] = useState(settings.bloom);
+  const [showWords, setShowWords] = useState(settings.showWords);
   const [scrubbing, setScrubbing] = useState(false);
   const [hideHint, setHideHint] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -160,11 +161,13 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
             closeUp: latestSettings.closeUp,
             bloom: latestSettings.bloom,
             atmosphere: latestSettings.atmosphere,
-            customBg: latestSettings.customBg
+            customBg: latestSettings.customBg,
+            showWords: latestSettings.showWords
           }
         );
         viewportRef.current = vp;
         setBloom(latestSettings.bloom);
+        setShowWords(latestSettings.showWords);
         setPalette(bootPalette);
         setWasmReady(true);
       })
@@ -208,7 +211,7 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
     const nextPalette = latest.palette ?? SPECIES_META[sp].defaultPalette;
     vp.buildFlower(sp, nextPalette);
     vp.syncCameraForSpecies(sp, false);
-    vp.camState.bloom = Math.min(vp.camState.targetBloom, 0.35);
+    vp.triggerWordAscent(true);
     setSpecies(sp);
     setPalette(nextPalette);
   };
@@ -216,6 +219,7 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   const handleBloomChange = (val: number) => {
     setBloom(val);
     if (viewportRef.current) {
+      viewportRef.current.cancelEntryBloom();
       viewportRef.current.camState.targetBloom = val;
     }
     saveGardenSettings({ ...getSettingsSnapshot(), bloom: val });
@@ -350,9 +354,9 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
         ) : null}
 
         <div className="right-stat-box">
-          <div className="toast-lang">{currentLang.lang}</div>
+          <div className="toast-lang">{showWords ? currentLang.lang : "Procedural"}</div>
           <div className="right-count">{phraseCount.toLocaleString()}</div>
-          <div className="toast-text">{currentLang.phrase}</div>
+          <div className="toast-text">{showWords ? currentLang.phrase : "Pure Sculpted Form"}</div>
         </div>
       </header>
 

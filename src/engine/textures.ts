@@ -13,7 +13,8 @@ export interface TextureWithCount {
 export function createPetalTextureSet(
   palette: PaletteConfig,
   variantIndex: number,
-  speciesKey: SpeciesKey
+  speciesKey: SpeciesKey,
+  showWords = true
 ): TextureWithCount {
   const size = 1024;
   const colorCanvas = document.createElement("canvas");
@@ -76,59 +77,86 @@ export function createPetalTextureSet(
     }
   }
 
-  const numCols =
-    speciesKey === "lily" ? 54 : speciesKey === "sakura" ? 56 : speciesKey === "sunflower" ? 30 : 42;
-  const fontSizeBase =
-    speciesKey === "lily" ? 13 : speciesKey === "sakura" ? 13 : speciesKey === "sunflower" ? 16 : 15;
-  const colStep = size / numCols;
-
-  ctx.textBaseline = "middle";
-  bctx.textBaseline = "middle";
-
-  let langCursor = (variantIndex * 23) % LANGUAGES.length;
   let phraseCount = 0;
 
-  for (let c = 0; c < numCols; c++) {
-    const x = (c + 0.5) * colStep;
-    const fontSize = fontSizeBase + (c % 3 === 0 ? 1.5 : 0);
-    const fontStr = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif`;
+  if (showWords) {
+    const numCols =
+      speciesKey === "lily" ? 54 : speciesKey === "sakura" ? 56 : speciesKey === "sunflower" ? 30 : 42;
+    const fontSizeBase =
+      speciesKey === "lily" ? 13 : speciesKey === "sakura" ? 13 : speciesKey === "sunflower" ? 16 : 15;
+    const colStep = size / numCols;
 
-    ctx.save();
-    ctx.translate(x, size - 8);
-    ctx.rotate(-Math.PI / 2);
-    ctx.font = fontStr;
+    ctx.textBaseline = "middle";
+    bctx.textBaseline = "middle";
 
-    bctx.save();
-    bctx.translate(x, size - 8);
-    bctx.rotate(-Math.PI / 2);
-    bctx.font = fontStr;
+    let langCursor = (variantIndex * 23) % LANGUAGES.length;
 
-    let cursorY = -(rng() * 55);
-    const isHighlightCol = c % 4 === 0 || c % 7 === 0;
+    for (let c = 0; c < numCols; c++) {
+      const x = (c + 0.5) * colStep;
+      const fontSize = fontSizeBase + (c % 3 === 0 ? 1.5 : 0);
+      const fontStr = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif`;
 
-    while (cursorY < size - 14) {
-      const phrase = LANGUAGES[langCursor][1];
-      langCursor = (langCursor + 1) % LANGUAGES.length;
-      const token = `${phrase}  ·  `;
-      const w = ctx.measureText(token).width;
+      ctx.save();
+      ctx.translate(x, size - 8);
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = fontStr;
 
-      const t = Math.max(0, Math.min(1, cursorY / size));
-      const alpha = 0.34 + 0.64 * Math.pow(t, 0.52);
+      bctx.save();
+      bctx.translate(x, size - 8);
+      bctx.rotate(-Math.PI / 2);
+      bctx.font = fontStr;
 
-      ctx.fillStyle = isHighlightCol ? palette.textBright : palette.textMain;
-      ctx.globalAlpha = Math.min(1, alpha);
-      ctx.fillText(token, cursorY, 0);
+      let cursorY = -(rng() * 55);
+      const isHighlightCol = c % 4 === 0 || c % 7 === 0;
 
-      bctx.fillStyle = "#e8e8e8";
-      bctx.globalAlpha = 0.45 + 0.45 * t;
-      bctx.fillText(token, cursorY, 0);
+      while (cursorY < size - 14) {
+        const phrase = LANGUAGES[langCursor][1];
+        langCursor = (langCursor + 1) % LANGUAGES.length;
+        const token = `${phrase}  ·  `;
+        const w = ctx.measureText(token).width;
 
-      cursorY += w;
-      phraseCount++;
+        const t = Math.max(0, Math.min(1, cursorY / size));
+        const alpha = 0.34 + 0.64 * Math.pow(t, 0.52);
+
+        ctx.fillStyle = isHighlightCol ? palette.textBright : palette.textMain;
+        ctx.globalAlpha = Math.min(1, alpha);
+        ctx.fillText(token, cursorY, 0);
+
+        bctx.fillStyle = "#e8e8e8";
+        bctx.globalAlpha = 0.45 + 0.45 * t;
+        bctx.fillText(token, cursorY, 0);
+
+        cursorY += w;
+        phraseCount++;
+      }
+
+      ctx.restore();
+      bctx.restore();
     }
+  } else {
+    // Pure blank procedural petal texture with delicate longitudinal botanical micro-veins
+    ctx.lineCap = "round";
+    bctx.lineCap = "round";
+    for (let v = 0; v < 26; v++) {
+      const startX = size * (0.28 + (v / 25) * 0.44);
+      const endX = size * (0.04 + (v / 25) * 0.92);
+      const ctrlX = (startX + endX) * 0.5 + (rng() - 0.5) * 28;
+      ctx.strokeStyle = palette.textBright;
+      ctx.globalAlpha = 0.055 + rng() * 0.045;
+      ctx.lineWidth = 1.4 + rng() * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(startX, size);
+      ctx.quadraticCurveTo(ctrlX, size * 0.48, endX, 8);
+      ctx.stroke();
 
-    ctx.restore();
-    bctx.restore();
+      bctx.strokeStyle = "#626262";
+      bctx.globalAlpha = 0.25;
+      bctx.lineWidth = 2.0;
+      bctx.beginPath();
+      bctx.moveTo(startX, size);
+      bctx.quadraticCurveTo(ctrlX, size * 0.48, endX, 8);
+      bctx.stroke();
+    }
   }
 
   ctx.globalAlpha = 1.0;
@@ -156,7 +184,7 @@ export function createPetalTextureSet(
   return { map, bumpMap, phraseCount };
 }
 
-export function createSunflowerDiscTexture(): TextureWithCount {
+export function createSunflowerDiscTexture(showWords = true): TextureWithCount {
   const size = 1024;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -188,43 +216,65 @@ export function createSunflowerDiscTexture(): TextureWithCount {
   bctx.textAlign = "center";
 
   let phraseCount = 0;
-  let langIdx = 0;
 
-  for (let r = 26; r < size * 0.485; r += 18) {
-    const fontSize = r < 140 ? 10 : 12;
-    ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-    bctx.font = ctx.font;
+  if (showWords) {
+    let langIdx = 0;
+    for (let r = 26; r < size * 0.485; r += 18) {
+      const fontSize = r < 140 ? 10 : 12;
+      ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      bctx.font = ctx.font;
 
-    let angle = (r * 0.13) % (Math.PI * 2);
-    const startAngle = angle;
-    while (angle - startAngle < Math.PI * 2 - 0.12) {
-      const phrase = LANGUAGES[langIdx % LANGUAGES.length][1];
-      langIdx++;
-      const w = ctx.measureText(`${phrase} · `).width;
-      const dAngle = w / r;
-      if (angle - startAngle + dAngle > Math.PI * 2) break;
+      let angle = (r * 0.13) % (Math.PI * 2);
+      const startAngle = angle;
+      while (angle - startAngle < Math.PI * 2 - 0.12) {
+        const phrase = LANGUAGES[langIdx % LANGUAGES.length][1];
+        langIdx++;
+        const w = ctx.measureText(`${phrase} · `).width;
+        const dAngle = w / r;
+        if (angle - startAngle + dAngle > Math.PI * 2) break;
 
-      const midAngle = angle + dAngle * 0.5;
-      const x = cx + Math.cos(midAngle) * r;
-      const y = cy + Math.sin(midAngle) * r;
+        const midAngle = angle + dAngle * 0.5;
+        const x = cx + Math.cos(midAngle) * r;
+        const y = cy + Math.sin(midAngle) * r;
 
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(midAngle + Math.PI / 2);
-      ctx.fillStyle = r > size * 0.36 ? "#fbbf24" : "#d97706";
-      ctx.globalAlpha = 0.55 + 0.4 * (r / (size * 0.5));
-      ctx.fillText(phrase, 0, 0);
-      ctx.restore();
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(midAngle + Math.PI / 2);
+        ctx.fillStyle = r > size * 0.36 ? "#fbbf24" : "#d97706";
+        ctx.globalAlpha = 0.55 + 0.4 * (r / (size * 0.5));
+        ctx.fillText(phrase, 0, 0);
+        ctx.restore();
 
-      bctx.save();
-      bctx.translate(x, y);
-      bctx.rotate(midAngle + Math.PI / 2);
-      bctx.fillStyle = "#dcdcdc";
-      bctx.fillText(phrase, 0, 0);
-      bctx.restore();
+        bctx.save();
+        bctx.translate(x, y);
+        bctx.rotate(midAngle + Math.PI / 2);
+        bctx.fillStyle = "#dcdcdc";
+        bctx.fillText(phrase, 0, 0);
+        bctx.restore();
 
-      angle += dAngle;
-      phraseCount++;
+        angle += dAngle;
+        phraseCount++;
+      }
+    }
+  } else {
+    // Fibonacci golden-angle phyllotaxis florets when words are hidden
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    for (let n = 0; n < 420; n++) {
+      const r = Math.sqrt(n / 420) * (size * 0.465);
+      const theta = n * goldenAngle;
+      const x = cx + Math.cos(theta) * r;
+      const y = cy + Math.sin(theta) * r;
+      const dotR = 2.6 + (r / size) * 4.2;
+
+      ctx.fillStyle = r > size * 0.34 ? "rgba(217, 119, 6, 0.38)" : "rgba(146, 64, 14, 0.35)";
+      ctx.beginPath();
+      ctx.arc(x, y, dotR, 0, Math.PI * 2);
+      ctx.fill();
+
+      bctx.fillStyle = "#8a8a8a";
+      bctx.beginPath();
+      bctx.arc(x, y, dotR * 0.85, 0, Math.PI * 2);
+      bctx.fill();
     }
   }
 
@@ -236,12 +286,17 @@ export function createSunflowerDiscTexture(): TextureWithCount {
   return { map, bumpMap, phraseCount };
 }
 
-export function createGreenTexture(): THREE.CanvasTexture {
+export function createGreenTexture(showWords = true): TextureWithCount {
   const size = 512;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
+
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bctx = bumpCanvas.getContext("2d")!;
 
   const grad = ctx.createLinearGradient(0, size, 0, 0);
   grad.addColorStop(0, "#051f10");
@@ -250,32 +305,78 @@ export function createGreenTexture(): THREE.CanvasTexture {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  const cols = 22;
-  const step = size / cols;
-  ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  ctx.textBaseline = "middle";
+  bctx.fillStyle = "#484848";
+  bctx.fillRect(0, 0, size, size);
 
-  let idx = 0;
-  for (let c = 0; c < cols; c++) {
-    ctx.save();
-    ctx.translate((c + 0.5) * step, size - 4);
-    ctx.rotate(-Math.PI / 2);
-    let y = 0;
-    while (y < size) {
-      const token = `${LANGUAGES[idx % LANGUAGES.length][1]} · `;
-      idx++;
-      ctx.fillStyle = c % 2 === 0 ? "#4ade80" : "#86efac";
-      ctx.globalAlpha = 0.72;
-      ctx.fillText(token, y, 0);
-      y += ctx.measureText(token).width;
+  let phraseCount = 0;
+
+  if (showWords) {
+    const cols = 22;
+    const step = size / cols;
+    const fontStr = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.font = fontStr;
+    ctx.textBaseline = "middle";
+    bctx.font = fontStr;
+    bctx.textBaseline = "middle";
+
+    let idx = 0;
+    for (let c = 0; c < cols; c++) {
+      const x = (c + 0.5) * step;
+      ctx.save();
+      ctx.translate(x, size - 4);
+      ctx.rotate(-Math.PI / 2);
+
+      bctx.save();
+      bctx.translate(x, size - 4);
+      bctx.rotate(-Math.PI / 2);
+
+      let y = 0;
+      while (y < size) {
+        const token = `${LANGUAGES[idx % LANGUAGES.length][1]} · `;
+        idx++;
+        const w = ctx.measureText(token).width;
+
+        ctx.fillStyle = c % 2 === 0 ? "#4ade80" : "#86efac";
+        ctx.globalAlpha = 0.76;
+        ctx.fillText(token, y, 0);
+
+        bctx.fillStyle = "#e8e8e8";
+        bctx.globalAlpha = 0.78;
+        bctx.fillText(token, y, 0);
+
+        y += w;
+        phraseCount++;
+      }
+      ctx.restore();
+      bctx.restore();
     }
-    ctx.restore();
+  } else {
+    // Clean botanical stem/leaf vascular veins when words are hidden
+    for (let c = 0; c < 18; c++) {
+      const x = ((c + 0.5) / 18) * size;
+      ctx.strokeStyle = c === 9 ? "rgba(187, 247, 208, 0.22)" : "rgba(134, 239, 172, 0.11)";
+      ctx.lineWidth = c === 9 ? 2.4 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x, size);
+      ctx.lineTo(x, 0);
+      ctx.stroke();
+
+      bctx.strokeStyle = c === 9 ? "#747474" : "#5a5a5a";
+      bctx.lineWidth = c === 9 ? 2.6 : 1.2;
+      bctx.beginPath();
+      bctx.moveTo(x, size);
+      bctx.lineTo(x, 0);
+      bctx.stroke();
+    }
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.anisotropy = 4;
+  return { map, bumpMap, phraseCount };
 }
 
 export function createBarkTexture(): THREE.CanvasTexture {

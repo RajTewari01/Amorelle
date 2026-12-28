@@ -1010,16 +1010,36 @@ input[type="range"].bloom-slider {
   display: block;
 }
 
-.cu-hb-trace {
-  stroke-dasharray: 42 58;
+.cu-hb-grid path {
+  fill: none;
+  stroke: rgba(225, 29, 72, 0.065);
+  stroke-width: 0.7;
+}
+
+.cu-hb-trace,
+.cu-hb-trace-glow {
+  stroke-dasharray: 40 60;
   stroke-dashoffset: 100;
-  animation: cuHeartbeatSweep 1.9s linear infinite;
+  animation: cuHeartbeatSweep 1.85s linear infinite;
 }
 
 .cu-hb-heart {
   transform-box: fill-box;
   transform-origin: center;
-  animation: cuHeartLubDub 1.35s ease-in-out infinite;
+  animation: cuHeartLubDub 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cu-hb-ring {
+  fill: none;
+  stroke: rgba(244, 63, 94, 0.55);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cuSonarRing 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.cu-hb-ring-2 {
+  animation-delay: 0.24s;
 }
 
 @keyframes cuHeartbeatSweep {
@@ -1036,14 +1056,28 @@ input[type="range"].bloom-slider {
   100% {
     transform: scale(1);
   }
-  16% {
-    transform: scale(1.16);
+  14% {
+    transform: scale(1.22);
   }
-  30% {
-    transform: scale(0.97);
+  26% {
+    transform: scale(0.95);
   }
-  44% {
-    transform: scale(1.1);
+  38% {
+    transform: scale(1.13);
+  }
+  56% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cuSonarRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(2.65);
+    opacity: 0;
   }
 }
 
