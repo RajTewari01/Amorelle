@@ -13,7 +13,8 @@ export const DEFAULT_GARDEN_SETTINGS: GardenSettings = {
   atmosphere: "obsidian",
   customBg: null,
   featuredLanguage: null,
-  showWords: true
+  showWords: true,
+  hideColor: false
 };
 
 const VALID_CUSTOM_BG_RE =
@@ -68,7 +69,9 @@ export function parseGardenSettings(raw: unknown): GardenSettings {
     customBg,
     featuredLanguage,
     showWords:
-      typeof obj.showWords === "boolean" ? obj.showWords : DEFAULT_GARDEN_SETTINGS.showWords
+      typeof obj.showWords === "boolean" ? obj.showWords : DEFAULT_GARDEN_SETTINGS.showWords,
+    hideColor:
+      typeof obj.hideColor === "boolean" ? obj.hideColor : DEFAULT_GARDEN_SETTINGS.hideColor
   };
 }
 

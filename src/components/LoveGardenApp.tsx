@@ -162,7 +162,8 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
             bloom: latestSettings.bloom,
             atmosphere: latestSettings.atmosphere,
             customBg: latestSettings.customBg,
-            showWords: latestSettings.showWords
+            showWords: latestSettings.showWords,
+            hideColor: latestSettings.hideColor
           }
         );
         viewportRef.current = vp;

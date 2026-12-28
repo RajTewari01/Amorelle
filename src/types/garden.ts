@@ -62,6 +62,7 @@ export interface GardenSettings {
   customBg: string | null;
   featuredLanguage: string | null;
   showWords: boolean;
+  hideColor: boolean;
 }
 
 export interface ReelSceneSegment {

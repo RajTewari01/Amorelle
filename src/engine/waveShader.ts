@@ -7,6 +7,7 @@ export interface BotanicalWaveUniforms {
   readonly uFlowTime: THREE.IUniform<number>;
   readonly uWaveGlowColor: THREE.IUniform<THREE.Color>;
   readonly uShowWords: THREE.IUniform<number>;
+  readonly uHideColor: THREE.IUniform<number>;
 }
 
 export function createWaveUniforms(): BotanicalWaveUniforms {
@@ -16,7 +17,8 @@ export function createWaveUniforms(): BotanicalWaveUniforms {
     uWavePulse: { value: 1.0 },
     uFlowTime: { value: 0.0 },
     uWaveGlowColor: { value: new THREE.Color(0xf472b6) },
-    uShowWords: { value: 1.0 }
+    uShowWords: { value: 1.0 },
+    uHideColor: { value: 0.0 }
   };
 }
 
@@ -32,7 +34,7 @@ export function attachBotanicalWaveShader(
   if (material.userData.botanicalWaveAttached) return;
   material.userData.botanicalWaveAttached = true;
 
-  material.customProgramCacheKey = () => "botanical-word-ascent-v2";
+  material.customProgramCacheKey = () => "botanical-word-ascent-v3";
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uAscentY = uniforms.uAscentY;
     shader.uniforms.uWaveRevealMix = uniforms.uWaveRevealMix;
@@ -40,6 +42,7 @@ export function attachBotanicalWaveShader(
     shader.uniforms.uFlowTime = uniforms.uFlowTime;
     shader.uniforms.uWaveGlowColor = uniforms.uWaveGlowColor;
     shader.uniforms.uShowWords = uniforms.uShowWords;
+    shader.uniforms.uHideColor = uniforms.uHideColor;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -64,6 +67,7 @@ uniform float uWavePulse;
 uniform float uFlowTime;
 uniform vec3 uWaveGlowColor;
 uniform float uShowWords;
+uniform float uHideColor;
 varying vec3 vBotanicalPos;`
       )
       .replace(
@@ -78,18 +82,23 @@ float waveCorona = exp(-pow((vBotanicalPos.y - yEdge) * 1.18, 2.0)) * uWavePulse
 float waveCrest = exp(-pow((vBotanicalPos.y - yEdge) * 3.6, 2.0)) * uWavePulse;
 float waveShimm = 0.78 + 0.22 * sin(vBotanicalPos.x * 5.2 + vBotanicalPos.z * 5.2 + vBotanicalPos.y * 8.0 - uFlowTime * 11.0);
 
-vec3 blackBase = vec3(0.012, 0.010, 0.016);
+vec3 blackBase = vec3(0.010, 0.009, 0.014);
 vec3 fullAlbedo = diffuseColor.rgb;
-diffuseColor.rgb = mix(blackBase, fullAlbedo * (1.0 + 0.28 * waveCorona), awakeMix);
+float luma = dot(fullAlbedo, vec3(0.299, 0.587, 0.114));
+vec3 monochromeBlack = vec3(0.015, 0.015, 0.020) + vec3(0.044, 0.045, 0.052) * luma;
+vec3 targetAlbedo = mix(fullAlbedo, monochromeBlack, uHideColor);
+diffuseColor.rgb = mix(blackBase, targetAlbedo * (1.0 + 0.28 * waveCorona), awakeMix);
 
-// Silence innate stamen/anther glow while above the rising color frontier
-totalEmissiveRadiance *= awakeMix;
+// Silence innate stamen/anther glow while unrevealed or in monochrome black mode
+totalEmissiveRadiance *= awakeMix * (1.0 - uHideColor);
 
-vec3 bandTint = mix(uWaveGlowColor, max(fullAlbedo, vec3(0.16)) * 1.45 + uWaveGlowColor * 0.42, 0.48);
+vec3 colorBandTint = mix(uWaveGlowColor, max(fullAlbedo, vec3(0.16)) * 1.45 + uWaveGlowColor * 0.42, 0.48);
+vec3 silverBandTint = vec3(0.76, 0.82, 0.94);
+vec3 bandTint = mix(colorBandTint, silverBandTint, uHideColor);
 #ifdef USE_BUMPMAP
   float wordInk = smoothstep(0.42, 0.72, texture2D(bumpMap, vBumpMapUv).r) * uShowWords;
   float glowEnergy = (waveCorona * 0.30 + waveCrest * 0.52) * waveShimm + (waveCorona * 1.75 + waveCrest * 2.65) * waveShimm * wordInk;
-  totalEmissiveRadiance += bandTint * glowEnergy;
+  totalEmissiveRadiance += bandTint * glowEnergy + vec3(0.18, 0.19, 0.23) * (wordInk * uHideColor * awakeMix);
 #else
   totalEmissiveRadiance += bandTint * ((waveCorona * 0.28 + waveCrest * 0.46) * waveShimm);
 #endif`

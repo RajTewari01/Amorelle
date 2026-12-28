@@ -83,7 +83,8 @@ describe("giftCodec, palettes & language catalog", () => {
       atmosphere: "botanicalMoss",
       customBg: "linear-gradient(160deg, #1b0510 0%, #060208 100%)",
       featuredLanguage: "Japanese",
-      showWords: false
+      showWords: false,
+      hideColor: true
     });
     assert.deepEqual(parsed, {
       autoRotate: false,
@@ -93,7 +94,8 @@ describe("giftCodec, palettes & language catalog", () => {
       atmosphere: "botanicalMoss",
       customBg: "linear-gradient(160deg, #1b0510 0%, #060208 100%)",
       featuredLanguage: "Japanese",
-      showWords: false
+      showWords: false,
+      hideColor: true
     });
     const fallback = parseGardenSettings({
       bloom: 0.01,

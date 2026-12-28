@@ -243,6 +243,54 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                d="M12 3.5c3.8 4.4 6 7.8 6 10.7a6 6 0 11-12 0c0-2.9 2.2-6.3 6-10.7z"
+              />
+              <path strokeLinecap="round" d="M4 4l16 16" />
+            </svg>
+          </span>
+          <span className="cu-row-title">Hide Color</span>
+          <button
+            type="button"
+            role="switch"
+            aria-label="Toggle Hide Color"
+            aria-checked={settings.hideColor}
+            className={`cu-switch${settings.hideColor ? " on" : ""}`}
+            onClick={() => update({ hideColor: !settings.hideColor })}
+          >
+            <span className="cu-switch-knob" />
+          </button>
+        </div>
+
+        <div className="cu-list-row cu-row-static">
+          <span className="cu-icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"
+              />
+              <path strokeLinecap="round" d="M3 3l18 18" />
+            </svg>
+          </span>
+          <span className="cu-row-title">Hide Languages</span>
+          <button
+            type="button"
+            role="switch"
+            aria-label="Toggle Hide Languages"
+            aria-checked={!settings.showWords}
+            className={`cu-switch${!settings.showWords ? " on" : ""}`}
+            onClick={() => update({ showWords: !settings.showWords })}
+          >
+            <span className="cu-switch-knob" />
+          </button>
+        </div>
+
+        <div className="cu-list-row cu-row-static">
+          <span className="cu-icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 d="M4 12a8 8 0 0113.657-5.657L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 01-13.657 5.657L4 15.5M4 20v-4.5h4.5"
               />
             </svg>
@@ -275,30 +323,6 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
             aria-checked={settings.closeUp}
             className={`cu-switch cu-switch-indigo${settings.closeUp ? " on" : ""}`}
             onClick={() => update({ closeUp: !settings.closeUp })}
-          >
-            <span className="cu-switch-knob" />
-          </button>
-        </div>
-
-        <div className="cu-list-row cu-row-static">
-          <span className="cu-icon-tile" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"
-              />
-              <path strokeLinecap="round" d="M3 3l18 18" />
-            </svg>
-          </span>
-          <span className="cu-row-title">Hide Words</span>
-          <button
-            type="button"
-            role="switch"
-            aria-label="Toggle Hide Words"
-            aria-checked={!settings.showWords}
-            className={`cu-switch${!settings.showWords ? " on" : ""}`}
-            onClick={() => update({ showWords: !settings.showWords })}
           >
             <span className="cu-switch-knob" />
           </button>

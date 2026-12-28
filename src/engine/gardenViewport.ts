@@ -46,6 +46,7 @@ export interface InitialViewportOptions {
   readonly atmosphere?: AtmosphereKey;
   readonly customBg?: string | null;
   readonly showWords?: boolean;
+  readonly hideColor?: boolean;
 }
 export interface ViewportCallbacks {
   onFlowerBuilt?: (phraseCount: number, species: SpeciesKey, palette: PaletteKey) => void;
@@ -116,6 +117,7 @@ export class GardenViewport {
   private atmosphere: AtmosphereKey;
   private customBg: string | null;
   private showWords: boolean;
+  private hideColor: boolean;
   private ascentActive = false;
   private ascentElapsed = 0;
   private readonly ascentDuration = 4.4;
@@ -145,7 +147,9 @@ export class GardenViewport {
     this.atmosphere = options.atmosphere ?? "obsidian";
     this.customBg = options.customBg ?? null;
     this.showWords = options.showWords ?? true;
+    this.hideColor = options.hideColor ?? false;
     this.waveUniforms.uShowWords.value = this.showWords ? 1.0 : 0.0;
+    this.waveUniforms.uHideColor.value = this.hideColor ? 1.0 : 0.0;
 
     if (typeof options.autoRotate === "boolean") {
       this.camState.autoRotate = options.autoRotate;
@@ -322,14 +326,33 @@ export class GardenViewport {
 
   applyPaletteTheme(paletteKey: PaletteKey): void {
     const pal = PALETTES[paletteKey];
-    this.keyLight.color.setHex(pal.keyLight);
-    this.rimLight.color.setHex(pal.rimLight);
-    this.fillLight.color.setHex(pal.fillLight);
+    if (this.hideColor && !this.reelMode) {
+      this.ambientLight.color.setHex(0xe2e8f0);
+      this.keyLight.color.setHex(0xf1f5f9);
+      this.rimLight.color.setHex(0xdbe4f0);
+      this.fillLight.color.setHex(0x475569);
+      this.topGlow.color.setHex(0xf1f5f9);
+      this.dustMat.color.setHex(0xcbd5e1);
+    } else {
+      this.ambientLight.color.setHex(0xffe0ef);
+      this.keyLight.color.setHex(pal.keyLight);
+      this.rimLight.color.setHex(pal.rimLight);
+      this.fillLight.color.setHex(pal.fillLight);
+      this.topGlow.color.setHex(0xffb8db);
+      this.dustMat.color.setHex(0xffb3d9);
+    }
     document.documentElement.style.setProperty("--accent", pal.uiAccent);
     document.documentElement.style.setProperty("--accent-glow", pal.uiGlow);
     this.waveUniforms.uWaveGlowColor.value.set(pal.uiAccent);
     const atmoBg = ATMOSPHERE_BACKGROUNDS[this.atmosphere]?.bg;
     this.callbacks.onBackgroundChange?.(this.customBg || atmoBg || pal.bg, pal.uiAccent, pal.uiGlow);
+  }
+
+  setHideColor(hide: boolean): void {
+    if (this.hideColor === hide) return;
+    this.hideColor = hide;
+    this.waveUniforms.uHideColor.value = hide ? 1.0 : 0.0;
+    this.applyPaletteTheme(this.currentPaletteKey);
   }
 
   triggerWordAscent(animateBloom = false): void {
@@ -495,6 +518,7 @@ export class GardenViewport {
   setReelMode(active: boolean): void {
     this.reelMode = active;
     if (active) {
+      this.waveUniforms.uHideColor.value = 0.0;
       this.dustPoints.visible = false;
       this.ambientLight.color.setHex(0xfff0f4);
       this.ambientLight.intensity = 0.56;
@@ -507,13 +531,13 @@ export class GardenViewport {
       this.renderer.setPixelRatio(1);
       this.renderer.setSize(720, 1280, false);
     } else {
+      this.waveUniforms.uHideColor.value = this.hideColor ? 1.0 : 0.0;
       this.dustPoints.visible = true;
-      this.ambientLight.color.setHex(0xffe0ef);
       this.ambientLight.intensity = 0.48;
-      this.topGlow.color.setHex(0xffb8db);
       this.topGlow.intensity = 0.75;
       this.fillLight.intensity = 1.15;
       this.renderer.toneMappingExposure = 1.14;
+      this.applyPaletteTheme(this.currentPaletteKey);
       const w = this.container.clientWidth || window.innerWidth;
       const h = this.container.clientHeight || window.innerHeight;
       this.camera.aspect = w / Math.max(1, h);
