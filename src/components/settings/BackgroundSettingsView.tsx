@@ -18,6 +18,7 @@ import type { AtmosphereKey } from "@/types/garden";
 
 interface BackgroundSettingsViewProps {
   readonly giftToken: string | null;
+  readonly scriptClassName?: string;
 }
 
 type GradientStyle = "radial" | "vertical" | "diagonal";
@@ -58,15 +59,20 @@ function buildGradientCss(c1: string, c2: string, style: GradientStyle): string 
   return `radial-gradient(circle at 50% 45%, ${c1} 0%, ${c2} 88%)`;
 }
 
-function CheckmarkSvg() {
+function ColorWheelTrioIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="ios-check-icon" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+    <svg viewBox="0 0 24 24" className="cu-trio-icon" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <circle cx="12" cy="8.5" r="4.2" />
+      <circle cx="9.2" cy="14" r="4.2" />
+      <circle cx="14.8" cy="14" r="4.2" />
     </svg>
   );
 }
 
-export function BackgroundSettingsView({ giftToken }: BackgroundSettingsViewProps) {
+export function BackgroundSettingsView({
+  giftToken,
+  scriptClassName = ""
+}: BackgroundSettingsViewProps) {
   const settings = useSyncExternalStore(
     subscribeGardenSettings,
     getSettingsSnapshot,
@@ -94,47 +100,70 @@ export function BackgroundSettingsView({ giftToken }: BackgroundSettingsViewProp
   };
 
   return (
-    <SettingsShell title="Background Color" backHref={backHref} backText="Settings">
-      <div className="ios-section-header">MAKE YOUR OWN GRADIENT</div>
-      <section className="ios-card ios-pad-card" aria-label="Custom gradient builder">
-        <div className="ios-grad-preview" style={{ background: livePreviewCss }}>
-          <span className="ios-grad-badge">
-            {settings.customBg === livePreviewCss || appliedToast ? "Active" : "Preview"}
+    <SettingsShell
+      title="Background Color"
+      backHref={backHref}
+      backLabel="Back to Settings"
+      scriptClassName={scriptClassName}
+    >
+      <div className="cu-section-label">MAKE YOUR OWN GRADIENT</div>
+      <section className="cu-card cu-bg-builder-card" aria-label="Custom gradient builder">
+        <div className="cu-bg-preview" style={{ background: livePreviewCss }}>
+          <span className="cu-bg-preview-tag">
+            {settings.customBg === livePreviewCss || appliedToast
+              ? "Active on Garden"
+              : "Preview"}
           </span>
         </div>
 
-        <div className="ios-color-pair">
-          <label className="ios-color-field">
-            <span className="ios-color-caption">Color 1</span>
-            <span className="ios-color-ctrl">
-              <input
-                type="color"
-                value={colorOne}
-                onChange={(e) => setColorOne(e.target.value)}
-                aria-label="Primary gradient color"
+        <div className="cu-list-row cu-row-static cu-row-inline">
+          <span className="cu-icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 3.5c3.8 4.4 6 7.8 6 10.7a6 6 0 11-12 0c0-2.9 2.2-6.3 6-10.7z"
               />
-              <code>{colorOne.toUpperCase()}</code>
-            </span>
-          </label>
-
-          <label className="ios-color-field">
-            <span className="ios-color-caption">Color 2</span>
-            <span className="ios-color-ctrl">
-              <input
-                type="color"
-                value={colorTwo}
-                onChange={(e) => setColorTwo(e.target.value)}
-                aria-label="Secondary gradient color"
-              />
-              <code>{colorTwo.toUpperCase()}</code>
-            </span>
+            </svg>
+          </span>
+          <span className="cu-row-title">Primary Color</span>
+          <label className="cu-color-meta">
+            <input
+              type="color"
+              value={colorOne}
+              onChange={(e) => setColorOne(e.target.value)}
+              aria-label="Primary gradient color"
+            />
+            <ColorWheelTrioIcon />
           </label>
         </div>
 
-        <div className="ios-segmented" role="group" aria-label="Gradient direction">
+        <div className="cu-list-row cu-row-static cu-row-inline">
+          <span className="cu-icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 12h2l2-5 3 10 2.5-7 2 4 2-2h4.5"
+              />
+            </svg>
+          </span>
+          <span className="cu-row-title">Edge Color</span>
+          <label className="cu-color-meta">
+            <input
+              type="color"
+              value={colorTwo}
+              onChange={(e) => setColorTwo(e.target.value)}
+              aria-label="Secondary gradient color"
+            />
+            <ColorWheelTrioIcon />
+          </label>
+        </div>
+
+        <div className="cu-grad-mode-row" role="group" aria-label="Gradient direction">
           {(
             [
-              { id: "radial", label: "Radial" },
+              { id: "radial", label: "Radial Glow" },
               { id: "vertical", label: "Linear" },
               { id: "diagonal", label: "Diagonal" }
             ] as const
@@ -142,7 +171,7 @@ export function BackgroundSettingsView({ giftToken }: BackgroundSettingsViewProp
             <button
               key={mode.id}
               type="button"
-              className={`ios-seg-btn${gradientStyle === mode.id ? " active" : ""}`}
+              className={`cu-atmo-chip${gradientStyle === mode.id ? " active" : ""}`}
               onClick={() => setGradientStyle(mode.id)}
             >
               {mode.label}
@@ -152,60 +181,57 @@ export function BackgroundSettingsView({ giftToken }: BackgroundSettingsViewProp
 
         <button
           type="button"
-          className="ios-primary-btn"
+          className="cu-primary-apply-btn"
           onClick={() => applyCustomGradient(livePreviewCss)}
         >
-          {appliedToast ? "Applied to Garden" : "Apply Custom Gradient"}
+          {appliedToast ? "Applied to Garden ✓" : "Use Custom Gradient"}
         </button>
       </section>
 
-      <div className="ios-section-header">CHOOSE BY THEME COLOR</div>
-      <section className="ios-card ios-group" aria-label="Theme color backgrounds">
-        {PALETTE_SWATCH_STYLES.map((sw) => {
-          const pal = PALETTES[sw.key];
-          const themeGradient = buildGradientCss(pal.midTone, pal.baseDark, "radial");
-          const isActive = settings.customBg === themeGradient;
-          return (
-            <button
-              key={sw.key}
-              type="button"
-              className="ios-row ios-row-link ios-theme-row"
-              onClick={() => {
-                setColorOne(pal.midTone);
-                setColorTwo(pal.baseDark);
-                setGradientStyle("radial");
-                applyCustomGradient(themeGradient);
-              }}
-            >
-              <span
-                className="ios-palette-orb ios-palette-orb-sm"
-                style={{ background: themeGradient }}
-                aria-hidden="true"
-              />
-              <span className="ios-row-label">{sw.label}</span>
-              {isActive ? <CheckmarkSvg /> : null}
-            </button>
-          );
-        })}
-      </section>
+      <div className="cu-section-label">CHOOSE COLOR BY THEME</div>
+      <section className="cu-card cu-bg-themes-card" aria-label="Theme color backgrounds">
+        <div className="cu-theme-color-grid">
+          {PALETTE_SWATCH_STYLES.map((sw) => {
+            const pal = PALETTES[sw.key];
+            const themeGradient = buildGradientCss(pal.midTone, pal.baseDark, "radial");
+            const isActive = settings.customBg === themeGradient;
+            return (
+              <button
+                key={sw.key}
+                type="button"
+                className={`cu-palette-chip${isActive ? " active" : ""}`}
+                onClick={() => {
+                  setColorOne(pal.midTone);
+                  setColorTwo(pal.baseDark);
+                  setGradientStyle("radial");
+                  applyCustomGradient(themeGradient);
+                }}
+              >
+                <span className="cu-palette-dot" style={{ background: themeGradient }} />
+                <span className="cu-palette-name">{sw.label}</span>
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="ios-section-header">PRESET MOODS</div>
-      <section className="ios-card ios-group" aria-label="Mood presets">
-        {ATMOSPHERE_KEYS.map((key) => {
-          const item = ATMOSPHERE_BACKGROUNDS[key];
-          const isSelected = !settings.customBg && settings.atmosphere === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              className="ios-row ios-row-link ios-theme-row"
-              onClick={() => chooseAtmosphere(key)}
-            >
-              <span className="ios-row-label">{item.label}</span>
-              {isSelected ? <CheckmarkSvg /> : null}
-            </button>
-          );
-        })}
+        <div className="cu-calib-divider" />
+
+        <div className="cu-atmo-strip cu-atmo-strip-flush">
+          {ATMOSPHERE_KEYS.map((key) => {
+            const item = ATMOSPHERE_BACKGROUNDS[key];
+            const isSelected = !settings.customBg && settings.atmosphere === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                className={`cu-atmo-chip${isSelected ? " active" : ""}`}
+                onClick={() => chooseAtmosphere(key)}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </section>
     </SettingsShell>
   );

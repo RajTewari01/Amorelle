@@ -15,17 +15,10 @@ import { buildSettingsHref } from "@/lib/settingsPageHelpers";
 
 interface SettingsViewProps {
   readonly giftToken: string | null;
+  readonly scriptClassName?: string;
 }
 
-function ChevronRightSvg() {
-  return (
-    <svg viewBox="0 0 24 24" className="ios-chevron" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 6l6 6-6 6" />
-    </svg>
-  );
-}
-
-export function SettingsView({ giftToken }: SettingsViewProps) {
+export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewProps) {
   const settings = useSyncExternalStore(
     subscribeGardenSettings,
     getSettingsSnapshot,
@@ -37,11 +30,11 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
   const backgroundHref = buildSettingsHref("/settings/background", giftToken);
   const languagesHref = buildSettingsHref("/settings/languages", giftToken);
 
-  const activePalSwatch = settings.palette
+  const activeThemeLabel = settings.palette
     ? PALETTE_SWATCH_STYLES.find((s) => s.key === settings.palette)?.label ?? "Rose"
     : "Auto";
   const bgDisplayLabel = settings.customBg
-    ? "Custom Gradient"
+    ? "Custom"
     : ATMOSPHERE_BACKGROUNDS[settings.atmosphere].label;
 
   const update = (patch: Partial<typeof settings>) => {
@@ -49,29 +42,55 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
   };
 
   return (
-    <SettingsShell title="Settings" backHref={backHref} backText="Garden" showFooter>
-      {/* Compact 2-Pill Summary Row (Theme -> /settings/themes | static Langs 120 number badge) */}
-      <div className="ios-bento-pair">
-        <Link href={themesHref} className="ios-card ios-bento-pill">
-          <span className="ios-bento-pill-label">Theme</span>
-          <span className="ios-bento-pill-right">
-            <span className="ios-muted-value">{activePalSwatch}</span>
-            <ChevronRightSvg />
+    <SettingsShell
+      title="Settings"
+      backHref={backHref}
+      backLabel="Back to 3D Garden"
+      scriptClassName={scriptClassName}
+      showFooter
+    >
+      {/* Asymmetrical 2-Column Cupertino Bento Grid (zero colors shown, zero heartbeat/Bloom) */}
+      <div className="cu-bento-grid">
+        <Link href={backHref} className="cu-card cu-bento-tall">
+          <div className="cu-bento-top">
+            <span className="cu-icon-tile" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+                <circle cx="12" cy="12" r="2.6" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 3.5c1.8 2 1.8 4.4 0 5.9-1.8-1.5-1.8-3.9 0-5.9zm0 17c1.8-2 1.8-4.4 0-5.9-1.8 1.5-1.8 3.9 0 5.9zm8.5-8.5c-2-1.8-4.4-1.8-5.9 0 1.5 1.8 3.9 1.8 5.9 0zm-17 0c2-1.8 4.4-1.8 5.9 0-1.5 1.8-3.9 1.8-5.9 0z"
+                />
+              </svg>
+            </span>
+            <span className="cu-bento-big">6</span>
+          </div>
+          <div className="cu-bento-foot">
+            <div className="cu-bento-name">Garden</div>
+            <div className="cu-bento-sub">22,000 petal phrases</div>
+          </div>
+        </Link>
+
+        <Link href={themesHref} className="cu-card cu-bento-mini">
+          <span className="cu-mini-label">Theme</span>
+          <span className="cu-mini-right">
+            <span className="cu-mini-val">{activeThemeLabel}</span>
+            <span className="cu-chev" aria-hidden="true">›</span>
           </span>
         </Link>
 
         {/* Non-clickable static counter pill showing numbers only */}
-        <div className="ios-card ios-bento-pill ios-bento-static">
-          <span className="ios-bento-pill-label">Langs</span>
-          <span className="ios-bento-number">120</span>
+        <div className="cu-card cu-bento-mini cu-bento-static">
+          <span className="cu-mini-label">Langs</span>
+          <span className="cu-mini-num">120</span>
         </div>
       </div>
 
-      {/* Section 1: Appearance (Zero colors rendered on main /settings overview) */}
-      <div className="ios-section-header">APPEARANCE</div>
-      <section className="ios-card ios-group" aria-label="Appearance settings">
-        <Link href={themesHref} className="ios-row ios-row-link">
-          <span className="ios-squircle ios-sq-rose" aria-hidden="true">
+      {/* Section 1: Appearance (Color dots intentionally omitted from main /settings overview) */}
+      <div className="cu-section-label">APPEARANCE</div>
+      <section className="cu-card cu-list-card" aria-label="Appearance settings">
+        <Link href={themesHref} className="cu-list-row">
+          <span className="cu-icon-tile" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path
                 strokeLinecap="round"
@@ -80,15 +99,15 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
               />
             </svg>
           </span>
-          <span className="ios-row-label">Flower Color Theme</span>
-          <span className="ios-row-right">
-            <span className="ios-muted-value">{activePalSwatch}</span>
-            <ChevronRightSvg />
+          <span className="cu-row-title">Flower Color Theme</span>
+          <span className="cu-row-meta">
+            <span>{activeThemeLabel}</span>
+            <span className="cu-chev" aria-hidden="true">›</span>
           </span>
         </Link>
 
-        <Link href={backgroundHref} className="ios-row ios-row-link">
-          <span className="ios-squircle ios-sq-indigo" aria-hidden="true">
+        <Link href={backgroundHref} className="cu-list-row">
+          <span className="cu-icon-tile" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path
                 strokeLinecap="round"
@@ -97,35 +116,33 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
               />
             </svg>
           </span>
-          <span className="ios-row-label">Background Color</span>
-          <span className="ios-row-right">
-            <span className="ios-muted-value">{bgDisplayLabel}</span>
-            <ChevronRightSvg />
+          <span className="cu-row-title">Background Color</span>
+          <span className="cu-row-meta">
+            <span>{bgDisplayLabel}</span>
+            <span className="cu-chev" aria-hidden="true">›</span>
           </span>
         </Link>
       </section>
 
-      {/* Section 2: Preferences (Includes Languages endpoint + Toggles) */}
-      <div className="ios-section-header">PREFERENCES</div>
-      <section className="ios-card ios-group" aria-label="Garden preferences">
-        <Link href={languagesHref} className="ios-row ios-row-link">
-          <span className="ios-squircle ios-sq-blue" aria-hidden="true">
+      {/* Section 2: Preferences (Languages + Toggles + Reset) */}
+      <div className="cu-section-label">PREFERENCES</div>
+      <section className="cu-card cu-list-card" aria-label="Garden preferences">
+        <Link href={languagesHref} className="cu-list-row">
+          <span className="cu-icon-tile" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="9" />
               <path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" />
             </svg>
           </span>
-          <span className="ios-row-label">Languages</span>
-          <span className="ios-row-right">
-            <span className="ios-muted-value">
-              {settings.featuredLanguage ?? "120 Languages"}
-            </span>
-            <ChevronRightSvg />
+          <span className="cu-row-title">Languages</span>
+          <span className="cu-row-meta">
+            <span>{settings.featuredLanguage ?? "All 120"}</span>
+            <span className="cu-chev" aria-hidden="true">⇅</span>
           </span>
         </Link>
 
-        <div className="ios-row">
-          <span className="ios-squircle ios-sq-green" aria-hidden="true">
+        <div className="cu-list-row cu-row-static">
+          <span className="cu-icon-tile" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path
                 strokeLinecap="round"
@@ -134,48 +151,57 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
               />
             </svg>
           </span>
-          <span className="ios-row-label">Auto-Spin</span>
+          <span className="cu-row-title">Auto-Spin</span>
           <button
             type="button"
             role="switch"
             aria-label="Toggle Auto-Spin"
             aria-checked={settings.autoRotate}
-            className={`ios-switch${settings.autoRotate ? " on" : ""}`}
+            className={`cu-switch${settings.autoRotate ? " on" : ""}`}
             onClick={() => update({ autoRotate: !settings.autoRotate })}
           >
-            <span className="ios-switch-knob" />
+            <span className="cu-switch-knob" />
           </button>
         </div>
 
-        <div className="ios-row">
-          <span className="ios-squircle ios-sq-orange" aria-hidden="true">
+        <div className="cu-list-row cu-row-static">
+          <span className="cu-icon-tile" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="6.5" />
               <path strokeLinecap="round" d="M16 16l4 4M11 8.5v5M8.5 11h5" />
             </svg>
           </span>
-          <span className="ios-row-label">Close-Up View</span>
+          <span className="cu-row-title">Close-Up View</span>
           <button
             type="button"
             role="switch"
             aria-label="Toggle Close-Up View"
             aria-checked={settings.closeUp}
-            className={`ios-switch${settings.closeUp ? " on" : ""}`}
+            className={`cu-switch cu-switch-indigo${settings.closeUp ? " on" : ""}`}
             onClick={() => update({ closeUp: !settings.closeUp })}
           >
-            <span className="ios-switch-knob" />
+            <span className="cu-switch-knob" />
           </button>
         </div>
-      </section>
 
-      {/* Section 3: Apple-style Destructive / Reset Group */}
-      <section className="ios-card ios-group" aria-label="Reset settings">
         <button
           type="button"
-          className="ios-row ios-row-center ios-reset-btn"
+          className="cu-list-row"
           onClick={() => saveGardenSettings(DEFAULT_GARDEN_SETTINGS)}
         >
-          Reset All Settings
+          <span className="cu-icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8M3 3v5h5"
+              />
+            </svg>
+          </span>
+          <span className="cu-row-title">Reset Defaults</span>
+          <span className="cu-row-meta">
+            <span className="cu-chev" aria-hidden="true">›</span>
+          </span>
         </button>
       </section>
     </SettingsShell>

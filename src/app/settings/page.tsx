@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SettingsView } from "@/components/SettingsView";
+import { settingsScriptFont } from "@/lib/settingsFont";
 import { extractGiftToken } from "@/lib/settingsPageHelpers";
 
 export const metadata: Metadata = {
@@ -13,5 +14,10 @@ interface SettingsPageProps {
 
 export default async function SettingsPage({ searchParams }: SettingsPageProps) {
   const giftToken = await extractGiftToken(searchParams);
-  return <SettingsView giftToken={giftToken} />;
+  return (
+    <SettingsView
+      giftToken={giftToken}
+      scriptClassName={settingsScriptFont.className}
+    />
+  );
 }
