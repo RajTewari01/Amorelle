@@ -40,7 +40,7 @@
 - **Minimalist HUD & Compact Box (`/`):** Top-left **Settings SVG** icon button ([`/settings`](./src/app/settings/page.tsx)) paired with a dynamic frosted top-right box showing the active language, phrase count, and `"I love you"` phrase.
 - **6 Sculpted 3D Species:** `Rose` (`36×32` velvet hybrid-tea petals, non-intersecting `52`-petal spiral), `Lotus` (golden seed pod + stamens), `Sunflower` (`22×28` smooth ray florets + `140`-bud Vogel Fibonacci center), `Lily`, `Sakura`, and the multi-layered `Bouquet` wrap.
 - **Send Personalized Gift (`src/components/GiftModal.tsx`):** Enter Lover's Name (`to`), Sender (`from`), and Love Note (`note`) to copy a clean `/?g=...` share link with tailored SSR metadata (`For <Name> — 22,000 Times "I Love You"`), a 3D Bouquet gold keepsake card, and zero visible code.
-- **1-Minute Cinema Reel Studio (`src/engine/reelEngine.ts`):** Exports a `60s` (`9:16`) video traversing all `6` blooms and cycling all `120` languages with bokeh motes, 7-chapter progress bar, two-column dedication card, and synthesized Web Audio (`Fmaj7 → G6 → Em7 → Am9`).
+- **1-Minute Reel Studio (`src/engine/reelEngine.ts`):** Exports a `60s` (`9:16`) `.webm` video on flat Washi Light (`#FAF8F4`) rice-paper framing traversing all `6` blooms, cycling through all `120` languages sequentially (`15` sets × `8` rows at `4.0s` per set), with a vermilion progress hairline and synthesized Web Audio (`Fmaj7 → G6 → Em7 → Am9`).
 - **Full Atelier Settings (`/settings`):** Persistent controls for **Auto-Spin**, **Close-Up Macro View**, **Bloom Openness** (`18%–100%`), **4 Backdrop Atmospheres**, searchable **120 Languages** explorer/pinner, and **9 Multi-Stop Botanical Color Themes**:
 
 <div align="center">

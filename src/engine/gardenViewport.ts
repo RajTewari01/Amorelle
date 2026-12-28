@@ -120,7 +120,7 @@ export class GardenViewport {
     this.container = container;
     this.callbacks = callbacks;
     this.gift = initialGift;
-    this.atmosphere = options.atmosphere ?? "obsidian";
+    this.atmosphere = options.atmosphere ?? "washi";
 
     if (typeof options.autoRotate === "boolean") {
       this.camState.autoRotate = options.autoRotate;
@@ -151,22 +151,22 @@ export class GardenViewport {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(this.renderer.domElement);
 
-    const ambientLight = new THREE.AmbientLight(0xffe0ef, 0.48);
+    const ambientLight = new THREE.AmbientLight(0xfffaf4, 0.86);
     this.scene.add(ambientLight);
 
-    this.keyLight = new THREE.DirectionalLight(PALETTES[initialPalette].keyLight, 1.65);
+    this.keyLight = new THREE.DirectionalLight(PALETTES[initialPalette].keyLight, 1.78);
     this.keyLight.position.set(4.5, 7.5, 6.5);
     this.scene.add(this.keyLight);
 
-    this.rimLight = new THREE.DirectionalLight(PALETTES[initialPalette].rimLight, 1.4);
+    this.rimLight = new THREE.DirectionalLight(PALETTES[initialPalette].rimLight, 1.15);
     this.rimLight.position.set(-5.0, 4.5, -5.5);
     this.scene.add(this.rimLight);
 
-    this.fillLight = new THREE.PointLight(PALETTES[initialPalette].fillLight, 1.15, 26);
+    this.fillLight = new THREE.PointLight(PALETTES[initialPalette].fillLight, 0.95, 26);
     this.fillLight.position.set(-3.5, -2.5, 5.0);
     this.scene.add(this.fillLight);
 
-    const topGlow = new THREE.PointLight(0xffb8db, 0.75, 18);
+    const topGlow = new THREE.PointLight(0xfff5ec, 0.65, 18);
     topGlow.position.set(0.5, 5.5, 2.5);
     this.scene.add(topGlow);
 
@@ -249,10 +249,10 @@ export class GardenViewport {
     this.dustGeo = new THREE.BufferGeometry();
     this.dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
     this.dustMat = new THREE.PointsMaterial({
-      color: 0xffb3d9,
-      size: 0.032,
+      color: 0xd6cfc2,
+      size: 0.028,
       transparent: true,
-      opacity: 0.35
+      opacity: 0.25
     });
     this.dustPoints = new THREE.Points(this.dustGeo, this.dustMat);
     this.scene.add(this.dustPoints);

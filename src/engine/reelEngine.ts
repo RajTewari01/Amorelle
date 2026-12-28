@@ -1,5 +1,4 @@
 import { LANGUAGES } from "@/data/languages";
-import { PALETTES } from "@/data/palettes";
 import { SPECIES_META } from "@/data/speciesMeta";
 import type { GardenViewport } from "@/engine/gardenViewport";
 import type { GiftPayload, PaletteKey, ReelSceneSegment, SpeciesKey } from "@/types/garden";
@@ -8,24 +7,17 @@ import { easeOutCubic } from "@/utils/prng";
 export const REEL_DURATION = 60.0;
 
 export const REEL_TIMELINE: readonly ReelSceneSegment[] = [
-  { start: 0.0, end: 10.0, species: "rose", palette: "rose", label: "Rose Unfold", r0: 9.0, r1: 7.4, phi0: 1.56, phi1: 1.48, bloom0: 0.18, bloom1: 1.0, y: 0.18, spin: 0.5 },
-  { start: 10.0, end: 17.0, species: "rose", palette: "crimson", label: "Crimson Macro", r0: 7.4, r1: 3.3, phi0: 1.48, phi1: 1.34, bloom0: 1.0, bloom1: 1.0, y: 0.56, spin: 0.44 },
-  { start: 17.0, end: 25.0, species: "lotus", palette: "rose", label: "Lotus", r0: 8.6, r1: 7.7, phi0: 1.42, phi1: 1.32, bloom0: 0.25, bloom1: 1.0, y: 0.18, spin: 0.52 },
-  { start: 25.0, end: 33.0, species: "sunflower", palette: "gold", label: "Sunflower", r0: 9.2, r1: 8.2, phi0: 1.5, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.22, spin: 0.52 },
-  { start: 33.0, end: 41.0, species: "lily", palette: "crimson", label: "Lily", r0: 8.9, r1: 7.9, phi0: 1.44, phi1: 1.34, bloom0: 0.25, bloom1: 1.0, y: 0.14, spin: 0.52 },
-  { start: 41.0, end: 49.0, species: "sakura", palette: "blush", label: "Sakura", r0: 7.8, r1: 6.9, phi0: 1.52, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.26, spin: 0.52 },
-  { start: 49.0, end: 60.0, species: "bouquet", palette: "rose", label: "Bouquet Finale", r0: 13.6, r1: 11.0, phi0: 1.46, phi1: 1.34, bloom0: 0.22, bloom1: 1.0, y: 0.18, spin: 0.62 }
+  { start: 0.0, end: 10.0, species: "rose", palette: "rose", label: "Rose Unfold", r0: 9.8, r1: 8.2, phi0: 1.56, phi1: 1.48, bloom0: 0.18, bloom1: 1.0, y: 0.14, spin: 0.5 },
+  { start: 10.0, end: 17.0, species: "rose", palette: "crimson", label: "Crimson Macro", r0: 8.2, r1: 4.2, phi0: 1.48, phi1: 1.34, bloom0: 1.0, bloom1: 1.0, y: 0.42, spin: 0.44 },
+  { start: 17.0, end: 25.0, species: "lotus", palette: "rose", label: "Lotus", r0: 9.6, r1: 8.6, phi0: 1.42, phi1: 1.32, bloom0: 0.25, bloom1: 1.0, y: 0.14, spin: 0.52 },
+  { start: 25.0, end: 33.0, species: "sunflower", palette: "gold", label: "Sunflower", r0: 10.2, r1: 9.0, phi0: 1.5, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.18, spin: 0.52 },
+  { start: 33.0, end: 41.0, species: "lily", palette: "crimson", label: "Lily", r0: 9.8, r1: 8.8, phi0: 1.44, phi1: 1.34, bloom0: 0.25, bloom1: 1.0, y: 0.12, spin: 0.52 },
+  { start: 41.0, end: 49.0, species: "sakura", palette: "blush", label: "Sakura", r0: 8.8, r1: 7.8, phi0: 1.52, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.2, spin: 0.52 },
+  { start: 49.0, end: 60.0, species: "bouquet", palette: "rose", label: "Bouquet Finale", r0: 14.4, r1: 12.0, phi0: 1.46, phi1: 1.34, bloom0: 0.22, bloom1: 1.0, y: 0.12, spin: 0.62 }
 ];
 
-const REEL_VERSES: ReadonlyArray<readonly [string, string]> = [
-  ["EN", "I love you"],
-  ["FR", "Je t'aime"],
-  ["JP", "愛してる"],
-  ["KR", "사랑해"],
-  ["BN", "আমি তোমায় ভালোবাসি"],
-  ["IT", "Ti amo"],
-  ["HI", "मैं तुमसे प्यार करता हूँ"]
-];
+const LANGUAGES_PER_CARD_PAGE = 8;
+const SECONDS_PER_CARD_PAGE = REEL_DURATION / (LANGUAGES.length / LANGUAGES_PER_CARD_PAGE); // 4.0s -> 15 x 8 = all 120 languages
 
 interface WebAudioWindow extends Window {
   webkitAudioContext?: typeof AudioContext;
@@ -131,7 +123,6 @@ export class ReelEngine {
       osc.stop(now + dur + 0.05);
     };
 
-    // 15 x 4.0s bars = full 60-second dreamy progression
     const barCount = Math.round(REEL_DURATION / 4.0);
     for (let bar = 0; bar < barCount; bar++) {
       const ch = chords[bar % chords.length];
@@ -166,7 +157,7 @@ export class ReelEngine {
 
     if (!shouldRecord) {
       callbacks.onRecordingChange(false);
-      callbacks.onStatusChange("Playing live 1-minute Reel preview · Click Record & Export to save");
+      callbacks.onStatusChange("Playing live 1-minute Washi Reel preview · Click Record & Export to save");
       return;
     }
 
@@ -230,7 +221,7 @@ export class ReelEngine {
 
     this.recorder.start(200);
     callbacks.onRecordingChange(true, formatReelTimer(0));
-    callbacks.onStatusChange("Recording 1-minute (60s) 9:16 Reel directly from 3D flowers...");
+    callbacks.onStatusChange("Recording 1-minute (60s) 9:16 Washi Reel directly from 3D flowers...");
   }
 
   stopAll(): void {
@@ -326,251 +317,216 @@ export class ReelEngine {
     const W = reelCanvas.width;
     const H = reelCanvas.height;
     const tSec = Math.min(REEL_DURATION, (performance.now() - this.startTime) / 1000);
-    const pal = PALETTES[viewport.currentPaletteKey] || PALETTES.rose;
 
-    // 1. Rich deep studio radial backdrop + soft luminous halo synced to active palette
-    const bg = reelCtx.createRadialGradient(W * 0.5, H * 0.43, 30, W * 0.5, H * 0.43, W * 0.96);
-    bg.addColorStop(0, pal.midTone);
-    bg.addColorStop(0.28, pal.baseDark);
-    bg.addColorStop(0.7, "#060105");
-    bg.addColorStop(1, "#020002");
-    reelCtx.fillStyle = bg;
+    // 1. Flat Warm Washi Paper Canvas (Zero neon / radial gradients)
+    reelCtx.fillStyle = "#FAF8F4";
     reelCtx.fillRect(0, 0, W, H);
 
-    // Subtle rising ambient stardust bokeh motes behind the bloom
-    for (let i = 0; i < 22; i++) {
-      const seedX = ((i * 197 + 43) % 100) / 100;
-      const seedY = ((i * 313 + 71) % 100) / 100;
-      const bx = W * (0.08 + 0.84 * seedX) + Math.sin(tSec * 0.55 + i) * 14;
-      const by = H * (((1.0 + seedY - tSec * (0.015 + (i % 4) * 0.004)) % 1.0 + 1.0) % 1.0);
-      const br = 1.4 + (i % 3) * 1.1;
-      reelCtx.beginPath();
-      reelCtx.arc(bx, by, br, 0, Math.PI * 2);
-      reelCtx.fillStyle = i % 3 === 0 ? pal.edgeGlow : "#ffe6f3";
-      reelCtx.globalAlpha = 0.16 + 0.16 * Math.sin(tSec * 1.4 + i);
-      reelCtx.fill();
-    }
-    reelCtx.globalAlpha = 1.0;
-
-    // 2. Centered WebGL 3D flower render (fuller vertical sweep with seamless vignette blending)
-    const glCanvas = viewport.renderer.domElement;
-    const srcW = glCanvas.width;
-    const srcH = glCanvas.height;
-    const drawH = H * 0.78;
-    const drawW = drawH * (srcW / Math.max(1, srcH));
-    const dx = (W - drawW) * 0.5;
-    const dy = H * 0.055;
-    reelCtx.drawImage(glCanvas, dx, dy, drawW, drawH);
-
-    // Seamless feathered studio vignettes (no harsh horizontal line bands)
-    const topVig = reelCtx.createLinearGradient(0, 0, 0, 260);
-    topVig.addColorStop(0, "rgba(3,0,2,0.92)");
-    topVig.addColorStop(0.5, "rgba(3,0,2,0.45)");
-    topVig.addColorStop(1, "rgba(3,0,2,0)");
-    reelCtx.fillStyle = topVig;
-    reelCtx.fillRect(0, 0, W, 260);
-
-    const botVig = reelCtx.createLinearGradient(0, H * 0.62, 0, H);
-    botVig.addColorStop(0, "rgba(3,0,2,0)");
-    botVig.addColorStop(0.35, "rgba(3,0,2,0.65)");
-    botVig.addColorStop(0.7, "rgba(3,0,2,0.94)");
-    botVig.addColorStop(1, "rgba(2,0,1,0.99)");
-    reelCtx.fillStyle = botVig;
-    reelCtx.fillRect(0, H * 0.62, W, H * 0.38);
-
-    // Subtle cinema hairline border + micro corner ticks
-    const inset = 18;
-    reelCtx.strokeStyle = "rgba(255, 224, 240, 0.12)";
-    reelCtx.lineWidth = 1;
-    reelCtx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
-
-    const tick = 14;
-    reelCtx.strokeStyle = pal.uiAccent;
-    reelCtx.lineWidth = 1.6;
-    reelCtx.globalAlpha = 0.65;
-    // Top-left, top-right, bottom-left, bottom-right registration corners
+    // Inner framed rice-paper gallery sheet
+    const inset = 16;
+    reelCtx.fillStyle = "#FFFFFF";
+    reelCtx.strokeStyle = "#D8D2C6";
+    reelCtx.lineWidth = 1.5;
     reelCtx.beginPath();
-    reelCtx.moveTo(inset, inset + tick);
-    reelCtx.lineTo(inset, inset);
-    reelCtx.lineTo(inset + tick, inset);
-    reelCtx.moveTo(W - inset - tick, inset);
-    reelCtx.lineTo(W - inset, inset);
-    reelCtx.lineTo(W - inset, inset + tick);
-    reelCtx.moveTo(inset, H - inset - tick);
-    reelCtx.lineTo(inset, H - inset);
-    reelCtx.lineTo(inset + tick, H - inset);
-    reelCtx.moveTo(W - inset - tick, H - inset);
-    reelCtx.lineTo(W - inset, H - inset);
-    reelCtx.lineTo(W - inset, H - inset - tick);
-    reelCtx.stroke();
-    reelCtx.globalAlpha = 1.0;
-
-    // 3. Top editorial glass pill ("IN FULL BLOOM · 120 LANGUAGES" or personalized recipient)
-    const topLabel = gift?.to
-      ? `FOR ${gift.to.toUpperCase()}  ·  120 LANGUAGES`
-      : "IN FULL BLOOM  ·  120 LANGUAGES";
-    reelCtx.font = '600 13px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-    const labelW = Math.min(W - 90, reelCtx.measureText(topLabel).width + 38);
-    const pillX = (W - labelW) * 0.5;
-    const pillY = 34;
-    reelCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
-    reelCtx.strokeStyle = "rgba(255, 215, 235, 0.22)";
-    reelCtx.lineWidth = 1;
-    reelCtx.beginPath();
-    if (reelCtx.roundRect) reelCtx.roundRect(pillX, pillY, labelW, 30, 999);
-    else reelCtx.rect(pillX, pillY, labelW, 30);
+    if (reelCtx.roundRect) reelCtx.roundRect(inset, inset, W - inset * 2, H - inset * 2, 12);
+    else reelCtx.rect(inset, inset, W - inset * 2, H - inset * 2);
     reelCtx.fill();
     reelCtx.stroke();
 
-    reelCtx.fillStyle = "rgba(255, 235, 245, 0.88)";
-    reelCtx.textAlign = "center";
-    reelCtx.fillText(topLabel, W * 0.5, pillY + 19);
+    // Vermilion corner registration ticks
+    const cInset = 24;
+    const tick = 12;
+    reelCtx.strokeStyle = "#B83B2A";
+    reelCtx.lineWidth = 1.6;
+    reelCtx.beginPath();
+    reelCtx.moveTo(cInset, cInset + tick);
+    reelCtx.lineTo(cInset, cInset);
+    reelCtx.lineTo(cInset + tick, cInset);
+    reelCtx.moveTo(W - cInset - tick, cInset);
+    reelCtx.lineTo(W - cInset, cInset);
+    reelCtx.lineTo(W - cInset, cInset + tick);
+    reelCtx.moveTo(cInset, H - cInset - tick);
+    reelCtx.lineTo(cInset, H - cInset);
+    reelCtx.lineTo(cInset + tick, H - cInset);
+    reelCtx.moveTo(W - cInset - tick, H - cInset);
+    reelCtx.lineTo(W - cInset, H - cInset);
+    reelCtx.lineTo(W - cInset, H - cInset - tick);
+    reelCtx.stroke();
 
-    // 4. Top-left count + active species chapter tag
+    // 2. Crisp centered 3D Three.js flower rendered directly onto flat Washi paper
+    const glCanvas = viewport.renderer.domElement;
+    const srcW = glCanvas.width;
+    const srcH = glCanvas.height;
+    const drawH = H * 0.66;
+    const drawW = drawH * (srcW / Math.max(1, srcH));
+    const dx = (W - drawW) * 0.5;
+    const dy = H * 0.1;
+    reelCtx.drawImage(glCanvas, dx, dy, drawW, drawH);
+
+    // Subtle hairline separator beneath top header zone & above bottom card zone
+    reelCtx.strokeStyle = "#ECE8DF";
+    reelCtx.lineWidth = 1;
+    reelCtx.beginPath();
+    reelCtx.moveTo(36, 178);
+    reelCtx.lineTo(W - 36, 178);
+    reelCtx.stroke();
+
+    // 3. Top-Left Vermilion Hanko Seal ("花") + Count + Active Chapter
+    const sealX = 38;
+    const sealY = 44;
+    reelCtx.fillStyle = "#B83B2A";
+    reelCtx.beginPath();
+    if (reelCtx.roundRect) reelCtx.roundRect(sealX, sealY, 38, 38, 5);
+    else reelCtx.rect(sealX, sealY, 38, 38);
+    reelCtx.fill();
+
+    reelCtx.textAlign = "center";
+    reelCtx.font = '700 20px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#FAF8F4";
+    reelCtx.fillText("花", sealX + 19, sealY + 26);
+
     const activeSceneIdx = Math.max(0, this.currentSceneIdx);
     const activeSeg = REEL_TIMELINE[activeSceneIdx] ?? REEL_TIMELINE[0];
     reelCtx.textAlign = "left";
+    reelCtx.font = '700 12px "SF Mono", Consolas, monospace';
+    reelCtx.fillStyle = "#B83B2A";
+    reelCtx.fillText(
+      `0${activeSceneIdx + 1} · ${activeSeg.label.toUpperCase()}`,
+      sealX + 50,
+      sealY + 14
+    );
+
     const displayCount =
       tSec < 3.0
         ? Math.round(viewport.totalRenderedPhrases * easeOutCubic(tSec / 3.0))
         : viewport.totalRenderedPhrases;
-    reelCtx.font = '700 60px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#fff5fa";
-    reelCtx.fillText(displayCount.toLocaleString(), 36, 134);
+    reelCtx.font = '700 54px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#141413";
+    reelCtx.fillText(displayCount.toLocaleString(), 38, 146);
 
-    reelCtx.font = '500 14px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-    reelCtx.fillStyle = pal.uiAccent;
+    reelCtx.font = '500 13px "SF Mono", Consolas, monospace';
+    reelCtx.fillStyle = "#78736A";
     reelCtx.fillText(
-      `0${activeSceneIdx + 1} · ${activeSeg.label.toUpperCase()}`,
-      38,
-      160
+      gift?.to ? `FOR ${gift.to.toUpperCase()} · ${SPECIES_META[viewport.currentSpecies].name.toUpperCase()}` : `120 LANGUAGES · ${SPECIES_META[viewport.currentSpecies].name.toUpperCase()}`,
+      sealX + 50,
+      sealY + 32
     );
 
-    // 5. Top-right frosted compact glass card matching main garden HUD (Language -> Phrase)
-    const langFloat = tSec * 2.0;
-    const langIdx = Math.floor(langFloat) % LANGUAGES.length;
+    // 4. Top-Right Dynamic Washi Box (Language -> Phrase cycling through all 120)
+    const langIdx = Math.floor(tSec * 2.0) % LANGUAGES.length;
     const [langName, langPhrase] = LANGUAGES[langIdx];
-    const langAge = langFloat - Math.floor(langFloat);
-    const langFade = langAge < 0.14 ? langAge / 0.14 : 1.0;
-
-    reelCtx.font = '600 12px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    reelCtx.font = '700 11px "SF Mono", Consolas, monospace';
     const langTitleW = reelCtx.measureText(langName.toUpperCase()).width;
-    reelCtx.font = '500 22px Georgia, "Times New Roman", serif';
+    reelCtx.font = '500 21px Georgia, "Times New Roman", serif';
     const phraseW = reelCtx.measureText(langPhrase).width;
-    const boxW = Math.min(300, Math.max(154, Math.max(langTitleW, phraseW) + 36));
-    const boxH = 74;
-    const boxX = W - 36 - boxW;
-    const boxY = 86;
+    const boxW = Math.min(304, Math.max(152, Math.max(langTitleW, phraseW) + 34));
+    const boxH = 70;
+    const boxX = W - 38 - boxW;
+    const boxY = 44;
 
-    reelCtx.fillStyle = "rgba(20, 10, 16, 0.48)";
-    reelCtx.strokeStyle = "rgba(255, 220, 238, 0.16)";
-    reelCtx.lineWidth = 1;
+    reelCtx.fillStyle = "#FAF8F4";
+    reelCtx.strokeStyle = "#D8D2C6";
+    reelCtx.lineWidth = 1.2;
     reelCtx.beginPath();
-    if (reelCtx.roundRect) reelCtx.roundRect(boxX, boxY, boxW, boxH, 16);
+    if (reelCtx.roundRect) reelCtx.roundRect(boxX, boxY, boxW, boxH, 10);
     else reelCtx.rect(boxX, boxY, boxW, boxH);
     reelCtx.fill();
     reelCtx.stroke();
 
-    reelCtx.globalAlpha = langFade;
     reelCtx.textAlign = "right";
-    reelCtx.font = '600 12px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-    reelCtx.fillStyle = pal.uiAccent;
-    reelCtx.fillText(langName.toUpperCase(), W - 52, boxY + 26);
-    reelCtx.font = '500 22px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#ffffff";
-    reelCtx.fillText(langPhrase, W - 52, boxY + 55);
-    reelCtx.globalAlpha = 1.0;
+    reelCtx.font = '700 11px "SF Mono", Consolas, monospace';
+    reelCtx.fillStyle = "#B83B2A";
+    reelCtx.fillText(langName.toUpperCase(), W - 54, boxY + 25);
 
-    // 6. Editorial Hero Poster Headline above lower card
+    reelCtx.font = '500 21px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#141413";
+    reelCtx.fillText(langPhrase, W - 54, boxY + 53);
+
+    // 5. Editorial Serif Headline above Washi Directory Card
     reelCtx.textAlign = "center";
-    reelCtx.font = '700 40px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#fff5fa";
+    reelCtx.font = '700 36px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#141413";
     reelCtx.fillText(
-      gift?.to ? `For ${gift.to}` : '22,000 Times “I Love You”',
+      gift?.to ? `For ${gift.to} — 22,000 Times` : '22,000 Times “I Love You”',
       W * 0.5,
-      H * 0.722
+      H * 0.715
     );
-    reelCtx.font = 'italic 24px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "rgba(255, 224, 240, 0.86)";
+    reelCtx.font = 'italic 21px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#5E5B55";
     reelCtx.fillText(
-      gift?.note
-        ? `“${gift.note.slice(0, 48)}”`
-        : "twenty-two thousand ways across 120 tongues",
+      gift?.note ? `“${gift.note.slice(0, 48)}”` : "every petal written across 120 world languages",
       W * 0.5,
-      H * 0.758
+      H * 0.748
     );
 
-    // 7. Frosted Cinema Tribute Card (Zero developer code — sleek two-column multilingual gallery)
-    const cardX = 36;
-    const cardY = H * 0.788;
-    const cardW = W - 72;
-    const cardH = 204;
+    // 6. All-120-Languages Washi Directory Card (15 pages x 8 = all 120 without repeating same 7)
+    const cardX = 38;
+    const cardY = H * 0.775;
+    const cardW = W - 76;
+    const cardH = 224;
 
-    const cardGrad = reelCtx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
-    cardGrad.addColorStop(0, "rgba(26, 10, 20, 0.84)");
-    cardGrad.addColorStop(1, "rgba(10, 3, 8, 0.92)");
-    reelCtx.fillStyle = cardGrad;
-    reelCtx.strokeStyle = "rgba(255, 200, 228, 0.24)";
+    reelCtx.fillStyle = "#FAF8F4";
+    reelCtx.strokeStyle = "#D8D2C6";
     reelCtx.lineWidth = 1.25;
     reelCtx.beginPath();
-    if (reelCtx.roundRect) reelCtx.roundRect(cardX, cardY, cardW, cardH, 20);
+    if (reelCtx.roundRect) reelCtx.roundRect(cardX, cardY, cardW, cardH, 12);
     else reelCtx.rect(cardX, cardY, cardW, cardH);
     reelCtx.fill();
     reelCtx.stroke();
 
-    // Inner Header Bar
+    // Inner top plate header bar
+    const totalPages = Math.ceil(LANGUAGES.length / LANGUAGES_PER_CARD_PAGE);
+    const pageIdx = Math.floor(tSec / SECONDS_PER_CARD_PAGE) % totalPages;
+    const pageItems = LANGUAGES.slice(
+      pageIdx * LANGUAGES_PER_CARD_PAGE,
+      (pageIdx + 1) * LANGUAGES_PER_CARD_PAGE
+    );
+
     reelCtx.textAlign = "left";
-    reelCtx.font = '600 13px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-    reelCtx.fillStyle = pal.uiAccent;
+    reelCtx.font = '700 12px "SF Mono", Consolas, monospace';
+    reelCtx.fillStyle = "#B83B2A";
     const cardTitle = gift?.to
-      ? `FOR ${gift.to.toUpperCase()}${gift.from ? `  ·  FROM ${gift.from.toUpperCase()}` : ""}`
-      : `CHAPTER 0${activeSceneIdx + 1} · ${SPECIES_META[viewport.currentSpecies].name.toUpperCase()}`;
-    reelCtx.fillText(cardTitle.slice(0, 42), cardX + 22, cardY + 29);
+      ? `FOR ${gift.to.toUpperCase()}${gift.from ? ` · FROM ${gift.from.toUpperCase()}` : ""}`
+      : "ALL 120 WORLD LANGUAGES · ARCHIVE";
+    reelCtx.fillText(cardTitle.slice(0, 40), cardX + 20, cardY + 27);
 
     reelCtx.textAlign = "right";
-    reelCtx.fillStyle = "rgba(255, 226, 240, 0.62)";
-    reelCtx.fillText(formatReelTimer(tSec), cardX + cardW - 22, cardY + 29);
+    reelCtx.fillStyle = "#78736A";
+    reelCtx.fillText(
+      `SET ${String(pageIdx + 1).padStart(2, "0")}/${totalPages} · ${formatReelTimer(tSec)}`,
+      cardX + cardW - 20,
+      cardY + 27
+    );
 
+    reelCtx.strokeStyle = "#E2DDD3";
+    reelCtx.lineWidth = 1;
     reelCtx.beginPath();
-    reelCtx.moveTo(cardX + 20, cardY + 41);
-    reelCtx.lineTo(cardX + cardW - 20, cardY + 41);
-    reelCtx.strokeStyle = "rgba(255, 200, 228, 0.14)";
+    reelCtx.moveTo(cardX + 18, cardY + 40);
+    reelCtx.lineTo(cardX + cardW - 18, cardY + 40);
     reelCtx.stroke();
 
-    // Smooth typing multilingual verses inside sleek 2-column showcase
-    const totalChars = REEL_VERSES.reduce((acc, l) => acc + l[1].length, 0);
-    const visibleChars = Math.floor((tSec * 14) % (totalChars + 26));
-    let charCursor = 0;
-
+    // 2 columns x 4 rows rendering sequential slices of all 120 languages cleanly
     reelCtx.textAlign = "left";
-    REEL_VERSES.forEach(([tag, verse], i) => {
+    pageItems.forEach(([lName, lPhrase], i) => {
       const col = i < 4 ? 0 : 1;
       const row = i < 4 ? i : i - 4;
-      const baseX = cardX + 24 + col * 316;
-      const y = cardY + 72 + row * 34;
+      const cellX = cardX + 20 + col * 308;
+      const cellY = cardY + 70 + row * 38;
+      const globalNum = pageIdx * LANGUAGES_PER_CARD_PAGE + i + 1;
 
-      reelCtx.font = '600 12px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-      reelCtx.fillStyle = pal.uiAccent;
-      reelCtx.fillText(tag, baseX, y);
+      reelCtx.font = '700 10.5px "SF Mono", Consolas, monospace';
+      reelCtx.fillStyle = "#B83B2A";
+      reelCtx.fillText(`${String(globalNum).padStart(3, "0")} ${lName.toUpperCase().slice(0, 14)}`, cellX, cellY);
 
-      const remain = Math.max(0, visibleChars - charCursor);
-      const shown = verse.slice(0, remain);
-      reelCtx.font = '500 18px Georgia, "Times New Roman", serif';
-      reelCtx.fillStyle = "#fff1f8";
-      reelCtx.fillText(shown, baseX + 34, y);
-
-      if (remain > 0 && remain < verse.length) {
-        const w = reelCtx.measureText(shown).width;
-        reelCtx.fillStyle = pal.uiAccent;
-        reelCtx.fillRect(baseX + 36 + w, y - 14, 2, 17);
-      }
-      charCursor += verse.length;
+      reelCtx.font = '500 16px Georgia, "Times New Roman", serif';
+      reelCtx.fillStyle = "#141413";
+      reelCtx.fillText(lPhrase.slice(0, 22), cellX, cellY + 18);
     });
 
-    // 8. 7-Chapter Cinematic Progress Scrubber Bar
-    const barY = H - 30;
-    const barLeft = 36;
-    const barRight = W - 36;
+    // 7. Crisp 7-Chapter Washi Timeline Scrubber
+    const barY = H - 34;
+    const barLeft = 38;
+    const barRight = W - 38;
     const gap = 6;
     const totalSegW = barRight - barLeft - gap * (REEL_TIMELINE.length - 1);
 
@@ -579,10 +535,11 @@ export class ReelEngine {
       const segW = totalSegW * durFrac;
       let segStartX = barLeft;
       for (let j = 0; j < idx; j++) {
-        segStartX += totalSegW * ((REEL_TIMELINE[j].end - REEL_TIMELINE[j].start) / REEL_DURATION) + gap;
+        segStartX +=
+          totalSegW * ((REEL_TIMELINE[j].end - REEL_TIMELINE[j].start) / REEL_DURATION) + gap;
       }
 
-      reelCtx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      reelCtx.fillStyle = "#E2DDD3";
       reelCtx.beginPath();
       if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW, 4, 2);
       else reelCtx.rect(segStartX, barY, segW, 4);
@@ -591,7 +548,7 @@ export class ReelEngine {
       const fillRatio =
         tSec >= seg.end ? 1 : tSec <= seg.start ? 0 : (tSec - seg.start) / (seg.end - seg.start);
       if (fillRatio > 0) {
-        reelCtx.fillStyle = pal.uiAccent;
+        reelCtx.fillStyle = "#B83B2A";
         reelCtx.beginPath();
         if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW * fillRatio, 4, 2);
         else reelCtx.rect(segStartX, barY, segW * fillRatio, 4);

@@ -80,7 +80,7 @@ describe("giftCodec, palettes & language catalog", () => {
       closeUp: true,
       bloom: 2.5,
       palette: "peach",
-      atmosphere: "botanicalMoss",
+      atmosphere: "sand",
       featuredLanguage: "Japanese"
     });
     assert.deepEqual(parsed, {
@@ -88,7 +88,7 @@ describe("giftCodec, palettes & language catalog", () => {
       closeUp: true,
       bloom: 1.0,
       palette: "peach",
-      atmosphere: "botanicalMoss",
+      atmosphere: "sand",
       featuredLanguage: "Japanese"
     });
     const fallback = parseGardenSettings({
@@ -99,7 +99,7 @@ describe("giftCodec, palettes & language catalog", () => {
     });
     assert.equal(fallback.bloom, 0.18);
     assert.equal(fallback.palette, null);
-    assert.equal(fallback.atmosphere, "obsidian");
+    assert.equal(fallback.atmosphere, "washi");
     assert.equal(fallback.featuredLanguage, null);
   });
 });

@@ -2,7 +2,7 @@ import { LANGUAGES } from "@/data/languages";
 import { PALETTES } from "@/data/palettes";
 import type { AtmosphereKey, GardenSettings, PaletteKey } from "@/types/garden";
 
-export const SETTINGS_STORAGE_KEY = "love_garden_settings_v1";
+export const SETTINGS_STORAGE_KEY = "love_garden_settings_v2";
 const SETTINGS_EVENT = "love-garden-settings-changed";
 
 export const DEFAULT_GARDEN_SETTINGS: GardenSettings = {
@@ -10,27 +10,28 @@ export const DEFAULT_GARDEN_SETTINGS: GardenSettings = {
   closeUp: false,
   bloom: 1.0,
   palette: null,
-  atmosphere: "obsidian",
+  atmosphere: "washi",
   featuredLanguage: null
 };
 
-const VALID_LANGUAGES: ReadonlySet<string> = new Set(LANGUAGES.map(([lang]) => lang));
-
 const VALID_ATMOSPHERES: ReadonlySet<string> = new Set<AtmosphereKey>([
-  "obsidian",
-  "velvetNight",
-  "botanicalMoss",
-  "roseMist"
+  "washi",
+  "shoji",
+  "sand",
+  "sumi"
 ]);
+
+const VALID_LANGUAGES: ReadonlySet<string> = new Set(LANGUAGES.map(([lang]) => lang));
 
 export function parseGardenSettings(raw: unknown): GardenSettings {
   if (!raw || typeof raw !== "object") {
     return { ...DEFAULT_GARDEN_SETTINGS };
   }
   const obj = raw as Record<string, unknown>;
-  const bloomNum = typeof obj.bloom === "number" && Number.isFinite(obj.bloom)
-    ? Math.max(0.18, Math.min(1.0, obj.bloom))
-    : DEFAULT_GARDEN_SETTINGS.bloom;
+  const bloomNum =
+    typeof obj.bloom === "number" && Number.isFinite(obj.bloom)
+      ? Math.max(0.18, Math.min(1.0, obj.bloom))
+      : DEFAULT_GARDEN_SETTINGS.bloom;
 
   const paletteKey =
     typeof obj.palette === "string" && obj.palette in PALETTES
@@ -40,7 +41,7 @@ export function parseGardenSettings(raw: unknown): GardenSettings {
   const atmosphere: AtmosphereKey =
     typeof obj.atmosphere === "string" && VALID_ATMOSPHERES.has(obj.atmosphere)
       ? (obj.atmosphere as AtmosphereKey)
-      : "obsidian";
+      : "washi";
 
   const featuredLanguage =
     typeof obj.featuredLanguage === "string" && VALID_LANGUAGES.has(obj.featuredLanguage)
