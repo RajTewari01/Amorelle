@@ -12,6 +12,7 @@ class _FakeGardenWebController implements GardenWebController {
     required this.onProgress,
     required this.onPageStarted,
     required this.onPageFinished,
+    required this.onUrlChanged,
     required this.onMainFrameError,
   }) {
     loadCalls.add(initialUrl);
@@ -21,6 +22,7 @@ class _FakeGardenWebController implements GardenWebController {
   final ValueChanged<double> onProgress;
   final VoidCallback onPageStarted;
   final ValueChanged<String> onPageFinished;
+  final ValueChanged<String?> onUrlChanged;
   final VoidCallback onMainFrameError;
 
   final List<String> loadCalls = [];
@@ -44,9 +46,7 @@ class _FakeGardenWebController implements GardenWebController {
 
   @override
   Future<void> goBack() async {
-    if (backEnabled) {
-      goBackCount++;
-    }
+    goBackCount++;
   }
 
   @override
@@ -84,6 +84,7 @@ void main() {
               required ValueChanged<double> onProgress,
               required VoidCallback onPageStarted,
               required ValueChanged<String> onPageFinished,
+              required ValueChanged<String?> onUrlChanged,
               required VoidCallback onMainFrameError,
             }) {
               fakeWeb = _FakeGardenWebController(
@@ -91,6 +92,7 @@ void main() {
                 onProgress: onProgress,
                 onPageStarted: onPageStarted,
                 onPageFinished: onPageFinished,
+                onUrlChanged: onUrlChanged,
                 onMainFrameError: onMainFrameError,
               );
               return fakeWeb;
@@ -114,16 +116,17 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      // Splash removed, collapsed Apple rounded square dock visible on the right
+      // Splash removed, collapsed Apple rounded square dock visible down at bottom-right
       expect(find.text('Amorelle'), findsNothing);
-      final dockSize = tester.getSize(find.byKey(const Key('apple_floating_dock_container')));
-      expect(dockSize.width, AppleFloatingDock.dockWidth);
-      expect(dockSize.height, AppleFloatingDock.collapsedHeight);
+      final dockRect = tester.getRect(find.byKey(const Key('apple_floating_dock_container')));
+      expect(dockRect.width, AppleFloatingDock.dockWidth);
+      expect(dockRect.height, AppleFloatingDock.collapsedHeight);
+      expect(dockRect.bottom, greaterThan(500));
     },
   );
 
   testWidgets(
-    'Right-side rounded square transforms in height and triggers Home, Back, and Reload',
+    'Bottom-right dock puts Home down, transforms in height, and triggers Back/Reload/Home',
     (WidgetTester tester) async {
       late _FakeGardenWebController fakeWeb;
 
@@ -136,6 +139,7 @@ void main() {
               required ValueChanged<double> onProgress,
               required VoidCallback onPageStarted,
               required ValueChanged<String> onPageFinished,
+              required ValueChanged<String?> onUrlChanged,
               required VoidCallback onMainFrameError,
             }) {
               fakeWeb = _FakeGardenWebController(
@@ -143,6 +147,7 @@ void main() {
                 onProgress: onProgress,
                 onPageStarted: onPageStarted,
                 onPageFinished: onPageFinished,
+                onUrlChanged: onUrlChanged,
                 onMainFrameError: onMainFrameError,
               );
               return fakeWeb;
@@ -151,47 +156,55 @@ void main() {
         ),
       );
 
-      fakeWeb.backEnabled = true;
       fakeWeb.emitLoaded();
       await tester.pumpAndSettle();
 
-      // Collapsed rounded square initially (52x52)
-      final collapsedBox = tester.getSize(find.byKey(const Key('apple_floating_dock_container')));
+      // Simulate Next.js SPA route transition via onUrlChanged
+      fakeWeb.backEnabled = true;
+      fakeWeb.onUrlChanged('https://loveapp-weld.vercel.app/settings');
+      await tester.pump();
+
+      // Collapsed rounded square initially (52x52) at bottom-right
+      final collapsedBox = tester.getRect(find.byKey(const Key('apple_floating_dock_container')));
       expect(collapsedBox.width, 52);
       expect(collapsedBox.height, 52);
+      expect(collapsedBox.bottom, greaterThan(500));
 
-      // Tap to transform vertically in height
+      // Tap to transform vertically upward in height
       await tester.tap(find.byKey(const Key('dock_toggle_button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
-      final expandedBox = tester.getSize(find.byKey(const Key('apple_floating_dock_container')));
+      final expandedBox = tester.getRect(find.byKey(const Key('apple_floating_dock_container')));
       expect(expandedBox.width, 52);
       expect(expandedBox.height, greaterThan(160));
-      expect(find.byKey(const Key('dock_home_button')), findsOneWidget);
-      expect(find.byKey(const Key('dock_back_button')), findsOneWidget);
-      expect(find.byKey(const Key('dock_reload_button')), findsOneWidget);
 
-      // Tap Reload -> reloads & shows loading indicator while collapsing back
-      await tester.tap(find.byKey(const Key('dock_reload_button')));
-      await tester.pump();
-      expect(fakeWeb.reloadCount, 1);
-      expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+      // Verify vertical order: Reload (top) -> Back (mid) -> Home (bottom / down)
+      final reloadY = tester.getCenter(find.byKey(const Key('dock_reload_button'))).dy;
+      final backY = tester.getCenter(find.byKey(const Key('dock_back_button'))).dy;
+      final homeY = tester.getCenter(find.byKey(const Key('dock_home_button'))).dy;
+      expect(reloadY, lessThan(backY));
+      expect(backY, lessThan(homeY));
 
-      // Finish reload & expand again for Back
-      fakeWeb.emitLoaded();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-
-      await tester.tap(find.byKey(const Key('dock_toggle_button')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      // Tap Back -> always invokes goBack even across SPA navigations
       await tester.tap(find.byKey(const Key('dock_back_button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(fakeWeb.goBackCount, 1);
 
-      // Expand again & tap Home
+      // Expand & tap Reload -> reloads & shows loading indicator
+      await tester.tap(find.byKey(const Key('dock_toggle_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byKey(const Key('dock_reload_button')));
+      await tester.pump();
+      expect(fakeWeb.reloadCount, 1);
+      expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+
+      // Finish load, expand & tap Home -> loads home URL
+      fakeWeb.emitLoaded();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.byKey(const Key('dock_toggle_button')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));

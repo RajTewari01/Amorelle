@@ -17,6 +17,7 @@ typedef GardenWebControllerFactory = GardenWebController Function({
   required ValueChanged<double> onProgress,
   required VoidCallback onPageStarted,
   required ValueChanged<String> onPageFinished,
+  required ValueChanged<String?> onUrlChanged,
   required VoidCallback onMainFrameError,
 });
 
@@ -27,6 +28,7 @@ class RealGardenWebController implements GardenWebController {
     required ValueChanged<double> onProgress,
     required VoidCallback onPageStarted,
     required ValueChanged<String> onPageFinished,
+    required ValueChanged<String?> onUrlChanged,
     required VoidCallback onMainFrameError,
   }) {
     _controller = WebViewController()
@@ -38,7 +40,11 @@ class RealGardenWebController implements GardenWebController {
             onProgress(progress.clamp(0, 100) / 100.0);
           },
           onPageStarted: (_) => onPageStarted(),
-          onPageFinished: (url) => onPageFinished(url),
+          onPageFinished: (url) async {
+            await _injectMobileDockClearance();
+            onPageFinished(url);
+          },
+          onUrlChange: (change) => onUrlChanged(change.url),
           onWebResourceError: (error) {
             if (error.isForMainFrame == true) {
               onMainFrameError();
@@ -61,16 +67,54 @@ class RealGardenWebController implements GardenWebController {
 
   late final WebViewController _controller;
 
+  Future<void> _injectMobileDockClearance() async {
+    try {
+      await _controller.runJavaScript('''
+        (function() {
+          var id = 'amorelle-mobile-dock-safe';
+          if (document.getElementById(id) || !document.head) return;
+          var style = document.createElement('style');
+          style.id = id;
+          style.textContent = '@media (max-width: 767px) { .bottom-stack { left: 10px !important; right: 78px !important; transform: none !important; max-width: none !important; width: auto !important; } }';
+          document.head.appendChild(style);
+        })();
+      ''');
+    } catch (_) {
+      // Ignore transient JS timing issues while navigating.
+    }
+  }
+
   @override
   Widget buildView() => WebViewWidget(controller: _controller);
 
   @override
-  Future<bool> canGoBack() => _controller.canGoBack();
+  Future<bool> canGoBack() async {
+    if (await _controller.canGoBack()) {
+      return true;
+    }
+    try {
+      final result = await _controller.runJavaScriptReturningResult(
+        "window.location.pathname !== '/' || window.history.length > 1",
+      );
+      return result == true || result == 'true';
+    } catch (_) {
+      return false;
+    }
+  }
 
   @override
   Future<void> goBack() async {
     if (await _controller.canGoBack()) {
       await _controller.goBack();
+      return;
+    }
+    try {
+      await _controller.runJavaScript(
+        "if (window.history.length > 1) { window.history.back(); } "
+        "else if (window.location.pathname !== '/') { window.location.assign('/'); }",
+      );
+    } catch (_) {
+      // Ignore JS errors on non-ready pages.
     }
   }
 

@@ -15,9 +15,9 @@ class AmorelleHomeScreen extends StatefulWidget {
     super.key,
     this.initialUrl = kAmorelleWebUrl,
     this.showSplash = true,
-    this.splashMinDuration = const Duration(milliseconds: 3400),
+    this.splashMinDuration = const Duration(milliseconds: 3600),
     this.splashMaxWait = const Duration(milliseconds: 9500),
-    this.splashExitDuration = const Duration(milliseconds: 650),
+    this.splashExitDuration = const Duration(milliseconds: 500),
     this.webControllerFactory,
   });
 
@@ -62,6 +62,7 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
       onProgress: _handleProgress,
       onPageStarted: _handlePageStarted,
       onPageFinished: _handlePageFinished,
+      onUrlChanged: _handleUrlChanged,
       onMainFrameError: _handleMainFrameError,
     );
 
@@ -122,6 +123,14 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
     _evaluateSplashDismiss();
   }
 
+  Future<void> _handleUrlChanged(String? _) async {
+    final backAvailable = await _web.canGoBack();
+    if (!mounted) return;
+    setState(() {
+      _canGoBack = backAvailable;
+    });
+  }
+
   void _handleMainFrameError() {
     if (!mounted) return;
     setState(() {
@@ -145,6 +154,19 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
           _splashMounted = false;
         });
       });
+    }
+  }
+
+  Future<void> _toggleDock() async {
+    final opening = !_dockExpanded;
+    setState(() {
+      _dockExpanded = opening;
+    });
+    if (opening) {
+      final backAvailable = await _web.canGoBack();
+      if (mounted) {
+        setState(() => _canGoBack = backAvailable);
+      }
     }
   }
 
@@ -182,18 +204,11 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final showDarkStatusIcons = _splashMounted && !_splashExiting;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: showDarkStatusIcons
-          ? SystemUiOverlayStyle.dark.copyWith(
-              statusBarColor: Colors.transparent,
-              systemNavigationBarColor: Colors.transparent,
-            )
-          : SystemUiOverlayStyle.light.copyWith(
-              statusBarColor: Colors.transparent,
-              systemNavigationBarColor: Colors.transparent,
-            ),
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+      ),
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) async {
@@ -249,36 +264,31 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
                   ),
                 ),
 
-              // Floating Apple rounded-square dock on right side
+              // Floating Apple rounded-square dock anchored down in the bottom-right corner
               if (!_splashMounted || _splashExiting)
                 Positioned(
                   right: 14,
-                  top: 0,
-                  bottom: 0,
+                  bottom: 16,
                   child: SafeArea(
-                    child: Align(
-                      alignment: const Alignment(1.0, 0.22),
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 280),
-                        opacity: _splashMounted && !_splashExiting ? 0.0 : 1.0,
-                        child: AppleFloatingDock(
-                          isExpanded: _dockExpanded,
-                          isLoading: _isLoading,
-                          loadProgress: _loadProgress,
-                          canGoBack: _canGoBack,
-                          onToggleExpanded: () {
-                            setState(() => _dockExpanded = !_dockExpanded);
-                          },
-                          onHome: _goHome,
-                          onBack: _goBack,
-                          onReload: _reloadPage,
-                        ),
+                    top: false,
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 280),
+                      opacity: _splashMounted && !_splashExiting ? 0.0 : 1.0,
+                      child: AppleFloatingDock(
+                        isExpanded: _dockExpanded,
+                        isLoading: _isLoading,
+                        loadProgress: _loadProgress,
+                        canGoBack: _canGoBack,
+                        onToggleExpanded: _toggleDock,
+                        onHome: _goHome,
+                        onBack: _goBack,
+                        onReload: _reloadPage,
                       ),
                     ),
                   ),
                 ),
 
-              // Top layer: Floral splash screen overlay until min duration + web load done
+              // Top layer: Floral splash screen overlay with Pacifico writing & 2.5x zoom-through
               if (_splashMounted)
                 LaunchSplashOverlay(
                   isExiting: _splashExiting,
@@ -306,8 +316,8 @@ class _OfflineGardenView extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color(0xFFF6ECF2),
-            Color(0xFFEBD9E5),
+            Color(0xFF170912),
+            Color(0xFF070105),
           ],
         ),
       ),
@@ -321,16 +331,9 @@ class _OfflineGardenView extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 30),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.72),
+                  color: Colors.white.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.85)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF4B0928).withValues(alpha: 0.12),
-                      blurRadius: 30,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -349,7 +352,7 @@ class _OfflineGardenView extends StatelessWidget {
                       'Amorelle',
                       style: GoogleFonts.pacifico(
                         fontSize: 32,
-                        color: const Color(0xFF4B0928),
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -359,7 +362,7 @@ class _OfflineGardenView extends StatelessWidget {
                         Icon(
                           CupertinoIcons.wifi_slash,
                           size: 16,
-                          color: const Color(0xFF4B0928).withValues(alpha: 0.70),
+                          color: Colors.white.withValues(alpha: 0.72),
                         ),
                         const SizedBox(width: 6),
                         Flexible(
@@ -369,7 +372,7 @@ class _OfflineGardenView extends StatelessWidget {
                             style: GoogleFonts.inter(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF4B0928).withValues(alpha: 0.75),
+                              color: Colors.white.withValues(alpha: 0.78),
                             ),
                           ),
                         ),

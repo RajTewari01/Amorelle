@@ -9,9 +9,9 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: Brightness.light,
       systemNavigationBarColor: Colors.transparent,
-      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
   runApp(const AmorelleApp());
@@ -25,15 +25,15 @@ class AmorelleApp extends StatelessWidget {
     return MaterialApp(
       title: 'Amorelle',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.light(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: const Color(0xFFF5ECF2),
+      theme: ThemeData.dark(useMaterial3: true).copyWith(
+        scaffoldBackgroundColor: Colors.black,
         cupertinoOverrideTheme: const CupertinoThemeData(
-          primaryColor: Color(0xFF9D174D),
-          brightness: Brightness.light,
+          primaryColor: Color(0xFFE11D48),
+          brightness: Brightness.dark,
         ),
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFFE11D48),
-          brightness: Brightness.light,
+          brightness: Brightness.dark,
         ),
       ),
       home: const AmorelleHomeScreen(),

@@ -3,10 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Apple Cupertino-style frosted squircle dock anchored on the right edge.
+/// Apple Cupertino-style frosted squircle dock anchored at the bottom-right.
 ///
 /// Collapsed, it displays a rounded-square Home button (or spinner when loading).
-/// Tapping transforms its height vertically to reveal Home, Back, and Reload.
+/// Tapping transforms its height upwards to reveal Reload, Back, and Home (at bottom).
 class AppleFloatingDock extends StatelessWidget {
   const AppleFloatingDock({
     super.key,
@@ -45,12 +45,12 @@ class AppleFloatingDock extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.28),
+              color: Colors.black.withValues(alpha: 0.30),
               blurRadius: 24,
               offset: const Offset(0, 10),
             ),
             BoxShadow(
-              color: const Color(0xFF9D174D).withValues(alpha: 0.14),
+              color: const Color(0xFF9D174D).withValues(alpha: 0.16),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -68,12 +68,12 @@ class AppleFloatingDock extends StatelessWidget {
               height: targetHeight,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
-                gradient: LinearGradient(
+                gradient: const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xCC241822),
-                    const Color(0xD9160E15),
+                    Color(0xCC241822),
+                    Color(0xD9160E15),
                   ],
                 ),
                 border: Border.all(
@@ -104,8 +104,8 @@ class AppleFloatingDock extends StatelessWidget {
                   ),
                   if (isLoading)
                     Positioned(
-                      left: 6,
-                      right: 6,
+                      left: 8,
+                      right: 8,
                       bottom: 4,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(99),
@@ -205,33 +205,33 @@ class _ExpandedDockActions extends StatelessWidget {
     return OverflowBox(
       minHeight: AppleFloatingDock.expandedHeight,
       maxHeight: AppleFloatingDock.expandedHeight,
-      alignment: Alignment.center,
+      alignment: Alignment.bottomCenter,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _DockSegmentButton(
-            buttonKey: const Key('dock_home_button'),
-            tooltip: 'Home',
-            icon: CupertinoIcons.house_fill,
-            enabled: true,
-            onTap: onHome,
+            buttonKey: const Key('dock_reload_button'),
+            tooltip: 'Reload',
+            icon: CupertinoIcons.arrow_clockwise,
+            highlighted: true,
+            showSpinner: isLoading,
+            onTap: onReload,
           ),
           _HairlineDivider(),
           _DockSegmentButton(
             buttonKey: const Key('dock_back_button'),
             tooltip: 'Back',
             icon: CupertinoIcons.chevron_back,
-            enabled: canGoBack,
+            highlighted: canGoBack,
             onTap: onBack,
           ),
           _HairlineDivider(),
           _DockSegmentButton(
-            buttonKey: const Key('dock_reload_button'),
-            tooltip: 'Reload',
-            icon: CupertinoIcons.arrow_clockwise,
-            enabled: true,
-            showSpinner: isLoading,
-            onTap: onReload,
+            buttonKey: const Key('dock_home_button'),
+            tooltip: 'Home',
+            icon: CupertinoIcons.house_fill,
+            highlighted: true,
+            onTap: onHome,
           ),
         ],
       ),
@@ -244,7 +244,7 @@ class _DockSegmentButton extends StatelessWidget {
     required this.buttonKey,
     required this.tooltip,
     required this.icon,
-    required this.enabled,
+    required this.highlighted,
     required this.onTap,
     this.showSpinner = false,
   });
@@ -252,13 +252,13 @@ class _DockSegmentButton extends StatelessWidget {
   final Key buttonKey;
   final String tooltip;
   final IconData icon;
-  final bool enabled;
+  final bool highlighted;
   final bool showSpinner;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final fg = enabled ? Colors.white : Colors.white.withValues(alpha: 0.34);
+    final fg = highlighted ? Colors.white : Colors.white.withValues(alpha: 0.72);
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -266,12 +266,10 @@ class _DockSegmentButton extends StatelessWidget {
         child: InkWell(
           key: buttonKey,
           borderRadius: BorderRadius.circular(14),
-          onTap: enabled
-              ? () {
-                  HapticFeedback.lightImpact();
-                  onTap();
-                }
-              : null,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap();
+          },
           child: SizedBox(
             width: AppleFloatingDock.dockWidth,
             height: 56,
