@@ -1,4 +1,4 @@
-import type { GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
+import type { BubbleThemeKey, GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
 
 const VALID_SPECIES: ReadonlySet<string> = new Set<SpeciesKey>([
   "rose",
@@ -19,6 +19,13 @@ const VALID_PALETTES: ReadonlySet<string> = new Set<PaletteKey>([
   "emerald",
   "sapphire",
   "violet"
+]);
+
+const VALID_BUBBLE_THEMES: ReadonlySet<string> = new Set<BubbleThemeKey>([
+  "washi",
+  "rose",
+  "crimson",
+  "midnight"
 ]);
 
 export function sanitizeGiftText(input: unknown, maxLen: number): string {
@@ -73,8 +80,19 @@ export function normalizeGiftPayload(raw: Partial<GiftPayload>): GiftPayload | n
     typeof raw.palette === "string" && VALID_PALETTES.has(raw.palette)
       ? (raw.palette as PaletteKey)
       : "rose";
+  const bubbleTheme =
+    typeof raw.bubbleTheme === "string" && VALID_BUBBLE_THEMES.has(raw.bubbleTheme)
+      ? (raw.bubbleTheme as BubbleThemeKey)
+      : undefined;
 
-  return { to, from, note, species, palette };
+  return {
+    to,
+    from,
+    note,
+    species,
+    palette,
+    ...(bubbleTheme ? { bubbleTheme } : {})
+  };
 }
 
 export function encodeGiftPayload(payload: GiftPayload): string {
@@ -87,7 +105,8 @@ export function encodeGiftPayload(payload: GiftPayload): string {
     ...(normalized.from ? { f: normalized.from } : {}),
     ...(normalized.note ? { n: normalized.note } : {}),
     s: normalized.species,
-    p: normalized.palette
+    p: normalized.palette,
+    ...(normalized.bubbleTheme ? { b: normalized.bubbleTheme } : {})
   };
   const json = JSON.stringify(compact);
   const bytes = new TextEncoder().encode(json);
@@ -107,7 +126,8 @@ export function decodeGiftPayload(token: string | string[] | null | undefined): 
       from: typeof parsed.f === "string" ? parsed.f : (parsed.from as string | undefined),
       note: typeof parsed.n === "string" ? parsed.n : (parsed.note as string | undefined),
       species: (parsed.s ?? parsed.species) as SpeciesKey | undefined,
-      palette: (parsed.p ?? parsed.palette) as PaletteKey | undefined
+      palette: (parsed.p ?? parsed.palette) as PaletteKey | undefined,
+      bubbleTheme: (parsed.b ?? parsed.bubbleTheme) as BubbleThemeKey | undefined
     });
   } catch {
     return null;

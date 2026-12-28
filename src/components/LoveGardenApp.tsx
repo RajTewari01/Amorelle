@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { GiftMessageBubble } from "@/components/GiftMessageBubble";
 import { GiftModal } from "@/components/GiftModal";
 import { LanguageDrawer } from "@/components/LanguageDrawer";
 import { ReelStudioModal } from "@/components/ReelStudioModal";
@@ -55,6 +56,8 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   const [hideHint, setHideHint] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [giftModalOpen, setGiftModalOpen] = useState(false);
+  const [giftBubbleVisible, setGiftBubbleVisible] = useState(Boolean(initialGift));
+  const [giftReplayKey, setGiftReplayKey] = useState(1);
   const [toastIndex, setToastIndex] = useState(1);
   const [manualToast, setManualToast] = useState<{ lang: string; phrase: string } | null>(null);
 
@@ -291,12 +294,15 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   const handleApplyGiftPreview = (gift: GiftPayload) => {
     setActiveGift(gift);
     activeGiftRef.current = gift;
+    setGiftBubbleVisible(true);
+    setGiftReplayKey((k) => k + 1);
     const vp = viewportRef.current;
     if (vp) {
       vp.setGift(gift);
       vp.paletteOverrideInBouquet = null;
       vp.buildFlower(gift.species, gift.palette);
       vp.syncCameraForSpecies(gift.species, false);
+      vp.triggerWordAscent(true);
     }
     moveSpeciesIndicator(gift.species, false);
     setSpecies(gift.species);
@@ -347,19 +353,31 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
 
       {/* Top-Right: Single Compact Transparent Box (Language -> Number -> Phrase) */}
       <header className="top-right-stats" aria-live="polite">
-        {activeGift ? (
-          <div className="right-gift-tag">
-            For {activeGift.to}
-            {activeGift.from ? ` · ${activeGift.from}` : ""}
-          </div>
-        ) : null}
-
         <div className="right-stat-box">
           <div className="toast-lang">{showWords ? currentLang.lang : "Procedural"}</div>
           <div className="right-count">{phraseCount.toLocaleString()}</div>
           <div className="toast-text">{showWords ? currentLang.phrase : "Pure Sculpted Form"}</div>
         </div>
       </header>
+
+      {/* Personalized Custom Message Bubble + Rising Hearts */}
+      {activeGift && !giftModalOpen && !reelOpen ? (
+        <GiftMessageBubble
+          to={activeGift.to}
+          from={activeGift.from}
+          note={activeGift.note}
+          bubbleTheme={activeGift.bubbleTheme}
+          mode="stage"
+          visible={giftBubbleVisible}
+          replayKey={giftReplayKey}
+          onDismiss={() => setGiftBubbleVisible(false)}
+          onReplay={() => setGiftReplayKey((k) => k + 1)}
+          onOpen={() => {
+            setGiftBubbleVisible(true);
+            setGiftReplayKey((k) => k + 1);
+          }}
+        />
+      ) : null}
 
       {/* Bottom Controls Stack */}
       <section className="bottom-stack" aria-label="Flower controls">
@@ -460,14 +478,16 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
         }}
       />
 
-      <GiftModal
-        open={giftModalOpen}
-        initialSpecies={species}
-        initialPalette={palette}
-        activeGift={activeGift}
-        onClose={() => setGiftModalOpen(false)}
-        onApplyGiftPreview={handleApplyGiftPreview}
-      />
+      {giftModalOpen ? (
+        <GiftModal
+          open
+          initialSpecies={species}
+          initialPalette={palette}
+          activeGift={activeGift}
+          onClose={() => setGiftModalOpen(false)}
+          onApplyGiftPreview={handleApplyGiftPreview}
+        />
+      ) : null}
 
       <ReelStudioModal
         open={reelOpen}

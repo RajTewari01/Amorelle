@@ -25,7 +25,8 @@ describe("giftCodec, palettes & language catalog", () => {
       from: "Raj",
       note: '22,000 times "I love you" across every language.',
       species: "bouquet",
-      palette: "emerald"
+      palette: "emerald",
+      bubbleTheme: "crimson"
     });
     const decoded = decodeGiftPayload(encoded);
     assert.deepEqual(decoded, {
@@ -33,7 +34,8 @@ describe("giftCodec, palettes & language catalog", () => {
       from: "Raj",
       note: '22,000 times "I love you" across every language.',
       species: "bouquet",
-      palette: "emerald"
+      palette: "emerald",
+      bubbleTheme: "crimson"
     });
   });
 

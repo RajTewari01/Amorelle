@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { BUBBLE_THEMES } from "@/data/bubbleThemes";
 import { PALETTE_SWATCH_STYLES } from "@/data/palettes";
 import { SPECIES_META, SPECIES_ORDER } from "@/data/speciesMeta";
+import { GiftMessageBubble } from "@/components/GiftMessageBubble";
 import { buildGiftShareUrl, normalizeGiftPayload } from "@/lib/giftCodec";
-import type { GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
+import type { BubbleThemeKey, GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
 
 interface GiftModalProps {
   readonly open: boolean;
@@ -28,6 +30,7 @@ export function GiftModal({
   const [note, setNote] = useState(activeGift?.note ?? "");
   const [species, setSpecies] = useState<SpeciesKey>(activeGift?.species ?? initialSpecies);
   const [palette, setPalette] = useState<PaletteKey>(activeGift?.palette ?? initialPalette);
+  const [bubbleTheme, setBubbleTheme] = useState<BubbleThemeKey>(activeGift?.bubbleTheme ?? "washi");
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -39,7 +42,8 @@ export function GiftModal({
       from: fromName,
       note,
       species,
-      palette
+      palette,
+      bubbleTheme
     });
     if (!normalized) {
       setErrorMsg("Enter your partner's name first so the flower greets them.");
@@ -167,6 +171,58 @@ export function GiftModal({
                 ))}
               </select>
             </label>
+          </div>
+
+          <div className="gift-field">
+            <span>Message Bubble Theme</span>
+            <div
+              className="gift-bubble-theme-grid"
+              role="radiogroup"
+              aria-label="Message Bubble Theme"
+            >
+              {BUBBLE_THEMES.map((item) => {
+                const selected = bubbleTheme === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    className={`gift-theme-option${selected ? " selected" : ""}`}
+                    onClick={() => {
+                      setBubbleTheme(item.key);
+                      setCopiedUrl(null);
+                    }}
+                  >
+                    <span
+                      className="gift-theme-swatch"
+                      style={{ background: item.swatchBg }}
+                      aria-hidden="true"
+                    >
+                      <span
+                        className="gift-theme-swatch-seal"
+                        style={{ background: item.swatchAccent }}
+                      />
+                    </span>
+                    <span className="gift-theme-meta">
+                      <strong>{item.label}</strong>
+                      <small>{item.subtitle}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="gift-field">
+            <span>Live Message Bubble Preview</span>
+            <GiftMessageBubble
+              to={toName}
+              from={fromName}
+              note={note}
+              bubbleTheme={bubbleTheme}
+              mode="preview"
+            />
           </div>
 
           {errorMsg ? <p className="gift-error">{errorMsg}</p> : null}

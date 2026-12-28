@@ -13,6 +13,8 @@ export type PaletteKey =
 
 export type AtmosphereKey = "obsidian" | "velvetNight" | "botanicalMoss" | "roseMist";
 
+export type BubbleThemeKey = "washi" | "rose" | "crimson" | "midnight";
+
 export type LanguageEntry = readonly [language: string, phrase: string];
 
 export interface PaletteConfig {
@@ -51,6 +53,8 @@ export interface GiftPayload {
   species: SpeciesKey;
   /** Initial color palette */
   palette: PaletteKey;
+  /** Animated custom message bubble visual theme */
+  bubbleTheme?: BubbleThemeKey;
 }
 
 export interface GardenSettings {
