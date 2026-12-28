@@ -91,13 +91,6 @@ class RealGardenWebController implements GardenWebController {
             root.style.setProperty('--app-safe-top', '${topPx}px');
             root.style.setProperty('--app-safe-bottom', '${bottomPx}px');
           }
-          var id = 'amorelle-mobile-dock-safe';
-          if (!document.getElementById(id) && document.head) {
-            var style = document.createElement('style');
-            style.id = id;
-            style.textContent = '@media (max-width: 767px) { .bottom-stack { left: 10px !important; right: 78px !important; transform: none !important; max-width: none !important; width: auto !important; } }';
-            document.head.appendChild(style);
-          }
         })();
       ''');
     } catch (_) {

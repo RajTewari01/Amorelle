@@ -127,17 +127,20 @@ body {
 }
 
 .right-stat-box {
-  background: rgba(20, 14, 19, 0.34);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
+  background: rgba(12, 12, 16, 0.42);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
   padding: 10px 15px;
   width: fit-content;
   max-width: calc(100vw - 84px);
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.34),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
   transition: width 0.25s ease, padding 0.25s ease;
 }
 
@@ -196,24 +199,40 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 6px;
-  background: rgba(24, 24, 28, 0.46);
-  backdrop-filter: blur(28px) saturate(145%);
-  -webkit-backdrop-filter: blur(28px) saturate(145%);
-  border: none;
+  gap: 3px;
+  padding: 4px;
+  background: rgba(14, 14, 18, 0.56);
+  backdrop-filter: blur(32px) saturate(185%);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.56);
-  max-width: calc(100vw - 20px);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.44),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  max-width: calc(100vw - 16px);
   flex-wrap: nowrap;
-  overflow-x: auto;
-  touch-action: pan-x;
   scrollbar-width: none;
 }
 
+.species-dock {
+  overflow: visible;
+  touch-action: none;
+  cursor: grab;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.24s ease;
+}
+
+.species-dock.sliding {
+  cursor: grabbing;
+  transform: scale(1.02);
+  background: rgba(16, 16, 20, 0.68);
+}
+
 .controls-dock {
-  padding: 6px 8px;
-  gap: 7px;
+  overflow-x: auto;
+  touch-action: pan-x;
+  padding: 5px 6px;
+  gap: 5px;
 }
 
 .species-dock::-webkit-scrollbar,
@@ -223,22 +242,48 @@ body {
 
 .species-indicator {
   position: absolute;
-  top: 5px;
-  bottom: 5px;
+  top: 4px;
+  bottom: 4px;
   left: 0;
   width: 56px;
   border-radius: 999px;
-  background: #ffffff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(242, 242, 247, 0.9));
+  border: 0.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   z-index: 0;
   pointer-events: none;
   will-change: transform, width;
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1.18, 0.36, 1),
+    width 0.36s cubic-bezier(0.22, 1.18, 0.36, 1),
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    top 0.2s ease,
+    bottom 0.2s ease;
+}
+
+.species-dock.sliding .species-indicator {
+  top: 2px;
+  bottom: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16));
+  backdrop-filter: blur(10px) brightness(1.22);
+  -webkit-backdrop-filter: blur(10px) brightness(1.22);
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.72);
 }
 
 .species-indicator.no-anim {
-  transition: none !important;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    top 0.2s ease,
+    bottom 0.2s ease !important;
 }
 
 .species-btn {
@@ -247,16 +292,17 @@ body {
   appearance: none;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.74);
+  color: rgba(255, 255, 255, 0.78);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
-  font-size: 0.79rem;
+  font-size: 0.77rem;
   font-weight: 500;
-  letter-spacing: -0.01em;
-  padding: 7px 14px;
+  letter-spacing: -0.012em;
+  padding: 6px 13px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.28s ease, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  user-select: none;
+  transition: color 0.24s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .species-btn:hover {
@@ -264,33 +310,42 @@ body {
 }
 
 .species-btn:active {
-  transform: scale(0.9);
+  transform: scale(0.92);
 }
 
 .species-btn.active {
-  color: #09090b;
+  color: #0b0b0d;
   font-weight: 600;
+}
+
+.species-dock.sliding .species-btn.active {
+  color: #ffffff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
 }
 
 .ctrl-btn {
   appearance: none;
-  border: none;
-  background: rgba(255, 255, 255, 0.11);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.1);
   color: #f5f5f7;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 500;
   letter-spacing: -0.01em;
-  padding: 7px 13px;
+  padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-  transition: background 0.24s ease, color 0.24s ease, box-shadow 0.26s ease,
-    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  gap: 5px;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease,
+    transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ctrl-btn-gift {
+  border-color: rgba(255, 185, 210, 0.34);
 }
 
 .ctrl-btn:hover {
@@ -324,19 +379,19 @@ body {
 .bloom-pill {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 5px 12px;
+  gap: 7px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.62);
-  border: none;
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32);
   flex-shrink: 0;
   transition: background 0.25s ease;
 }
 
 .bloom-pill:hover,
 .bloom-pill:focus-within {
-  background: rgba(0, 0, 0, 0.78);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .bloom-icon {
@@ -367,11 +422,10 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  height: 8px;
+  height: 5px;
   border-radius: 999px;
-  background: #000000;
+  background: rgba(255, 255, 255, 0.2);
   border: none;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.95);
   overflow: hidden;
   pointer-events: none;
 }
@@ -414,13 +468,13 @@ body {
   position: absolute;
   top: 50%;
   left: 100%;
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #ffffff;
   border: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   transition: left 0.46s cubic-bezier(0.32, 1.48, 0.56, 1),
     transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -2252,12 +2306,31 @@ input[type="range"].bloom-slider {
     bottom: calc(var(--app-safe-bottom, 0px) + 14px);
     gap: 6px;
   }
-  .species-dock,
+  .species-dock {
+    padding: 4px;
+    gap: 1px;
+  }
+  .species-btn {
+    font-size: 0.72rem;
+    padding: 6px clamp(6px, 2vw, 11px);
+  }
   .controls-dock {
-    padding: 5px 8px;
+    padding: 4px 5px;
+    gap: 4px;
+  }
+  .ctrl-btn {
+    font-size: 0.7rem;
+    padding: 6px 9px;
+  }
+  .bloom-pill {
+    padding: 4px 8px;
     gap: 5px;
   }
   .premium-slider-track-wrap {
-    width: 82px;
+    width: 60px;
+  }
+  .bloom-value {
+    min-width: 28px;
+    font-size: 0.68rem;
   }
 }

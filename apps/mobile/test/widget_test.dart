@@ -124,12 +124,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      // Splash removed, collapsed Apple rounded square dock visible down at bottom-right
+      // Splash removed, collapsed Apple rounded square dock visible above bottom HUD on lower right
       expect(find.text('Amorelle'), findsNothing);
       final dockRect = tester.getRect(find.byKey(const Key('apple_floating_dock_container')));
       expect(dockRect.width, AppleFloatingDock.dockWidth);
       expect(dockRect.height, AppleFloatingDock.collapsedHeight);
-      expect(dockRect.bottom, greaterThan(500));
+      expect(dockRect.bottom, inInclusiveRange(400, 500));
     },
   );
 
@@ -182,11 +182,11 @@ void main() {
       fakeWeb.onUrlChanged('https://loveapp-weld.vercel.app/settings');
       await tester.pump();
 
-      // Collapsed rounded square initially (52x52) at bottom-right
+      // Collapsed rounded square initially (52x52) above bottom HUD
       final collapsedBox = tester.getRect(find.byKey(const Key('apple_floating_dock_container')));
       expect(collapsedBox.width, 52);
       expect(collapsedBox.height, 52);
-      expect(collapsedBox.bottom, greaterThan(500));
+      expect(collapsedBox.bottom, inInclusiveRange(600, 720));
 
       // Tap to transform vertically upward in height
       await tester.tap(find.byKey(const Key('dock_toggle_button')));

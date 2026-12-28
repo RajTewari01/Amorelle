@@ -47,10 +47,18 @@ export function LoveGardenApp({
   const reelEngineRef = useRef<ReelEngine>(new ReelEngine());
   const reelCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const reelPlaybackRef = useRef<HTMLVideoElement | null>(null);
+  const speciesDockRef = useRef<HTMLElement | null>(null);
   const speciesBtnsRef = useRef<Partial<Record<SpeciesKey, HTMLButtonElement | null>>>({});
   const indicatorRef = useRef<HTMLDivElement | null>(null);
   const switchRafRef = useRef<number | null>(null);
   const speciesRef = useRef<SpeciesKey>(initialSpecies);
+  const slideActiveRef = useRef(false);
+  const slideStartXRef = useRef(0);
+  const holdTimerRef = useRef<number | null>(null);
+  const dragLastSpeciesRef = useRef<SpeciesKey>(initialSpecies);
+  const suppressClickRef = useRef(false);
+
+  const [speciesSliding, setSpeciesSliding] = useState(false);
 
   const [wasmReady, setWasmReady] = useState(false);
   const [wasmError, setWasmError] = useState<string | null>(null);
@@ -199,6 +207,7 @@ export function LoveGardenApp({
     return () => {
       cancelled = true;
       if (switchRafRef.current !== null) cancelAnimationFrame(switchRafRef.current);
+      if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
       reelEngine.dispose();
       if (viewportRef.current) {
         viewportRef.current.destroy();
@@ -217,37 +226,170 @@ export function LoveGardenApp({
     return () => window.clearInterval(timer);
   }, [drawerOpen, settings.featuredLanguage]);
 
-  const handleSelectSpecies = (sp: SpeciesKey) => {
-    const vp = viewportRef.current;
-    if (!vp || sp === species) return;
+  const handleSelectSpecies = useCallback(
+    (sp: SpeciesKey, fromSlide = false) => {
+      const vp = viewportRef.current;
+      if (!vp || sp === speciesRef.current) return;
 
-    // 1) Launch the 60fps CSS pill transition immediately on the click frame
-    speciesRef.current = sp;
-    moveSpeciesIndicator(sp, false);
-    const latest = getSettingsSnapshot();
-    const nextPalette = latest.palette ?? SPECIES_META[sp].defaultPalette;
-    setSpecies(sp);
-    setPalette(nextPalette);
-    saveGardenSettings({ ...latest, species: sp });
+      // 1) Launch the 60fps CSS pill transition immediately on the click frame
+      speciesRef.current = sp;
+      if (!fromSlide) {
+        moveSpeciesIndicator(sp, false);
+      }
+      const latest = getSettingsSnapshot();
+      const nextPalette = latest.palette ?? SPECIES_META[sp].defaultPalette;
+      setSpecies(sp);
+      setPalette(nextPalette);
+      saveGardenSettings({ ...latest, species: sp });
 
-    // 2) Defer 3D mesh + canvas build by 2 painted frames so the indicator glides smoothly with zero stutter
-    if (switchRafRef.current !== null) cancelAnimationFrame(switchRafRef.current);
-    switchRafRef.current = requestAnimationFrame(() => {
+      // 2) Defer 3D mesh + canvas build by 2 painted frames so the indicator glides smoothly with zero stutter
+      if (switchRafRef.current !== null) cancelAnimationFrame(switchRafRef.current);
       switchRafRef.current = requestAnimationFrame(() => {
-        switchRafRef.current = null;
-        const currentVp = viewportRef.current;
-        if (!currentVp) return;
-        currentVp.paletteOverrideInBouquet = null;
-        currentVp.buildFlower(sp, nextPalette);
-        currentVp.syncCameraForSpecies(sp, false);
-        currentVp.triggerWordAscent(true);
-        speciesBtnsRef.current[sp]?.scrollIntoView({
-          behavior: "smooth",
-          inline: "center",
-          block: "nearest"
+        switchRafRef.current = requestAnimationFrame(() => {
+          switchRafRef.current = null;
+          const currentVp = viewportRef.current;
+          if (!currentVp) return;
+          currentVp.paletteOverrideInBouquet = null;
+          currentVp.buildFlower(sp, nextPalette);
+          currentVp.syncCameraForSpecies(sp, false);
+          currentVp.triggerWordAscent(true);
+          if (!fromSlide) {
+            speciesBtnsRef.current[sp]?.scrollIntoView({
+              behavior: "smooth",
+              inline: "center",
+              block: "nearest"
+            });
+          }
         });
       });
-    });
+    },
+    [moveSpeciesIndicator]
+  );
+
+  const trackSpeciesSlideAtX = useCallback(
+    (clientX: number) => {
+      const dock = speciesDockRef.current;
+      const ind = indicatorRef.current;
+      if (!dock || !ind) return;
+
+      const dockRect = dock.getBoundingClientRect();
+      const buttons = SPECIES_ORDER.map((sp) => ({
+        sp,
+        btn: speciesBtnsRef.current[sp]
+      })).filter((entry): entry is { sp: SpeciesKey; btn: HTMLButtonElement } => Boolean(entry.btn));
+      if (buttons.length === 0) return;
+
+      const relX = clientX - dockRect.left + dock.scrollLeft;
+
+      // Find closest hovered tab center & interpolate lens between adjacent tabs
+      const centers = buttons.map(({ btn }) => btn.offsetLeft + btn.offsetWidth * 0.5);
+      const clampedX = Math.max(centers[0], Math.min(centers[centers.length - 1], relX));
+
+      let segIndex = 0;
+      for (let i = 0; i < centers.length - 1; i++) {
+        if (clampedX >= centers[i]) {
+          segIndex = i;
+        }
+      }
+      const nextIndex = Math.min(buttons.length - 1, segIndex + 1);
+      const span = centers[nextIndex] - centers[segIndex];
+      const t = span > 0 ? Math.max(0, Math.min(1, (clampedX - centers[segIndex]) / span)) : 0;
+
+      const b0 = buttons[segIndex].btn;
+      const b1 = buttons[nextIndex].btn;
+      const interpLeft = b0.offsetLeft + (b1.offsetLeft - b0.offsetLeft) * t;
+      const interpWidth = b0.offsetWidth + (b1.offsetWidth - b0.offsetWidth) * t;
+
+      ind.classList.add("no-anim");
+      ind.style.width = `${interpWidth}px`;
+      ind.style.transform = `translate3d(${interpLeft}px, 0, 0)`;
+
+      const hoveredEntry =
+        buttons.find(
+          ({ btn }) => clampedX >= btn.offsetLeft && clampedX <= btn.offsetLeft + btn.offsetWidth
+        ) ?? buttons[t >= 0.5 ? nextIndex : segIndex];
+
+      if (hoveredEntry.sp !== dragLastSpeciesRef.current) {
+        dragLastSpeciesRef.current = hoveredEntry.sp;
+        if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+          try {
+            navigator.vibrate(6);
+          } catch {
+            // Ignore unsupported haptic environments.
+          }
+        }
+        handleSelectSpecies(hoveredEntry.sp, true);
+      }
+    },
+    [handleSelectSpecies]
+  );
+
+  const handleDockPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    slideActiveRef.current = false;
+    suppressClickRef.current = false;
+    slideStartXRef.current = e.clientX;
+    dragLastSpeciesRef.current = speciesRef.current;
+
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+    }
+    const target = e.currentTarget;
+    const pointerId = e.pointerId;
+    const startX = e.clientX;
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null;
+      slideActiveRef.current = true;
+      suppressClickRef.current = true;
+      setSpeciesSliding(true);
+      try {
+        target.setPointerCapture(pointerId);
+      } catch {
+        // Ignore if pointer already released.
+      }
+      trackSpeciesSlideAtX(startX);
+    }, 95);
+  };
+
+  const handleDockPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (!slideActiveRef.current && Math.abs(e.clientX - slideStartXRef.current) > 6) {
+      if (holdTimerRef.current !== null) {
+        window.clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = null;
+      }
+      slideActiveRef.current = true;
+      suppressClickRef.current = true;
+      setSpeciesSliding(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore unsupported capture state.
+      }
+    }
+    if (slideActiveRef.current) {
+      trackSpeciesSlideAtX(e.clientX);
+    }
+  };
+
+  const endDockSlide = (e: React.PointerEvent<HTMLElement>) => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (slideActiveRef.current) {
+      slideActiveRef.current = false;
+      setSpeciesSliding(false);
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors.
+      }
+      requestAnimationFrame(() => moveSpeciesIndicator(speciesRef.current, false));
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 40);
+    }
   };
 
   const handleBloomChange = (val: number) => {
@@ -418,10 +560,19 @@ export function LoveGardenApp({
       {/* Bottom Controls Stack */}
       <section className="bottom-stack" aria-label="Flower controls">
         <div className="hint-caption" style={{ opacity: hideHint ? 0 : 1 }}>
-          Drag to rotate · Scroll or pinch to zoom
+          Drag to rotate · Hold & slide pills to bloom
         </div>
 
-        <nav className="species-dock" role="tablist" aria-label="Flower species">
+        <nav
+          ref={speciesDockRef}
+          className={`species-dock${speciesSliding ? " sliding" : ""}`}
+          role="tablist"
+          aria-label="Flower species"
+          onPointerDown={handleDockPointerDown}
+          onPointerMove={handleDockPointerMove}
+          onPointerUp={endDockSlide}
+          onPointerCancel={endDockSlide}
+        >
           <div ref={indicatorRef} className="species-indicator" aria-hidden="true" />
           {SPECIES_ORDER.map((sp) => (
             <button
@@ -434,7 +585,10 @@ export function LoveGardenApp({
               aria-selected={species === sp}
               className={`species-btn${species === sp ? " active" : ""}`}
               data-species={sp}
-              onClick={() => handleSelectSpecies(sp)}
+              onClick={() => {
+                if (suppressClickRef.current) return;
+                handleSelectSpecies(sp);
+              }}
             >
               {SPECIES_META[sp].name}
             </button>
@@ -485,21 +639,31 @@ export function LoveGardenApp({
 
           <div className="divider" />
 
-          <button type="button" className="ctrl-btn" onClick={() => setDrawerOpen((v) => !v)}>
-            120 Languages
+          <button
+            type="button"
+            className="ctrl-btn"
+            aria-label="120 Languages"
+            onClick={() => setDrawerOpen((v) => !v)}
+          >
+            120 Langs
           </button>
 
           <button
             type="button"
-            className="ctrl-btn"
+            className="ctrl-btn ctrl-btn-gift"
             onClick={() => setGiftModalOpen(true)}
             style={{ background: PALETTES[palette].uiGlow }}
           >
-            {activeGift ? "Make Your Own" : "Send Gift"}
+            {activeGift ? "Customize" : "Send Gift"}
           </button>
 
-          <button type="button" className="ctrl-btn reel-btn" onClick={handleOpenReelStudio}>
-            Reel Video
+          <button
+            type="button"
+            className="ctrl-btn reel-btn"
+            aria-label="Reel Video"
+            onClick={handleOpenReelStudio}
+          >
+            Reel
           </button>
         </div>
       </section>

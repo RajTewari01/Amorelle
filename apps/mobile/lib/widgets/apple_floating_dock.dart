@@ -3,9 +3,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Apple Cupertino-style frosted squircle dock anchored at the bottom-right.
+/// Apple Liquid Glass smoked-black rounded square dock anchored on the lower right.
 ///
-/// Collapsed, it displays a rounded-square Home button (or spinner when loading).
+/// Collapsed, it displays a translucent black rounded-square Home button.
 /// Tapping transforms its height upwards to reveal Reload, Back, and Home (at bottom).
 class AppleFloatingDock extends StatelessWidget {
   const AppleFloatingDock({
@@ -45,21 +45,21 @@ class AppleFloatingDock extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.30),
+              color: Colors.black.withValues(alpha: 0.52),
               blurRadius: 24,
               offset: const Offset(0, 10),
             ),
             BoxShadow(
-              color: const Color(0xFF9D174D).withValues(alpha: 0.16),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(18),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
             child: AnimatedContainer(
               key: const Key('apple_floating_dock_container'),
               duration: const Duration(milliseconds: 340),
@@ -68,21 +68,39 @@ class AppleFloatingDock extends StatelessWidget {
               height: targetHeight,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xCC241822),
-                    Color(0xD9160E15),
+                    Colors.black.withValues(alpha: 0.54),
+                    Colors.black.withValues(alpha: 0.72),
                   ],
                 ),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.26),
-                  width: 1.0,
+                  color: Colors.white.withValues(alpha: 0.20),
+                  width: 0.85,
                 ),
               ),
               child: Stack(
                 children: [
+                  // Subtle top Apple specular sheen inside smoked black glass
+                  Positioned(
+                    top: 0,
+                    left: 6,
+                    right: 6,
+                    height: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.transparent,
+                            Colors.white.withValues(alpha: 0.34),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 220),
                     switchInCurve: Curves.easeOut,
@@ -104,22 +122,25 @@ class AppleFloatingDock extends StatelessWidget {
                   ),
                   if (isLoading)
                     Positioned(
-                      left: 8,
-                      right: 8,
+                      left: 10,
+                      right: 10,
                       bottom: 4,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(99),
                         child: Container(
-                          height: 2.5,
-                          color: Colors.white.withValues(alpha: 0.14),
+                          height: 2.2,
+                          color: Colors.white.withValues(alpha: 0.16),
                           alignment: Alignment.centerLeft,
                           child: AnimatedFractionallySizedBox(
                             duration: const Duration(milliseconds: 180),
                             widthFactor: loadProgress > 0.08 ? loadProgress.clamp(0.08, 1.0) : 0.28,
                             child: Container(
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 gradient: LinearGradient(
-                                  colors: [Color(0xFFF9A8D4), Color(0xFFF43F5E)],
+                                  colors: [
+                                    Colors.white.withValues(alpha: 0.95),
+                                    Colors.white.withValues(alpha: 0.65),
+                                  ],
                                 ),
                               ),
                             ),

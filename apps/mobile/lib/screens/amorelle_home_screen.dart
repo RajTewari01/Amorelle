@@ -276,11 +276,11 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
                   ),
                 ),
 
-              // Floating Apple rounded-square dock anchored down in the bottom-right corner
+              // Floating smoked-black translucent Home dock positioned cleanly above bottom HUD
               if (!_splashMounted || _splashExiting)
                 Positioned(
                   right: 14,
-                  bottom: 16,
+                  bottom: 132,
                   child: SafeArea(
                     top: false,
                     child: AnimatedOpacity(
