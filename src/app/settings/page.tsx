@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
+import { Pacifico } from "next/font/google";
 import { SettingsView } from "@/components/SettingsView";
+
+const pacifico = Pacifico({
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap"
+});
 
 export const metadata: Metadata = {
   title: 'Settings — 22,000 Times "I Love You"',
@@ -15,5 +22,10 @@ interface SettingsPageProps {
 export default async function SettingsPage({ searchParams }: SettingsPageProps) {
   const params = await searchParams;
   const gRaw = Array.isArray(params.g) ? params.g[0] : params.g;
-  return <SettingsView giftToken={typeof gRaw === "string" && gRaw.length > 0 ? gRaw : null} />;
+  return (
+    <SettingsView
+      giftToken={typeof gRaw === "string" && gRaw.length > 0 ? gRaw : null}
+      scriptClassName={pacifico.className}
+    />
+  );
 }
