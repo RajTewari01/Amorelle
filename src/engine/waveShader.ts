@@ -34,7 +34,7 @@ export function attachBotanicalWaveShader(
   if (material.userData.botanicalWaveAttached) return;
   material.userData.botanicalWaveAttached = true;
 
-  material.customProgramCacheKey = () => "botanical-word-ascent-v4";
+  material.customProgramCacheKey = () => "botanical-word-ascent-v5";
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uAscentY = uniforms.uAscentY;
     shader.uniforms.uWaveRevealMix = uniforms.uWaveRevealMix;
@@ -82,24 +82,22 @@ float waveCorona = exp(-pow((vBotanicalPos.y - yEdge) * 1.18, 2.0)) * uWavePulse
 float waveCrest = exp(-pow((vBotanicalPos.y - yEdge) * 3.6, 2.0)) * uWavePulse;
 float waveShimm = 0.78 + 0.22 * sin(vBotanicalPos.x * 5.2 + vBotanicalPos.z * 5.2 + vBotanicalPos.y * 8.0 - uFlowTime * 11.0);
 
+vec3 blackBase = vec3(0.012, 0.010, 0.016);
 vec3 fullAlbedo = diffuseColor.rgb;
-float luma = dot(fullAlbedo, vec3(0.299, 0.587, 0.114));
-vec3 monochromeBlack = vec3(0.018, 0.018, 0.024) + vec3(0.048, 0.050, 0.058) * luma;
-vec3 preWaveTint = fullAlbedo * 0.28 + vec3(0.028, 0.018, 0.032);
-vec3 unlitBase = mix(preWaveTint, monochromeBlack, uHideColor);
+vec3 monochromeBlack = vec3(0.016, 0.016, 0.022);
 vec3 targetAlbedo = mix(fullAlbedo, monochromeBlack, uHideColor);
-diffuseColor.rgb = mix(unlitBase, targetAlbedo * (1.0 + 0.26 * waveCorona), awakeMix);
+diffuseColor.rgb = mix(blackBase, targetAlbedo * (1.0 + 0.26 * waveCorona), awakeMix);
 
-// Gently mute innate stamen/anther glow until revealed (and stay silent in monochrome mode)
-totalEmissiveRadiance *= mix(0.22, 1.0, awakeMix) * (1.0 - uHideColor);
+// Keep black silhouette and Hide Color mode free of static passive glow
+totalEmissiveRadiance *= awakeMix * (1.0 - uHideColor);
 
 vec3 colorBandTint = mix(uWaveGlowColor, max(fullAlbedo, vec3(0.16)) * 1.45 + uWaveGlowColor * 0.42, 0.48);
-vec3 silverBandTint = vec3(0.76, 0.82, 0.94);
+vec3 silverBandTint = vec3(0.78, 0.84, 0.96);
 vec3 bandTint = mix(colorBandTint, silverBandTint, uHideColor);
 #ifdef USE_BUMPMAP
   float wordInk = smoothstep(0.42, 0.72, texture2D(bumpMap, vBumpMapUv).r) * uShowWords;
-  float glowEnergy = (waveCorona * 0.30 + waveCrest * 0.52) * waveShimm + (waveCorona * 1.75 + waveCrest * 2.65) * waveShimm * wordInk;
-  totalEmissiveRadiance += bandTint * glowEnergy + vec3(0.18, 0.19, 0.23) * (wordInk * uHideColor * awakeMix);
+  float glowEnergy = (waveCorona * 0.28 + waveCrest * 0.48) * waveShimm + (waveCorona * 1.85 + waveCrest * 2.85) * waveShimm * wordInk;
+  totalEmissiveRadiance += bandTint * glowEnergy;
 #else
   totalEmissiveRadiance += bandTint * ((waveCorona * 0.28 + waveCrest * 0.46) * waveShimm);
 #endif`
