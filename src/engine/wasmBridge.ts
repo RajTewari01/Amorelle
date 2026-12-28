@@ -59,8 +59,9 @@ export async function initFlowerWasm(wasmBinary?: BufferSource): Promise<FlowerW
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
-    const url = "/wasm/flower_kernel.wasm";
-    const response = await fetch(url);
+    const wasmVer = process.env.NEXT_PUBLIC_WASM_HASH || "1";
+    const url = `/wasm/flower_kernel.wasm?v=${encodeURIComponent(wasmVer)}`;
+    const response = await fetch(url, { cache: "no-cache" });
     if (!response.ok) {
       throw new Error(`Failed to fetch WebAssembly kernel (${response.status}).`);
     }

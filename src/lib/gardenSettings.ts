@@ -1,3 +1,4 @@
+import { LANGUAGES } from "@/data/languages";
 import { PALETTES } from "@/data/palettes";
 import type { AtmosphereKey, GardenSettings, PaletteKey } from "@/types/garden";
 
@@ -9,8 +10,11 @@ export const DEFAULT_GARDEN_SETTINGS: GardenSettings = {
   closeUp: false,
   bloom: 1.0,
   palette: null,
-  atmosphere: "obsidian"
+  atmosphere: "obsidian",
+  featuredLanguage: null
 };
+
+const VALID_LANGUAGES: ReadonlySet<string> = new Set(LANGUAGES.map(([lang]) => lang));
 
 const VALID_ATMOSPHERES: ReadonlySet<string> = new Set<AtmosphereKey>([
   "obsidian",
@@ -38,6 +42,11 @@ export function parseGardenSettings(raw: unknown): GardenSettings {
       ? (obj.atmosphere as AtmosphereKey)
       : "obsidian";
 
+  const featuredLanguage =
+    typeof obj.featuredLanguage === "string" && VALID_LANGUAGES.has(obj.featuredLanguage)
+      ? obj.featuredLanguage
+      : null;
+
   return {
     autoRotate:
       typeof obj.autoRotate === "boolean" ? obj.autoRotate : DEFAULT_GARDEN_SETTINGS.autoRotate,
@@ -45,7 +54,8 @@ export function parseGardenSettings(raw: unknown): GardenSettings {
       typeof obj.closeUp === "boolean" ? obj.closeUp : DEFAULT_GARDEN_SETTINGS.closeUp,
     bloom: bloomNum,
     palette: paletteKey,
-    atmosphere
+    atmosphere,
+    featuredLanguage
   };
 }
 

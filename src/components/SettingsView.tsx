@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { LANGUAGES } from "@/data/languages";
 import {
   ATMOSPHERE_BACKGROUNDS,
   PALETTE_SWATCH_STYLES
@@ -33,6 +34,16 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
     getServerSettingsSnapshot
   );
 
+  const [langQuery, setLangQuery] = useState("");
+  const filteredLanguages = useMemo(() => {
+    const q = langQuery.trim().toLowerCase();
+    if (!q) return LANGUAGES;
+    return LANGUAGES.filter(
+      ([lang, phrase]) =>
+        lang.toLowerCase().includes(q) || phrase.toLowerCase().includes(q)
+    );
+  }, [langQuery]);
+
   const backHref = giftToken ? `/?g=${encodeURIComponent(giftToken)}` : "/";
   const bloomPct = Math.round(((settings.bloom - 0.18) / (1.0 - 0.18)) * 100);
 
@@ -62,10 +73,10 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
 
         <section className="settings-hero">
           <div className="header-eyebrow">GARDEN ATELIER</div>
-          <h1 className="settings-title">Camera, Bloom &amp; Color Settings</h1>
+          <h1 className="settings-title">Camera, Color &amp; 120 Languages Settings</h1>
           <p className="settings-subtitle">
-            Customize motion controls, macro close-up framing, backdrop mood, and explore all 9
-            botanical color palettes.
+            Configure Auto-Spin, Close-Up macro view, backdrop mood, all 9 botanical color themes,
+            and browse or pin any of the 120 languages.
           </p>
         </section>
 
@@ -159,7 +170,9 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
         <section className="settings-panel settings-colors-panel">
           <div className="settings-panel-head-row">
             <div>
-              <div className="settings-panel-title">Botanical Color Palettes ({PALETTE_SWATCH_STYLES.length} Themes)</div>
+              <div className="settings-panel-title">
+                Botanical Color Palettes ({PALETTE_SWATCH_STYLES.length} Themes)
+              </div>
               <div className="settings-item-desc">
                 Select a signature lighting &amp; petal ink palette for your garden.
               </div>
@@ -185,6 +198,50 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
                 >
                   <span className="palette-orb" style={{ background: sw.gradient }} />
                   <span className="palette-card-name">{sw.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="settings-panel settings-languages-panel">
+          <div className="settings-panel-head-row">
+            <div>
+              <div className="settings-panel-title">120 Ways to Say “I Love You”</div>
+              <div className="settings-item-desc">
+                Browse all {LANGUAGES.length} languages or pin one to spotlight in the top-right badge.
+              </div>
+            </div>
+            <button
+              type="button"
+              className={`ctrl-btn${settings.featuredLanguage === null ? " active" : ""}`}
+              onClick={() => update({ featuredLanguage: null })}
+            >
+              Auto-Cycle All 120
+            </button>
+          </div>
+
+          <input
+            type="search"
+            className="drawer-search"
+            value={langQuery}
+            onChange={(e) => setLangQuery(e.target.value)}
+            placeholder="Search any of the 120 languages or phrases..."
+            aria-label="Search 120 languages"
+          />
+
+          <div className="settings-lang-grid">
+            {filteredLanguages.map(([lang, phrase]) => {
+              const isPinned = settings.featuredLanguage === lang;
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  className={`settings-lang-card${isPinned ? " active" : ""}`}
+                  onClick={() => update({ featuredLanguage: isPinned ? null : lang })}
+                >
+                  <span className="settings-lang-name">{lang}</span>
+                  <span className="settings-lang-phrase">{phrase}</span>
                 </button>
               );
             })}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { GiftModal } from "@/components/GiftModal";
 import { LanguageDrawer } from "@/components/LanguageDrawer";
 import { ReelStudioModal } from "@/components/ReelStudioModal";
+import { LANGUAGES } from "@/data/languages";
 import { PALETTES, PALETTE_SWATCH_STYLES } from "@/data/palettes";
 import { SPECIES_META, SPECIES_ORDER } from "@/data/speciesMeta";
 import { GardenViewport } from "@/engine/gardenViewport";
@@ -47,15 +48,14 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   const [activeGift, setActiveGift] = useState<GiftPayload | null>(initialGift);
   const [species, setSpecies] = useState<SpeciesKey>(initialSpecies);
   const [palette, setPalette] = useState<PaletteKey>(initialPalette);
+  const [phraseCount, setPhraseCount] = useState(21709);
   const [bloom, setBloom] = useState(settings.bloom);
   const [scrubbing, setScrubbing] = useState(false);
   const [hideHint, setHideHint] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [giftModalOpen, setGiftModalOpen] = useState(false);
-  const [selectedLangNote, setSelectedLangNote] = useState<{
-    lang: string;
-    phrase: string;
-  } | null>(null);
+  const [toastIndex, setToastIndex] = useState(1);
+  const [manualToast, setManualToast] = useState<{ lang: string; phrase: string } | null>(null);
 
   // Reel modal UI state
   const [reelOpen, setReelOpen] = useState(false);
@@ -132,7 +132,8 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
           bootPalette,
           activeGiftRef.current,
           {
-            onFlowerBuilt: (_count, builtSpecies, builtPalette) => {
+            onFlowerBuilt: (count, builtSpecies, builtPalette) => {
+              setPhraseCount(count);
               setSpecies(builtSpecies);
               setPalette(builtPalette);
             },
@@ -182,12 +183,15 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
     };
   }, []);
 
-  // Auto-hide bottom phrase highlight 4s after user picks one from LanguageDrawer
+  // Cycle "I love you" across all 120 languages unless pinned in /settings
   useEffect(() => {
-    if (!selectedLangNote) return;
-    const t = window.setTimeout(() => setSelectedLangNote(null), 4200);
-    return () => window.clearTimeout(t);
-  }, [selectedLangNote]);
+    const timer = window.setInterval(() => {
+      if (drawerOpen || settings.featuredLanguage) return;
+      setManualToast(null);
+      setToastIndex((prev) => (prev + 1) % LANGUAGES.length);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, [drawerOpen, settings.featuredLanguage]);
 
   const handleSelectSpecies = (sp: SpeciesKey) => {
     const vp = viewportRef.current;
@@ -298,6 +302,13 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
     saveGardenSettings({ ...getSettingsSnapshot(), palette: gift.palette });
   };
 
+  const pinnedEntry = settings.featuredLanguage
+    ? LANGUAGES.find(([l]) => l === settings.featuredLanguage) ?? null
+    : null;
+  const currentLang = manualToast ??
+    (pinnedEntry
+      ? { lang: pinnedEntry[0], phrase: pinnedEntry[1] }
+      : { lang: LANGUAGES[toastIndex][0], phrase: LANGUAGES[toastIndex][1] });
   const bloomPct = Math.round(((bloom - 0.18) / (1.0 - 0.18)) * 100);
   const settingsHref = activeGift
     ? `/settings?g=${encodeURIComponent(encodeGiftPayload(activeGift))}`
@@ -313,59 +324,14 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
 
       {wasmError ? <div className="wasm-loading error">{wasmError}</div> : null}
 
-      {/* Top Blooming Editorial Header */}
-      <header className="garden-header">
-        <div className="bloom-crest-wrap" aria-hidden="true">
-          <svg className="bloom-crest-svg" viewBox="0 0 64 64" fill="none">
-            <g className="crest-outer-ring">
-              {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-                <path
-                  key={deg}
-                  d="M32 6 C37 14 38 22 32 30 C26 22 27 14 32 6 Z"
-                  fill="currentColor"
-                  fillOpacity="0.22"
-                  stroke="currentColor"
-                  strokeOpacity="0.72"
-                  strokeWidth="1.15"
-                  transform={`rotate(${deg} 32 32)`}
-                />
-              ))}
-            </g>
-            <g className="crest-inner-ring">
-              {[22.5, 94.5, 166.5, 238.5, 310.5].map((deg) => (
-                <path
-                  key={deg}
-                  d="M32 14 C35.5 20 35.5 26 32 31 C28.5 26 28.5 20 32 14 Z"
-                  fill="#ffffff"
-                  fillOpacity="0.28"
-                  stroke="#ffe4f2"
-                  strokeOpacity="0.82"
-                  strokeWidth="1"
-                  transform={`rotate(${deg} 32 32)`}
-                />
-              ))}
-            </g>
-            <circle cx="32" cy="32" r="4.2" fill="#fff5fa" />
-            <circle cx="32" cy="32" r="2.1" fill="currentColor" />
-          </svg>
-        </div>
-
-        <div className="header-titles">
-          <div className="header-eyebrow">
-            {activeGift
-              ? `FOR ${activeGift.to.toUpperCase()}${activeGift.from ? ` · FROM ${activeGift.from.toUpperCase()}` : ""}`
-              : "IN FULL BLOOM"}
-          </div>
-          <h1 className="header-headline">
-            {activeGift ? `Blooming for ${activeGift.to}` : '22,000 Times “I Love You”'}
-          </h1>
-          {activeGift?.note ? <p className="header-note">“{activeGift.note}”</p> : null}
-        </div>
-      </header>
-
-      {/* Top-Right Redirect Button to /settings */}
-      <div className="top-right-actions">
-        <Link href={settingsHref} className="settings-nav-btn" aria-label="Garden settings">
+      {/* Top-Left: Settings SVG Icon Button Only */}
+      <div className="top-left-settings">
+        <Link
+          href={settingsHref}
+          className="settings-icon-btn"
+          aria-label="Open garden settings"
+          title="Settings"
+        >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path
               strokeLinecap="round"
@@ -374,22 +340,38 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
             />
             <circle cx="12" cy="12" r="3" />
           </svg>
-          <span>Settings</span>
         </Link>
       </div>
 
+      {/* Top-Right: Rendered Number & Cycling "I Love You" in 120 Languages */}
+      <header className="top-right-stats" aria-live="polite">
+        {activeGift ? (
+          <div className="right-gift-tag">
+            For {activeGift.to}
+            {activeGift.from ? ` · From ${activeGift.from}` : ""}
+          </div>
+        ) : null}
+
+        <div className="right-count-row">
+          <div className="right-count">{phraseCount.toLocaleString()}</div>
+          <div className="right-count-sub">
+            times <strong>“I love you”</strong> · {SPECIES_META[species].name}
+          </div>
+        </div>
+
+        <div className="right-lang-pill">
+          <div className="toast-lang">{currentLang.lang}</div>
+          <div className="toast-text">{currentLang.phrase}</div>
+        </div>
+
+        {activeGift?.note ? <p className="right-gift-note">“{activeGift.note}”</p> : null}
+      </header>
+
       {/* Bottom Controls Stack */}
       <section className="bottom-stack" aria-label="Flower controls">
-        {selectedLangNote ? (
-          <div className="selected-lang-chip" aria-live="polite">
-            <span className="selected-lang-name">{selectedLangNote.lang}</span>
-            <span className="selected-lang-phrase">{selectedLangNote.phrase}</span>
-          </div>
-        ) : (
-          <div className="hint-caption" style={{ opacity: hideHint ? 0 : 1 }}>
-            Drag to rotate · Scroll or pinch to zoom
-          </div>
-        )}
+        <div className="hint-caption" style={{ opacity: hideHint ? 0 : 1 }}>
+          Drag to rotate · Scroll or pinch to zoom
+        </div>
 
         <nav className="species-dock" role="tablist" aria-label="Flower species">
           <div ref={indicatorRef} className="species-indicator" aria-hidden="true" />
@@ -494,7 +476,7 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         onSelectLanguage={(lang, phrase) => {
-          setSelectedLangNote({ lang, phrase });
+          setManualToast({ lang, phrase });
           if (viewportRef.current) viewportRef.current.camState.targetTheta += 0.45;
           if (window.innerWidth < 640) setDrawerOpen(false);
         }}

@@ -59,6 +59,7 @@ export interface GardenSettings {
   bloom: number;
   palette: PaletteKey | null;
   atmosphere: AtmosphereKey;
+  featuredLanguage: string | null;
 }
 
 export interface ReelSceneSegment {

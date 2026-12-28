@@ -58,7 +58,7 @@
 
 <sub>`6 3D SPECIES · 9 PALETTES · DEDICATED /settings`</sub>
 
-- **Blooming Header & `/settings` Route (`src/app/settings/page.tsx`):** Clean floral crest top banner + top-right **Settings** button redirecting to `/settings` for **Auto-Spin**, **Close-Up Macro View**, **Backdrop Atmosphere**, and all **9 Botanical Color Themes** (`Magenta Rose`, `Velvet Crimson`, `Blush Pearl`, `Champagne Peach`, `Moonlight Ivory`, `Golden Sun`, `Celadon Jade`, `Blue Morpho`, `Midnight Orchid`).
+- **Minimalist HUD & `/settings` Route ([`src/app/settings/page.tsx`](./src/app/settings/page.tsx)):** Top-left **Settings SVG** icon button redirecting to `/settings` (featuring **Auto-Spin**, **Close-Up Macro View**, **Backdrop Atmosphere**, all **9 Botanical Color Themes**, and the searchable **120 Languages** explorer/pinner) paired with the top-right rendered phrase count and cycling `"I love you"` display.
 - **Species Dock:** `Rose` (silky `36×32` hybrid-tea petals), `Lotus`, `Sunflower` (`22×28` smooth ray florets + 140-bud Fibonacci center), `Lily`, `Sakura`, `Bouquet`.
 - **Toggles & Scrubbers:** `Bloom` (`18%–100%`), `9` color swatches, searchable `120 Languages` drawer, and `9:16` `Reel Video` studio (`60s` / `1m` `.webm` cycling all `120` languages + synthesized `Fmaj7 → G6 → Em7 → Am9` soundtrack).
 
