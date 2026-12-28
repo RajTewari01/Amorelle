@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 264" width="1020" height="264" role="img" aria-label="9 Botanical Color Themes Showcase">
+  <defs>
+    <radialGradient id="g-rose" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff9ed0"/><stop offset="65%" stop-color="#7a1647"/><stop offset="100%" stop-color="#14020a"/></radialGradient>
+    <radialGradient id="g-crimson" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff7a90"/><stop offset="65%" stop-color="#8f1126"/><stop offset="100%" stop-color="#160104"/></radialGradient>
+    <radialGradient id="g-blush" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#cf7499"/><stop offset="100%" stop-color="#380d22"/></radialGradient>
+    <radialGradient id="g-peach" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ffd2c2"/><stop offset="65%" stop-color="#b84a39"/><stop offset="100%" stop-color="#33110c"/></radialGradient>
+    <radialGradient id="g-ivory" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fffaf2"/><stop offset="65%" stop-color="#9e9183"/><stop offset="100%" stop-color="#29221d"/></radialGradient>
+    <radialGradient id="g-gold" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fef08a"/><stop offset="65%" stop-color="#d97706"/><stop offset="100%" stop-color="#3d1602"/></radialGradient>
+    <radialGradient id="g-emerald" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#99f6e4"/><stop offset="65%" stop-color="#0f766e"/><stop offset="100%" stop-color="#03221c"/></radialGradient>
+    <radialGradient id="g-sapphire" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#bfdbfe"/><stop offset="65%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#061130"/></radialGradient>
+    <radialGradient id="g-violet" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#e9d5ff"/><stop offset="65%" stop-color="#6824a8"/><stop offset="100%" stop-color="#0e0318"/></radialGradient>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1019" height="263" rx="10" fill="#FAF8F4" stroke="#D8D2C6" stroke-width="1" />
+  <text x="28" y="32" font-family="'SF Mono', Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.6" fill="#B83B2A">CURATED PETAL COLOR THEMES (/settings)</text>
+  <text x="992" y="32" text-anchor="end" font-family="'SF Mono', Consolas, monospace" font-size="10.5" fill="#78736A">9 Multi-Stop Botanical Palettes</text>
+  <line x1="28" y1="44" x2="992" y2="44" stroke="#E2DDD3" stroke-width="1" />
+
+  <!-- Row 1 -->
+  <g transform="translate(28, 58)">
+    <rect width="310" height="56" rx="8" fill="#FFFFFF" stroke="#D8D2C6" />
+    <circle cx="30" cy="28" r="15" fill="url(#g-rose)" stroke="#E2DDD3" />
+    <text x="56" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#141413">Magenta Rose</text>
+    <text x="56" y="42" font-family="'SF Mono', monospace" font-size="10" fill="#78736A">#14020a · #7a1647 · #ff9ed0</text>
+  </g>
+  <g transform="translate(355, 58)">
+    <rect width="310" height="56" rx="8" fill="#FFFFFF" stroke="#D8D2C6" />
+    <circle cx="30" cy="28" r="15" fill="url(#g-crimson)" stroke="#E2DDD3" />
+    <text x="56" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#141413">Velvet Crimson</text>
+    <text x="56" y="42" font-family="'SF Mono', monospace" font-size="10" fill="#78736A">#160104 · #8f1126 · #ff7a90</text>
+  </g>
+  <g transform="translate(682, 58)">
+    <rect width="310" height="56" rx="8" fill="#FFFFFF" stroke="#D8D2C6" />
+    <circle cx="30" cy="28" r="15" fill="url(#g-blush)" stroke="#D8D2C6" />
+    <text x="56" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#141413">Blush Pearl</text>
+    <text x="56" y="42" font-family="'SF Mono', monospace" font-size="10" fill="#78736A">#380d22 · #cf7499 · #ffe3f0</text>
+  </g>
+
+  <!-- Row 2 -->
+  <g transform="translate(28, 124)">
+    <rect width="310" height="56" rx="8" fill="#FFFFFF" stroke="#D8D2C6" />
+    <circle cx="30" cy="28" r="15" fill="url(#g-peach)" stroke="#E2DDD3" />
+    <text x="56" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#141413">Champagne Peach</text>
+    <text x="56" y="42" font-family="'SF Mono', monospace" font-size="10" fill="#78736A">#33110c · #e07a5f · #ffb59e</text>
+  </g>
+  <g transform="translate(355, 124)">
+    <rect width="310" height="56" rx="8" fill="#FFFFFF" stroke="#D8D2C6" />
+    <circle cx="30" cy="28" r="15" fill="url(#g-ivory)" stroke="#D8D2C6" />
+    <text x="56" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#141413">Moonlight Ivory</text>
+    <text x="56" y="42" font-family="'SF Mono', monospace" font-size="10" fill="#78736A">#29221d · #cfc5b7 · #fff8ee</text>
+  </g>
+  <g transform="translate(682, 124)">
+    <rect width="310" height="56" rx="8" fill="#FFFFFF" stroke="#D8D2C6" />
+    <circle cx="30" cy="28" r="15" fill="url(#g-gold)" stroke="#E2DDD3" />
+    <text x="56" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#141413">Golden Sun</text>
+    <text x="56" y="42" font-family="'SF Mono', monospace" font-size="10" fill="#78736A">#3d1602 · #e09c08 · #fde047</text>
+  </g>
+
+  <!-- Row 3 -->
+  <g transform="translate(28, 190)">
+    <rect width="310" height="56" rx="8" fill="#FFFFFF" stroke="#D8D2C6" />
+    <circle cx="30" cy="28" r="15" fill="url(#g-emerald)" stroke="#E2DDD3" />
+    <text x="56" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#141413">Celadon Jade</text>
+    <text x="56" y="42" font-family="'SF Mono', monospace" font-size="10" fill="#78736A">#03221c · #14997e · #5eead4</text>
+  </g>
+  <g transform="translate(355, 190)">
+    <rect width="310" height="56" rx="8" fill="#FFFFFF" stroke="#D8D2C6" />
+    <circle cx="30" cy="28" r="15" fill="url(#g-sapphire)" stroke="#E2DDD3" />
+    <text x="56" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#141413">Blue Morpho</text>
+    <text x="56" y="42" font-family="'SF Mono', monospace" font-size="10" fill="#78736A">#061130 · #2b6be0 · #93c5fd</text>
+  </g>
+  <g transform="translate(682, 190)">
+    <rect width="310" height="56" rx="8" fill="#FFFFFF" stroke="#D8D2C6" />
+    <circle cx="30" cy="28" r="15" fill="url(#g-violet)" stroke="#E2DDD3" />
+    <text x="56" y="25" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#141413">Midnight Orchid</text>
+    <text x="56" y="42" font-family="'SF Mono', monospace" font-size="10" fill="#78736A">#0e0318 · #6824a8 · #c084fc</text>
+  </g>
+</svg>

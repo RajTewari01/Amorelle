@@ -5,6 +5,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { LANGUAGES } from "@/data/languages";
 import {
   ATMOSPHERE_BACKGROUNDS,
+  PALETTES,
   PALETTE_SWATCH_STYLES
 } from "@/data/palettes";
 import {
@@ -46,13 +47,24 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
 
   const backHref = giftToken ? `/?g=${encodeURIComponent(giftToken)}` : "/";
   const bloomPct = Math.round(((settings.bloom - 0.18) / (1.0 - 0.18)) * 100);
+  const activePal = PALETTES[settings.palette ?? "rose"];
+  const pageBg =
+    ATMOSPHERE_BACKGROUNDS[settings.atmosphere].bg ||
+    `radial-gradient(circle at 24% 12%, ${activePal.midTone} 0%, ${activePal.baseDark} 36%, #040103 78%)`;
 
   const update = (patch: Partial<typeof settings>) => {
     saveGardenSettings({ ...settings, ...patch });
   };
 
   return (
-    <main className="settings-page">
+    <main
+      className="settings-page"
+      style={{
+        background: pageBg,
+        ["--accent" as string]: activePal.uiAccent,
+        ["--accent-glow" as string]: activePal.uiGlow
+      }}
+    >
       <div className="settings-shell">
         <header className="settings-topbar">
           <Link href={backHref} className="settings-back-btn">
@@ -156,7 +168,7 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
                       style={{
                         background:
                           item.bg ||
-                          "radial-gradient(circle at 50% 45%, #3d0f28 0%, #090206 85%)"
+                          `radial-gradient(circle at 50% 45%, ${activePal.tipTone} 0%, ${activePal.baseDark} 85%)`
                       }}
                     />
                     <span className="atmosphere-label">{item.label}</span>
@@ -171,10 +183,10 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
           <div className="settings-panel-head-row">
             <div>
               <div className="settings-panel-title">
-                Botanical Color Palettes ({PALETTE_SWATCH_STYLES.length} Themes)
+                Botanical Color Themes ({PALETTE_SWATCH_STYLES.length} Curated Palettes)
               </div>
               <div className="settings-item-desc">
-                Select a signature lighting &amp; petal ink palette for your garden.
+                Select a multi-stop petal, glow, and lighting palette for your bloom.
               </div>
             </div>
             <button
@@ -188,16 +200,36 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
 
           <div className="palette-card-grid">
             {PALETTE_SWATCH_STYLES.map((sw) => {
+              const cfg = PALETTES[sw.key];
               const isSelected = settings.palette === sw.key;
               return (
                 <button
                   key={sw.key}
                   type="button"
                   className={`palette-card${isSelected ? " active" : ""}`}
+                  style={{
+                    borderColor: isSelected ? cfg.uiAccent : undefined,
+                    boxShadow: isSelected ? `0 8px 26px ${cfg.uiGlow}` : undefined
+                  }}
                   onClick={() => update({ palette: sw.key as PaletteKey })}
                 >
-                  <span className="palette-orb" style={{ background: sw.gradient }} />
-                  <span className="palette-card-name">{sw.label}</span>
+                  <span
+                    className="palette-orb"
+                    style={{
+                      background: sw.gradient,
+                      boxShadow: `0 0 18px ${cfg.uiGlow}`
+                    }}
+                  />
+                  <span className="palette-card-copy">
+                    <span className="palette-card-name">{sw.label}</span>
+                    <span className="palette-card-note">{sw.toneNote}</span>
+                    <span className="palette-stops" aria-hidden="true">
+                      <i style={{ background: cfg.baseDark }} />
+                      <i style={{ background: cfg.midTone }} />
+                      <i style={{ background: cfg.tipTone }} />
+                      <i style={{ background: cfg.edgeGlow }} />
+                    </span>
+                  </span>
                 </button>
               );
             })}
@@ -209,7 +241,7 @@ export function SettingsView({ giftToken }: SettingsViewProps) {
             <div>
               <div className="settings-panel-title">120 Ways to Say “I Love You”</div>
               <div className="settings-item-desc">
-                Browse all {LANGUAGES.length} languages or pin one to spotlight in the top-right badge.
+                Browse all {LANGUAGES.length} languages or pin one to spotlight in the top-right box.
               </div>
             </div>
             <button

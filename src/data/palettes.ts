@@ -141,17 +141,63 @@ export const PALETTES: Record<PaletteKey, PaletteConfig> = {
 export const PALETTE_SWATCH_STYLES: ReadonlyArray<{
   readonly key: PaletteKey;
   readonly label: string;
+  readonly toneNote: string;
   readonly gradient: string;
 }> = [
-  { key: "rose", label: "Magenta Rose", gradient: "radial-gradient(circle at 30% 30%, #ff7ec3, #7a1647)" },
-  { key: "crimson", label: "Velvet Crimson", gradient: "radial-gradient(circle at 30% 30%, #ff5e78, #6b0819)" },
-  { key: "blush", label: "Blush Pearl", gradient: "radial-gradient(circle at 30% 30%, #fff0f7, #cf7499)" },
-  { key: "peach", label: "Champagne Peach", gradient: "radial-gradient(circle at 30% 30%, #ffc7b2, #9c3b2c)" },
-  { key: "ivory", label: "Moonlight Ivory", gradient: "radial-gradient(circle at 30% 30%, #ffffff, #a69989)" },
-  { key: "gold", label: "Golden Sun", gradient: "radial-gradient(circle at 30% 30%, #fef08a, #b45309)" },
-  { key: "emerald", label: "Celadon Jade", gradient: "radial-gradient(circle at 30% 30%, #99f6e4, #0f766e)" },
-  { key: "sapphire", label: "Blue Morpho", gradient: "radial-gradient(circle at 30% 30%, #bfdbfe, #1d4ed8)" },
-  { key: "violet", label: "Midnight Orchid", gradient: "radial-gradient(circle at 30% 30%, #e9d5ff, #581c87)" }
+  {
+    key: "rose",
+    label: "Magenta Rose",
+    toneNote: "Velvet fuchsia & rosewater ink",
+    gradient: "radial-gradient(circle at 30% 30%, #ff9ed0, #7a1647 68%, #14020a)"
+  },
+  {
+    key: "crimson",
+    label: "Velvet Crimson",
+    toneNote: "Deep burgundy & ruby petal rim",
+    gradient: "radial-gradient(circle at 30% 30%, #ff7a90, #8f1126 68%, #160104)"
+  },
+  {
+    key: "blush",
+    label: "Blush Pearl",
+    toneNote: "Silk blush & pearlescent frost",
+    gradient: "radial-gradient(circle at 30% 30%, #ffffff, #cf7499 68%, #380d22)"
+  },
+  {
+    key: "peach",
+    label: "Champagne Peach",
+    toneNote: "Warm sunset coral & apricot sheen",
+    gradient: "radial-gradient(circle at 30% 30%, #ffd2c2, #b84a39 68%, #33110c)"
+  },
+  {
+    key: "ivory",
+    label: "Moonlight Ivory",
+    toneNote: "Alabaster silk & champagne cream",
+    gradient: "radial-gradient(circle at 30% 30%, #fffaf2, #9e9183 68%, #29221d)"
+  },
+  {
+    key: "gold",
+    label: "Golden Sun",
+    toneNote: "Marigold amber & honey gold",
+    gradient: "radial-gradient(circle at 30% 30%, #fef08a, #d97706 68%, #3d1602)"
+  },
+  {
+    key: "emerald",
+    label: "Celadon Jade",
+    toneNote: "Nocturnal jade & seafoam glow",
+    gradient: "radial-gradient(circle at 30% 30%, #99f6e4, #0f766e 68%, #03221c)"
+  },
+  {
+    key: "sapphire",
+    label: "Blue Morpho",
+    toneNote: "Velvet cobalt & starlight blue",
+    gradient: "radial-gradient(circle at 30% 30%, #bfdbfe, #1d4ed8 68%, #061130)"
+  },
+  {
+    key: "violet",
+    label: "Midnight Orchid",
+    toneNote: "Imperial amethyst & lavender mist",
+    gradient: "radial-gradient(circle at 30% 30%, #e9d5ff, #6824a8 68%, #0e0318)"
+  }
 ];
 
 export const ATMOSPHERE_BACKGROUNDS: Record<

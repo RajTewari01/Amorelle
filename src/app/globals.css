@@ -1090,45 +1090,76 @@ input[type="range"].bloom-slider {
 .palette-card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 11px;
 }
 
 .palette-card {
   appearance: none;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 11px 12px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 13px 13px;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   cursor: pointer;
   color: #fdf2f8;
-  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  text-align: left;
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 .palette-card:hover {
   background: rgba(255, 255, 255, 0.11);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .palette-card.active {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .palette-orb {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 1.5px solid rgba(255, 255, 255, 0.45);
   flex-shrink: 0;
 }
 
+.palette-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
 .palette-card-name {
-  font-size: 0.82rem;
-  font-weight: 500;
-  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff5fa;
+}
+
+.palette-card-note {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.palette-stops {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.palette-stops i {
+  display: block;
+  width: 14px;
+  height: 4px;
+  border-radius: 999px;
+  border: 0.5px solid rgba(255, 255, 255, 0.24);
 }
 
 .settings-footer {
