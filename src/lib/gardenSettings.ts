@@ -1,6 +1,6 @@
 import { LANGUAGES } from "@/data/languages";
 import { PALETTES } from "@/data/palettes";
-import type { AtmosphereKey, GardenSettings, PaletteKey } from "@/types/garden";
+import type { AtmosphereKey, GardenSettings, PaletteKey, SpeciesKey } from "@/types/garden";
 
 export const SETTINGS_STORAGE_KEY = "love_garden_settings_v1";
 const SETTINGS_EVENT = "love-garden-settings-changed";
@@ -9,6 +9,7 @@ export const DEFAULT_GARDEN_SETTINGS: GardenSettings = {
   autoRotate: true,
   closeUp: false,
   bloom: 1.0,
+  species: "rose",
   palette: null,
   atmosphere: "obsidian",
   customBg: null,
@@ -29,6 +30,15 @@ const VALID_ATMOSPHERES: ReadonlySet<string> = new Set<AtmosphereKey>([
   "roseMist"
 ]);
 
+const VALID_SPECIES: ReadonlySet<string> = new Set<SpeciesKey>([
+  "rose",
+  "lotus",
+  "sunflower",
+  "lily",
+  "sakura",
+  "bouquet"
+]);
+
 export function parseGardenSettings(raw: unknown): GardenSettings {
   if (!raw || typeof raw !== "object") {
     return { ...DEFAULT_GARDEN_SETTINGS };
@@ -37,6 +47,11 @@ export function parseGardenSettings(raw: unknown): GardenSettings {
   const bloomNum = typeof obj.bloom === "number" && Number.isFinite(obj.bloom)
     ? Math.max(0.18, Math.min(1.0, obj.bloom))
     : DEFAULT_GARDEN_SETTINGS.bloom;
+
+  const species: SpeciesKey =
+    typeof obj.species === "string" && VALID_SPECIES.has(obj.species)
+      ? (obj.species as SpeciesKey)
+      : DEFAULT_GARDEN_SETTINGS.species;
 
   const paletteKey =
     typeof obj.palette === "string" && obj.palette in PALETTES
@@ -64,6 +79,7 @@ export function parseGardenSettings(raw: unknown): GardenSettings {
     closeUp:
       typeof obj.closeUp === "boolean" ? obj.closeUp : DEFAULT_GARDEN_SETTINGS.closeUp,
     bloom: bloomNum,
+    species,
     palette: paletteKey,
     atmosphere,
     customBg,

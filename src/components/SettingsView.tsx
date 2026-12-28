@@ -13,22 +13,29 @@ import {
 } from "@/lib/gardenSettings";
 import { buildSettingsHref } from "@/lib/settingsPageHelpers";
 
+import type { SpeciesKey } from "@/types/garden";
+
 interface SettingsViewProps {
   readonly giftToken: string | null;
+  readonly species?: SpeciesKey | null;
   readonly scriptClassName?: string;
 }
 
-export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewProps) {
+export function SettingsView({
+  giftToken,
+  species = null,
+  scriptClassName = ""
+}: SettingsViewProps) {
   const settings = useSyncExternalStore(
     subscribeGardenSettings,
     getSettingsSnapshot,
     getServerSettingsSnapshot
   );
 
-  const backHref = buildSettingsHref("/", giftToken);
-  const themesHref = buildSettingsHref("/settings/themes", giftToken);
-  const backgroundHref = buildSettingsHref("/settings/background", giftToken);
-  const languagesHref = buildSettingsHref("/settings/languages", giftToken);
+  const backHref = buildSettingsHref("/", giftToken, species ?? settings.species);
+  const themesHref = buildSettingsHref("/settings/themes", giftToken, species ?? settings.species);
+  const backgroundHref = buildSettingsHref("/settings/background", giftToken, species ?? settings.species);
+  const languagesHref = buildSettingsHref("/settings/languages", giftToken, species ?? settings.species);
 
   const activeThemeLabel = settings.palette
     ? PALETTE_SWATCH_STYLES.find((s) => s.key === settings.palette)?.label ?? "Rose"

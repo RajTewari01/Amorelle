@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LanguagesSettingsView } from "@/components/settings/LanguagesSettingsView";
 import { settingsScriptFont } from "@/lib/settingsFont";
-import { extractGiftToken } from "@/lib/settingsPageHelpers";
+import { extractGiftToken, extractSpeciesParam } from "@/lib/settingsPageHelpers";
 
 export const metadata: Metadata = {
   title: 'Languages — 22,000 Times "I Love You"',
@@ -16,9 +16,11 @@ export default async function SettingsLanguagesPage({
   searchParams
 }: LanguagesPageProps) {
   const giftToken = await extractGiftToken(searchParams);
+  const species = await extractSpeciesParam(searchParams);
   return (
     <LanguagesSettingsView
       giftToken={giftToken}
+      species={species}
       scriptClassName={settingsScriptFont.className}
     />
   );

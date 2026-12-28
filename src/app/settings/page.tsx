@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SettingsView } from "@/components/SettingsView";
 import { settingsScriptFont } from "@/lib/settingsFont";
-import { extractGiftToken } from "@/lib/settingsPageHelpers";
+import { extractGiftToken, extractSpeciesParam } from "@/lib/settingsPageHelpers";
 
 export const metadata: Metadata = {
   title: 'Settings — 22,000 Times "I Love You"',
@@ -14,9 +14,11 @@ interface SettingsPageProps {
 
 export default async function SettingsPage({ searchParams }: SettingsPageProps) {
   const giftToken = await extractGiftToken(searchParams);
+  const species = await extractSpeciesParam(searchParams);
   return (
     <SettingsView
       giftToken={giftToken}
+      species={species}
       scriptClassName={settingsScriptFont.className}
     />
   );

@@ -10,12 +10,23 @@ export interface TextureWithCount {
   readonly phraseCount: number;
 }
 
+const PETAL_TEX_CACHE = new Map<string, TextureWithCount>();
+const DISC_TEX_CACHE = new Map<string, TextureWithCount>();
+const MAX_PETAL_TEX_CACHE = 42;
+
 export function createPetalTextureSet(
   palette: PaletteConfig,
   variantIndex: number,
   speciesKey: SpeciesKey,
   showWords = true
 ): TextureWithCount {
+  const cacheKey = `${speciesKey}|${palette.label}|${variantIndex}|${showWords ? 1 : 0}`;
+  const cached = PETAL_TEX_CACHE.get(cacheKey);
+  if (cached) {
+    PETAL_TEX_CACHE.delete(cacheKey);
+    PETAL_TEX_CACHE.set(cacheKey, cached);
+    return cached;
+  }
   const size = 1024;
   const colorCanvas = document.createElement("canvas");
   colorCanvas.width = size;
@@ -177,14 +188,32 @@ export function createPetalTextureSet(
   const map = new THREE.CanvasTexture(colorCanvas);
   map.anisotropy = 8;
   map.colorSpace = THREE.SRGBColorSpace;
+  map.userData.cachedTex = true;
 
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
   bumpMap.anisotropy = 4;
+  bumpMap.userData.cachedTex = true;
 
-  return { map, bumpMap, phraseCount };
+  const result: TextureWithCount = { map, bumpMap, phraseCount };
+  if (PETAL_TEX_CACHE.size >= MAX_PETAL_TEX_CACHE) {
+    const oldestKey = PETAL_TEX_CACHE.keys().next().value;
+    if (oldestKey) {
+      const oldest = PETAL_TEX_CACHE.get(oldestKey);
+      if (oldest) {
+        oldest.map.userData.cachedTex = false;
+        oldest.bumpMap.userData.cachedTex = false;
+      }
+      PETAL_TEX_CACHE.delete(oldestKey);
+    }
+  }
+  PETAL_TEX_CACHE.set(cacheKey, result);
+  return result;
 }
 
 export function createSunflowerDiscTexture(showWords = true): TextureWithCount {
+  const cacheKey = showWords ? "words" : "clean";
+  const cached = DISC_TEX_CACHE.get(cacheKey);
+  if (cached) return cached;
   const size = 1024;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -281,9 +310,13 @@ export function createSunflowerDiscTexture(showWords = true): TextureWithCount {
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
+  map.userData.cachedTex = true;
 
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-  return { map, bumpMap, phraseCount };
+  bumpMap.userData.cachedTex = true;
+  const res: TextureWithCount = { map, bumpMap, phraseCount };
+  DISC_TEX_CACHE.set(cacheKey, res);
+  return res;
 }
 
 export function createGreenTexture(showWords = true): TextureWithCount {

@@ -10,10 +10,11 @@ import {
   subscribeGardenSettings
 } from "@/lib/gardenSettings";
 import { buildSettingsHref } from "@/lib/settingsPageHelpers";
-import type { PaletteKey } from "@/types/garden";
+import type { PaletteKey, SpeciesKey } from "@/types/garden";
 
 interface ThemesSettingsViewProps {
   readonly giftToken: string | null;
+  readonly species?: SpeciesKey | null;
   readonly scriptClassName?: string;
 }
 
@@ -29,6 +30,7 @@ function ColorWheelTrioIcon() {
 
 export function ThemesSettingsView({
   giftToken,
+  species = null,
   scriptClassName = ""
 }: ThemesSettingsViewProps) {
   const settings = useSyncExternalStore(
@@ -37,7 +39,7 @@ export function ThemesSettingsView({
     getServerSettingsSnapshot
   );
 
-  const backHref = buildSettingsHref("/settings", giftToken);
+  const backHref = buildSettingsHref("/settings", giftToken, species);
   const activePalKey: PaletteKey = settings.palette ?? "rose";
   const activePal = PALETTES[activePalKey];
 

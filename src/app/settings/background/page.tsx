@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BackgroundSettingsView } from "@/components/settings/BackgroundSettingsView";
 import { settingsScriptFont } from "@/lib/settingsFont";
-import { extractGiftToken } from "@/lib/settingsPageHelpers";
+import { extractGiftToken, extractSpeciesParam } from "@/lib/settingsPageHelpers";
 
 export const metadata: Metadata = {
   title: 'Background Color — 22,000 Times "I Love You"',
@@ -16,9 +16,11 @@ export default async function SettingsBackgroundPage({
   searchParams
 }: BackgroundPageProps) {
   const giftToken = await extractGiftToken(searchParams);
+  const species = await extractSpeciesParam(searchParams);
   return (
     <BackgroundSettingsView
       giftToken={giftToken}
+      species={species}
       scriptClassName={settingsScriptFont.className}
     />
   );

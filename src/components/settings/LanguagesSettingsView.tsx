@@ -10,14 +10,17 @@ import {
   subscribeGardenSettings
 } from "@/lib/gardenSettings";
 import { buildSettingsHref } from "@/lib/settingsPageHelpers";
+import type { SpeciesKey } from "@/types/garden";
 
 interface LanguagesSettingsViewProps {
   readonly giftToken: string | null;
+  readonly species?: SpeciesKey | null;
   readonly scriptClassName?: string;
 }
 
 export function LanguagesSettingsView({
   giftToken,
+  species = null,
   scriptClassName = ""
 }: LanguagesSettingsViewProps) {
   const settings = useSyncExternalStore(
@@ -36,7 +39,7 @@ export function LanguagesSettingsView({
     );
   }, [query]);
 
-  const backHref = buildSettingsHref("/settings", giftToken);
+  const backHref = buildSettingsHref("/settings", giftToken, species);
 
   return (
     <SettingsShell

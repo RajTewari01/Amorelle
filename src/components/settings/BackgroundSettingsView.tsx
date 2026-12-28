@@ -14,10 +14,11 @@ import {
   subscribeGardenSettings
 } from "@/lib/gardenSettings";
 import { buildSettingsHref } from "@/lib/settingsPageHelpers";
-import type { AtmosphereKey } from "@/types/garden";
+import type { AtmosphereKey, SpeciesKey } from "@/types/garden";
 
 interface BackgroundSettingsViewProps {
   readonly giftToken: string | null;
+  readonly species?: SpeciesKey | null;
   readonly scriptClassName?: string;
 }
 
@@ -71,6 +72,7 @@ function ColorWheelTrioIcon() {
 
 export function BackgroundSettingsView({
   giftToken,
+  species = null,
   scriptClassName = ""
 }: BackgroundSettingsViewProps) {
   const settings = useSyncExternalStore(
@@ -85,7 +87,7 @@ export function BackgroundSettingsView({
   const [gradientStyle, setGradientStyle] = useState<GradientStyle>(seed.style);
   const [appliedToast, setAppliedToast] = useState(false);
 
-  const backHref = buildSettingsHref("/settings", giftToken);
+  const backHref = buildSettingsHref("/settings", giftToken, species);
   const livePreviewCss = buildGradientCss(colorOne, colorTwo, gradientStyle);
 
   const applyCustomGradient = (nextCss: string) => {

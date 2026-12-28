@@ -19,20 +19,26 @@ import {
   saveGardenSettings,
   subscribeGardenSettings
 } from "@/lib/gardenSettings";
+import { buildSettingsHref } from "@/lib/settingsPageHelpers";
 import type { GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
 
 interface LoveGardenAppProps {
   readonly initialGift: GiftPayload | null;
+  readonly initialSpeciesParam?: SpeciesKey | null;
 }
 
-export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
+export function LoveGardenApp({
+  initialGift,
+  initialSpeciesParam = null
+}: LoveGardenAppProps) {
   const settings = useSyncExternalStore(
     subscribeGardenSettings,
     getSettingsSnapshot,
     getServerSettingsSnapshot
   );
 
-  const initialSpecies: SpeciesKey = initialGift?.species ?? "rose";
+  const initialSpecies: SpeciesKey =
+    initialSpeciesParam ?? initialGift?.species ?? settings.species ?? "rose";
   const initialPalette: PaletteKey =
     settings.palette ?? initialGift?.palette ?? SPECIES_META[initialSpecies].defaultPalette;
 
@@ -43,6 +49,8 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   const reelPlaybackRef = useRef<HTMLVideoElement | null>(null);
   const speciesBtnsRef = useRef<Partial<Record<SpeciesKey, HTMLButtonElement | null>>>({});
   const indicatorRef = useRef<HTMLDivElement | null>(null);
+  const switchRafRef = useRef<number | null>(null);
+  const speciesRef = useRef<SpeciesKey>(initialSpecies);
 
   const [wasmReady, setWasmReady] = useState(false);
   const [wasmError, setWasmError] = useState<string | null>(null);
@@ -77,6 +85,10 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
     activeGiftRef.current = activeGift;
   }, [activeGift]);
 
+  useEffect(() => {
+    speciesRef.current = species;
+  }, [species]);
+
   const moveSpeciesIndicator = useCallback((targetSpecies: SpeciesKey, immediate: boolean) => {
     const ind = indicatorRef.current;
     const btn = speciesBtnsRef.current[targetSpecies];
@@ -92,14 +104,14 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   }, []);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => moveSpeciesIndicator(species, true));
-    const onResize = () => moveSpeciesIndicator(species, true);
+    const id = requestAnimationFrame(() => moveSpeciesIndicator(speciesRef.current, true));
+    const onResize = () => moveSpeciesIndicator(speciesRef.current, true);
     window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(id);
       window.removeEventListener("resize", onResize);
     };
-  }, [species, moveSpeciesIndicator]);
+  }, [moveSpeciesIndicator]);
 
   // Boot WASM kernel + Three.js viewport with latest persistent settings
   useEffect(() => {
@@ -108,7 +120,8 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
     if (!mountEl) return;
 
     const latestSettings = getSettingsSnapshot();
-    const bootSpecies: SpeciesKey = activeGiftRef.current?.species ?? "rose";
+    const bootSpecies: SpeciesKey =
+      initialSpeciesParam ?? activeGiftRef.current?.species ?? latestSettings.species ?? "rose";
     const bootPalette: PaletteKey =
       latestSettings.palette ??
       activeGiftRef.current?.palette ??
@@ -172,7 +185,9 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
         viewportRef.current = vp;
         setBloom(latestSettings.bloom);
         setShowWords(latestSettings.showWords);
+        setSpecies(bootSpecies);
         setPalette(bootPalette);
+        requestAnimationFrame(() => moveSpeciesIndicator(bootSpecies, true));
         setWasmReady(true);
       })
       .catch((err: unknown) => {
@@ -183,13 +198,14 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
 
     return () => {
       cancelled = true;
+      if (switchRafRef.current !== null) cancelAnimationFrame(switchRafRef.current);
       reelEngine.dispose();
       if (viewportRef.current) {
         viewportRef.current.destroy();
         viewportRef.current = null;
       }
     };
-  }, []);
+  }, [initialSpeciesParam, moveSpeciesIndicator]);
 
   // Cycle "I love you" across all 120 languages unless pinned in /settings
   useEffect(() => {
@@ -204,20 +220,34 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
   const handleSelectSpecies = (sp: SpeciesKey) => {
     const vp = viewportRef.current;
     if (!vp || sp === species) return;
+
+    // 1) Launch the 60fps CSS pill transition immediately on the click frame
+    speciesRef.current = sp;
     moveSpeciesIndicator(sp, false);
-    speciesBtnsRef.current[sp]?.scrollIntoView({
-      behavior: "smooth",
-      inline: "center",
-      block: "nearest"
-    });
-    vp.paletteOverrideInBouquet = null;
     const latest = getSettingsSnapshot();
     const nextPalette = latest.palette ?? SPECIES_META[sp].defaultPalette;
-    vp.buildFlower(sp, nextPalette);
-    vp.syncCameraForSpecies(sp, false);
-    vp.triggerWordAscent(true);
     setSpecies(sp);
     setPalette(nextPalette);
+    saveGardenSettings({ ...latest, species: sp });
+
+    // 2) Defer 3D mesh + canvas build by 2 painted frames so the indicator glides smoothly with zero stutter
+    if (switchRafRef.current !== null) cancelAnimationFrame(switchRafRef.current);
+    switchRafRef.current = requestAnimationFrame(() => {
+      switchRafRef.current = requestAnimationFrame(() => {
+        switchRafRef.current = null;
+        const currentVp = viewportRef.current;
+        if (!currentVp) return;
+        currentVp.paletteOverrideInBouquet = null;
+        currentVp.buildFlower(sp, nextPalette);
+        currentVp.syncCameraForSpecies(sp, false);
+        currentVp.triggerWordAscent(true);
+        speciesBtnsRef.current[sp]?.scrollIntoView({
+          behavior: "smooth",
+          inline: "center",
+          block: "nearest"
+        });
+      });
+    });
   };
 
   const handleBloomChange = (val: number) => {
@@ -307,7 +337,7 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
     moveSpeciesIndicator(gift.species, false);
     setSpecies(gift.species);
     setPalette(gift.palette);
-    saveGardenSettings({ ...getSettingsSnapshot(), palette: gift.palette });
+    saveGardenSettings({ ...getSettingsSnapshot(), species: gift.species, palette: gift.palette });
   };
 
   const pinnedEntry = settings.featuredLanguage
@@ -318,9 +348,11 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
       ? { lang: pinnedEntry[0], phrase: pinnedEntry[1] }
       : { lang: LANGUAGES[toastIndex][0], phrase: LANGUAGES[toastIndex][1] });
   const bloomPct = Math.round(((bloom - 0.18) / (1.0 - 0.18)) * 100);
-  const settingsHref = activeGift
-    ? `/settings?g=${encodeURIComponent(encodeGiftPayload(activeGift))}`
-    : "/settings";
+  const settingsHref = buildSettingsHref(
+    "/settings",
+    activeGift ? encodeGiftPayload(activeGift) : null,
+    species
+  );
 
   return (
     <main>

@@ -49,8 +49,8 @@ export class FlowerResourceTracker {
     this.petalEntries = [];
 
     for (const m of this.petalMaterials) {
-      if (m.map) m.map.dispose();
-      if (m.bumpMap) m.bumpMap.dispose();
+      if (m.map && !m.map.userData?.cachedTex) m.map.dispose();
+      if (m.bumpMap && !m.bumpMap.userData?.cachedTex) m.bumpMap.dispose();
       m.dispose();
     }
     this.petalMaterials = [];
@@ -61,7 +61,9 @@ export class FlowerResourceTracker {
     for (const m of this.materials) m.dispose();
     this.materials.length = 0;
 
-    for (const t of this.textures) t.dispose();
+    for (const t of this.textures) {
+      if (!t.userData?.cachedTex) t.dispose();
+    }
     this.textures.length = 0;
   }
 }

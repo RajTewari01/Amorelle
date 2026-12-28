@@ -66,6 +66,7 @@ export interface GardenSettings {
   autoRotate: boolean;
   closeUp: boolean;
   bloom: number;
+  species: SpeciesKey;
   palette: PaletteKey | null;
   atmosphere: AtmosphereKey;
   customBg: string | null;
