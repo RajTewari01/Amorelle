@@ -252,6 +252,7 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
     };
     setExportUrl(null);
     setReelOpen(true);
+    vp.setReelMode(true);
     engine.startRun(false, rc, makeReelCallbacks());
   };
 
@@ -262,6 +263,9 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
     setReelOpen(false);
     setReelRecording(false);
     setExportUrl(null);
+    if (vp) {
+      vp.setReelMode(false);
+    }
     if (vp && engine.savedState) {
       const s = engine.savedState;
       vp.paletteOverrideInBouquet = s.paletteOverride;

@@ -86,9 +86,11 @@ export class GardenViewport {
 
   private readonly container: HTMLElement;
   private readonly callbacks: ViewportCallbacks;
+  private readonly ambientLight: THREE.AmbientLight;
   private readonly keyLight: THREE.DirectionalLight;
   private readonly rimLight: THREE.DirectionalLight;
   private readonly fillLight: THREE.PointLight;
+  private readonly topGlow: THREE.PointLight;
   private readonly flowerRoot = new THREE.Group();
   private readonly bloomHead = new THREE.Group();
   private readonly soloStemGroup = new THREE.Group();
@@ -102,6 +104,7 @@ export class GardenViewport {
 
   private gift: GiftPayload | null;
   private atmosphere: AtmosphereKey;
+  private reelMode = false;
   private rafId: number | null = null;
   private isDragging = false;
   private lastX = 0;
@@ -151,8 +154,8 @@ export class GardenViewport {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(this.renderer.domElement);
 
-    const ambientLight = new THREE.AmbientLight(0xffe0ef, 0.48);
-    this.scene.add(ambientLight);
+    this.ambientLight = new THREE.AmbientLight(0xffe0ef, 0.48);
+    this.scene.add(this.ambientLight);
 
     this.keyLight = new THREE.DirectionalLight(PALETTES[initialPalette].keyLight, 1.65);
     this.keyLight.position.set(4.5, 7.5, 6.5);
@@ -166,9 +169,9 @@ export class GardenViewport {
     this.fillLight.position.set(-3.5, -2.5, 5.0);
     this.scene.add(this.fillLight);
 
-    const topGlow = new THREE.PointLight(0xffb8db, 0.75, 18);
-    topGlow.position.set(0.5, 5.5, 2.5);
-    this.scene.add(topGlow);
+    this.topGlow = new THREE.PointLight(0xffb8db, 0.75, 18);
+    this.topGlow.position.set(0.5, 5.5, 2.5);
+    this.scene.add(this.topGlow);
 
     this.flowerRoot.position.set(0, 0.16, 0);
     this.flowerRoot.add(this.bloomHead);
@@ -392,6 +395,37 @@ export class GardenViewport {
     }
   }
 
+  setReelMode(active: boolean): void {
+    this.reelMode = active;
+    if (active) {
+      this.dustPoints.visible = false;
+      this.ambientLight.color.setHex(0xfffaf6);
+      this.ambientLight.intensity = 0.92;
+      this.topGlow.color.setHex(0xfff8f2);
+      this.topGlow.intensity = 0.58;
+      this.fillLight.intensity = 0.85;
+      this.renderer.toneMappingExposure = 1.18;
+      this.camera.aspect = 720 / 1280;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setPixelRatio(1);
+      this.renderer.setSize(720, 1280, false);
+    } else {
+      this.dustPoints.visible = true;
+      this.ambientLight.color.setHex(0xffe0ef);
+      this.ambientLight.intensity = 0.48;
+      this.topGlow.color.setHex(0xffb8db);
+      this.topGlow.intensity = 0.75;
+      this.fillLight.intensity = 1.15;
+      this.renderer.toneMappingExposure = 1.14;
+      const w = this.container.clientWidth || window.innerWidth;
+      const h = this.container.clientHeight || window.innerHeight;
+      this.camera.aspect = w / Math.max(1, h);
+      this.camera.updateProjectionMatrix();
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setSize(w, h);
+    }
+  }
+
   applyReelBloom(normBloom: number, tSec: number): void {
     for (let i = 0; i < this.tracker.petalEntries.length; i++) {
       applyNaturalPetalBloom(this.tracker.petalEntries[i], normBloom, tSec);
@@ -452,6 +486,7 @@ export class GardenViewport {
   };
 
   private readonly onResize = (): void => {
+    if (this.reelMode) return;
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
     this.camera.aspect = w / Math.max(1, h);

@@ -37,7 +37,7 @@ export function ReelStudioModal({
     <div className={`reel-modal${open ? " open" : ""}`} aria-hidden={!open}>
       <div className="reel-topbar">
         <div className="reel-heading">
-          <span>Reel Video Studio · 9:16</span>
+          <span>花 · Instagram Reel (9:16)</span>
           <span className={`rec-badge${isRecording ? " active" : ""}`}>
             <span className="rec-dot" />
             <span>{timerText}</span>

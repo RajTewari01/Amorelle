@@ -1,23 +1,24 @@
 import { LANGUAGES } from "@/data/languages";
-import { SPECIES_META } from "@/data/speciesMeta";
 import type { GardenViewport } from "@/engine/gardenViewport";
 import type { GiftPayload, PaletteKey, ReelSceneSegment, SpeciesKey } from "@/types/garden";
-import { easeOutCubic } from "@/utils/prng";
+import { easeOutCubic, mulberry32 } from "@/utils/prng";
 
 export const REEL_DURATION = 60.0;
 
+// Calibrated specifically for true 9:16 (aspect = 0.5625) portrait framing:
+// flower crown + stem sit cleanly inside the middle gallery zone between the minimal top whisper and editorial footer.
 export const REEL_TIMELINE: readonly ReelSceneSegment[] = [
-  { start: 0.0, end: 10.0, species: "rose", palette: "rose", label: "Rose Unfold", r0: 9.8, r1: 8.2, phi0: 1.56, phi1: 1.48, bloom0: 0.18, bloom1: 1.0, y: 0.14, spin: 0.5 },
-  { start: 10.0, end: 17.0, species: "rose", palette: "crimson", label: "Crimson Macro", r0: 8.2, r1: 4.2, phi0: 1.48, phi1: 1.34, bloom0: 1.0, bloom1: 1.0, y: 0.42, spin: 0.44 },
-  { start: 17.0, end: 25.0, species: "lotus", palette: "rose", label: "Lotus", r0: 9.6, r1: 8.6, phi0: 1.42, phi1: 1.32, bloom0: 0.25, bloom1: 1.0, y: 0.14, spin: 0.52 },
-  { start: 25.0, end: 33.0, species: "sunflower", palette: "gold", label: "Sunflower", r0: 10.2, r1: 9.0, phi0: 1.5, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.18, spin: 0.52 },
-  { start: 33.0, end: 41.0, species: "lily", palette: "crimson", label: "Lily", r0: 9.8, r1: 8.8, phi0: 1.44, phi1: 1.34, bloom0: 0.25, bloom1: 1.0, y: 0.12, spin: 0.52 },
-  { start: 41.0, end: 49.0, species: "sakura", palette: "blush", label: "Sakura", r0: 8.8, r1: 7.8, phi0: 1.52, phi1: 1.44, bloom0: 0.25, bloom1: 1.0, y: 0.2, spin: 0.52 },
-  { start: 49.0, end: 60.0, species: "bouquet", palette: "rose", label: "Bouquet Finale", r0: 14.4, r1: 12.0, phi0: 1.46, phi1: 1.34, bloom0: 0.22, bloom1: 1.0, y: 0.12, spin: 0.62 }
+  { start: 0.0, end: 10.0, species: "rose", palette: "rose", label: "Rose", r0: 13.4, r1: 11.6, phi0: 1.5, phi1: 1.38, bloom0: 0.18, bloom1: 1.0, y: -0.72, spin: 0.48 },
+  { start: 10.0, end: 17.0, species: "rose", palette: "crimson", label: "Crimson Macro", r0: 10.6, r1: 7.4, phi0: 1.4, phi1: 1.18, bloom0: 1.0, bloom1: 1.0, y: 0.18, spin: 0.42 },
+  { start: 17.0, end: 25.0, species: "lotus", palette: "rose", label: "Lotus", r0: 13.6, r1: 11.8, phi0: 1.38, phi1: 1.24, bloom0: 0.24, bloom1: 1.0, y: -0.68, spin: 0.5 },
+  { start: 25.0, end: 33.0, species: "sunflower", palette: "gold", label: "Sunflower", r0: 14.2, r1: 12.2, phi0: 1.48, phi1: 1.38, bloom0: 0.24, bloom1: 1.0, y: -0.65, spin: 0.5 },
+  { start: 33.0, end: 41.0, species: "lily", palette: "crimson", label: "Lily", r0: 13.8, r1: 12.0, phi0: 1.42, phi1: 1.3, bloom0: 0.24, bloom1: 1.0, y: -0.7, spin: 0.5 },
+  { start: 41.0, end: 49.0, species: "sakura", palette: "blush", label: "Sakura", r0: 12.6, r1: 10.8, phi0: 1.48, phi1: 1.38, bloom0: 0.24, bloom1: 1.0, y: -0.62, spin: 0.5 },
+  { start: 49.0, end: 60.0, species: "bouquet", palette: "rose", label: "Bouquet", r0: 18.2, r1: 15.8, phi0: 1.44, phi1: 1.32, bloom0: 0.22, bloom1: 1.0, y: -0.58, spin: 0.58 }
 ];
 
-const LANGUAGES_PER_CARD_PAGE = 8;
-const SECONDS_PER_CARD_PAGE = REEL_DURATION / (LANGUAGES.length / LANGUAGES_PER_CARD_PAGE); // 4.0s -> 15 x 8 = all 120 languages
+const SECONDS_PER_HERO_LANGUAGE = REEL_DURATION / LANGUAGES.length; // 0.50s -> cycles sequentially 001..120 across 60s
+const MARQUEE_SEPARATOR = "   ·   ";
 
 interface WebAudioWindow extends Window {
   webkitAudioContext?: typeof AudioContext;
@@ -67,6 +68,90 @@ export class ReelEngine {
   private blobUrl: string | null = null;
   private audioCtx: AudioContext | null = null;
   private audioDest: MediaStreamAudioDestinationNode | null = null;
+  private paperCanvas: HTMLCanvasElement | null = null;
+  private marqueeStrip: HTMLCanvasElement | null = null;
+  private marqueeWidth = 0;
+
+  private ensurePaperLayer(width: number, height: number): HTMLCanvasElement | null {
+    if (
+      this.paperCanvas &&
+      this.paperCanvas.width === width &&
+      this.paperCanvas.height === height
+    ) {
+      return this.paperCanvas;
+    }
+    if (typeof document === "undefined") return null;
+
+    const c = document.createElement("canvas");
+    c.width = width;
+    c.height = height;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+
+    // Flat unbleached Japanese Washi paper (zero radial/neon gradients)
+    ctx.fillStyle = "#FAF8F4";
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle tactile kozo / mulberry paper fibers
+    const rng = mulberry32(7201280);
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < 420; i++) {
+      const fx = rng() * width;
+      const fy = rng() * height;
+      const len = 8 + rng() * 24;
+      const ang = rng() * Math.PI * 2;
+      ctx.strokeStyle =
+        i % 3 === 0 ? "rgba(255, 255, 255, 0.48)" : "rgba(138, 126, 108, 0.055)";
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len);
+      ctx.stroke();
+    }
+
+    // Whisper-thin editorial letterpress mat frame
+    ctx.strokeStyle = "rgba(20, 20, 19, 0.085)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(24.5, 24.5, width - 49, height - 49);
+
+    this.paperCanvas = c;
+    return c;
+  }
+
+  private ensureMarqueeStrip(): { canvas: HTMLCanvasElement; width: number } | null {
+    if (this.marqueeStrip && this.marqueeWidth > 0) {
+      return { canvas: this.marqueeStrip, width: this.marqueeWidth };
+    }
+    if (typeof document === "undefined") return null;
+
+    const items = LANGUAGES.map(
+      ([lang, phrase], i) => `${String(i + 1).padStart(3, "0")} ${lang} · ${phrase}`
+    );
+    const fullLine = `${items.join(MARQUEE_SEPARATOR)}${MARQUEE_SEPARATOR}`;
+
+    const measureCanvas = document.createElement("canvas");
+    const mctx = measureCanvas.getContext("2d");
+    if (!mctx) return null;
+
+    const font = '500 13px Georgia, "Times New Roman", serif';
+    mctx.font = font;
+    const totalW = Math.ceil(mctx.measureText(fullLine).width);
+    const stripH = 28;
+
+    const strip = document.createElement("canvas");
+    strip.width = totalW;
+    strip.height = stripH;
+    const sctx = strip.getContext("2d");
+    if (!sctx) return null;
+
+    sctx.font = font;
+    sctx.textBaseline = "middle";
+    sctx.fillStyle = "#6F6A61";
+    sctx.fillText(fullLine, 0, stripH * 0.5);
+
+    this.marqueeStrip = strip;
+    this.marqueeWidth = totalW;
+    return { canvas: strip, width: totalW };
+  }
 
   stopAudio(): void {
     if (this.audioCtx) {
@@ -239,6 +324,9 @@ export class ReelEngine {
 
   dispose(): void {
     this.stopAll();
+    this.paperCanvas = null;
+    this.marqueeStrip = null;
+    this.marqueeWidth = 0;
     if (this.blobUrl) {
       URL.revokeObjectURL(this.blobUrl);
       this.blobUrl = null;
@@ -318,215 +406,175 @@ export class ReelEngine {
     const H = reelCanvas.height;
     const tSec = Math.min(REEL_DURATION, (performance.now() - this.startTime) / 1000);
 
-    // 1. Flat Warm Washi Paper Canvas (Zero neon / radial gradients)
-    reelCtx.fillStyle = "#FAF8F4";
-    reelCtx.fillRect(0, 0, W, H);
+    // 1. Flat Warm Japanese Washi Paper Canvas (zero gradients)
+    const paperLayer = this.ensurePaperLayer(W, H);
+    if (paperLayer) {
+      reelCtx.drawImage(paperLayer, 0, 0);
+    } else {
+      reelCtx.fillStyle = "#FAF8F4";
+      reelCtx.fillRect(0, 0, W, H);
+    }
 
-    // Inner framed rice-paper gallery sheet
-    const inset = 16;
-    reelCtx.fillStyle = "#FFFFFF";
-    reelCtx.strokeStyle = "#D8D2C6";
-    reelCtx.lineWidth = 1.5;
-    reelCtx.beginPath();
-    if (reelCtx.roundRect) reelCtx.roundRect(inset, inset, W - inset * 2, H - inset * 2, 12);
-    else reelCtx.rect(inset, inset, W - inset * 2, H - inset * 2);
-    reelCtx.fill();
-    reelCtx.stroke();
-
-    // Vermilion corner registration ticks
-    const cInset = 24;
-    const tick = 12;
-    reelCtx.strokeStyle = "#B83B2A";
-    reelCtx.lineWidth = 1.6;
-    reelCtx.beginPath();
-    reelCtx.moveTo(cInset, cInset + tick);
-    reelCtx.lineTo(cInset, cInset);
-    reelCtx.lineTo(cInset + tick, cInset);
-    reelCtx.moveTo(W - cInset - tick, cInset);
-    reelCtx.lineTo(W - cInset, cInset);
-    reelCtx.lineTo(W - cInset, cInset + tick);
-    reelCtx.moveTo(cInset, H - cInset - tick);
-    reelCtx.lineTo(cInset, H - cInset);
-    reelCtx.lineTo(cInset + tick, H - cInset);
-    reelCtx.moveTo(W - cInset - tick, H - cInset);
-    reelCtx.lineTo(W - cInset, H - cInset);
-    reelCtx.lineTo(W - cInset, H - cInset - tick);
-    reelCtx.stroke();
-
-    // 2. Crisp centered 3D Three.js flower rendered directly onto flat Washi paper
+    // 2. Full-bleed 9:16 3D Flower Render directly over the Washi sheet
     const glCanvas = viewport.renderer.domElement;
     const srcW = glCanvas.width;
     const srcH = glCanvas.height;
-    const drawH = H * 0.66;
-    const drawW = drawH * (srcW / Math.max(1, srcH));
-    const dx = (W - drawW) * 0.5;
-    const dy = H * 0.1;
-    reelCtx.drawImage(glCanvas, dx, dy, drawW, drawH);
+    if (srcW > 0 && srcH > 0) {
+      const targetAspect = W / H;
+      const srcAspect = srcW / srcH;
+      if (Math.abs(srcAspect - targetAspect) < 0.02) {
+        reelCtx.drawImage(glCanvas, 0, 0, W, H);
+      } else {
+        const drawH = H;
+        const drawW = drawH * srcAspect;
+        reelCtx.drawImage(glCanvas, (W - drawW) * 0.5, 0, drawW, drawH);
+      }
+    }
 
-    // Subtle hairline separator beneath top header zone & above bottom card zone
-    reelCtx.strokeStyle = "#ECE8DF";
-    reelCtx.lineWidth = 1;
-    reelCtx.beginPath();
-    reelCtx.moveTo(36, 178);
-    reelCtx.lineTo(W - 36, 178);
-    reelCtx.stroke();
-
-    // 3. Top-Left Vermilion Hanko Seal ("花") + Count + Active Chapter
-    const sealX = 38;
-    const sealY = 44;
-    reelCtx.fillStyle = "#B83B2A";
-    reelCtx.beginPath();
-    if (reelCtx.roundRect) reelCtx.roundRect(sealX, sealY, 38, 38, 5);
-    else reelCtx.rect(sealX, sealY, 38, 38);
-    reelCtx.fill();
-
-    reelCtx.textAlign = "center";
-    reelCtx.font = '700 20px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#FAF8F4";
-    reelCtx.fillText("花", sealX + 19, sealY + 26);
-
+    // 3. Minimalist Top Editorial Bar (Vermilion Hanko Seal + Japanese Species Whisper)
     const activeSceneIdx = Math.max(0, this.currentSceneIdx);
     const activeSeg = REEL_TIMELINE[activeSceneIdx] ?? REEL_TIMELINE[0];
-    reelCtx.textAlign = "left";
-    reelCtx.font = '700 12px "SF Mono", Consolas, monospace';
+    const kanjiBySpecies: Record<SpeciesKey, string> = {
+      rose: "薔薇",
+      lotus: "蓮",
+      sunflower: "向日葵",
+      lily: "百合",
+      sakura: "桜",
+      bouquet: "花束"
+    };
+    const speciesKanji = kanjiBySpecies[viewport.currentSpecies] || "花";
+    const chapterTitle = activeSeg.label.toUpperCase();
+
+    const sealX = 48;
+    const sealY = 52;
     reelCtx.fillStyle = "#B83B2A";
-    reelCtx.fillText(
-      `0${activeSceneIdx + 1} · ${activeSeg.label.toUpperCase()}`,
-      sealX + 50,
-      sealY + 14
-    );
+    reelCtx.beginPath();
+    if (reelCtx.roundRect) reelCtx.roundRect(sealX, sealY, 30, 30, 4);
+    else reelCtx.rect(sealX, sealY, 30, 30);
+    reelCtx.fill();
+
+    reelCtx.textAlign = "center";
+    reelCtx.textBaseline = "middle";
+    reelCtx.font = '700 17px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#FAF8F4";
+    reelCtx.fillText("花", sealX + 15, sealY + 15);
+    reelCtx.textBaseline = "alphabetic";
 
     const displayCount =
-      tSec < 3.0
-        ? Math.round(viewport.totalRenderedPhrases * easeOutCubic(tSec / 3.0))
+      tSec < 2.8
+        ? Math.round(viewport.totalRenderedPhrases * easeOutCubic(tSec / 2.8))
         : viewport.totalRenderedPhrases;
-    reelCtx.font = '700 54px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#141413";
-    reelCtx.fillText(displayCount.toLocaleString(), 38, 146);
-
-    reelCtx.font = '500 13px "SF Mono", Consolas, monospace';
-    reelCtx.fillStyle = "#78736A";
-    reelCtx.fillText(
-      gift?.to ? `FOR ${gift.to.toUpperCase()} · ${SPECIES_META[viewport.currentSpecies].name.toUpperCase()}` : `120 LANGUAGES · ${SPECIES_META[viewport.currentSpecies].name.toUpperCase()}`,
-      sealX + 50,
-      sealY + 32
-    );
-
-    // 4. Top-Right Dynamic Washi Box (Language -> Phrase cycling through all 120)
-    const langIdx = Math.floor(tSec * 2.0) % LANGUAGES.length;
-    const [langName, langPhrase] = LANGUAGES[langIdx];
-    reelCtx.font = '700 11px "SF Mono", Consolas, monospace';
-    const langTitleW = reelCtx.measureText(langName.toUpperCase()).width;
-    reelCtx.font = '500 21px Georgia, "Times New Roman", serif';
-    const phraseW = reelCtx.measureText(langPhrase).width;
-    const boxW = Math.min(304, Math.max(152, Math.max(langTitleW, phraseW) + 34));
-    const boxH = 70;
-    const boxX = W - 38 - boxW;
-    const boxY = 44;
-
-    reelCtx.fillStyle = "#FAF8F4";
-    reelCtx.strokeStyle = "#D8D2C6";
-    reelCtx.lineWidth = 1.2;
-    reelCtx.beginPath();
-    if (reelCtx.roundRect) reelCtx.roundRect(boxX, boxY, boxW, boxH, 10);
-    else reelCtx.rect(boxX, boxY, boxW, boxH);
-    reelCtx.fill();
-    reelCtx.stroke();
-
-    reelCtx.textAlign = "right";
-    reelCtx.font = '700 11px "SF Mono", Consolas, monospace';
-    reelCtx.fillStyle = "#B83B2A";
-    reelCtx.fillText(langName.toUpperCase(), W - 54, boxY + 25);
-
-    reelCtx.font = '500 21px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#141413";
-    reelCtx.fillText(langPhrase, W - 54, boxY + 53);
-
-    // 5. Editorial Serif Headline above Washi Directory Card
-    reelCtx.textAlign = "center";
-    reelCtx.font = '700 36px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#141413";
-    reelCtx.fillText(
-      gift?.to ? `For ${gift.to} — 22,000 Times` : '22,000 Times “I Love You”',
-      W * 0.5,
-      H * 0.715
-    );
-    reelCtx.font = 'italic 21px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#5E5B55";
-    reelCtx.fillText(
-      gift?.note ? `“${gift.note.slice(0, 48)}”` : "every petal written across 120 world languages",
-      W * 0.5,
-      H * 0.748
-    );
-
-    // 6. All-120-Languages Washi Directory Card (15 pages x 8 = all 120 without repeating same 7)
-    const cardX = 38;
-    const cardY = H * 0.775;
-    const cardW = W - 76;
-    const cardH = 224;
-
-    reelCtx.fillStyle = "#FAF8F4";
-    reelCtx.strokeStyle = "#D8D2C6";
-    reelCtx.lineWidth = 1.25;
-    reelCtx.beginPath();
-    if (reelCtx.roundRect) reelCtx.roundRect(cardX, cardY, cardW, cardH, 12);
-    else reelCtx.rect(cardX, cardY, cardW, cardH);
-    reelCtx.fill();
-    reelCtx.stroke();
-
-    // Inner top plate header bar
-    const totalPages = Math.ceil(LANGUAGES.length / LANGUAGES_PER_CARD_PAGE);
-    const pageIdx = Math.floor(tSec / SECONDS_PER_CARD_PAGE) % totalPages;
-    const pageItems = LANGUAGES.slice(
-      pageIdx * LANGUAGES_PER_CARD_PAGE,
-      (pageIdx + 1) * LANGUAGES_PER_CARD_PAGE
-    );
 
     reelCtx.textAlign = "left";
-    reelCtx.font = '700 12px "SF Mono", Consolas, monospace';
+    reelCtx.font = '700 11px "SF Mono", Consolas, monospace';
     reelCtx.fillStyle = "#B83B2A";
-    const cardTitle = gift?.to
-      ? `FOR ${gift.to.toUpperCase()}${gift.from ? ` · FROM ${gift.from.toUpperCase()}` : ""}`
-      : "ALL 120 WORLD LANGUAGES · ARCHIVE";
-    reelCtx.fillText(cardTitle.slice(0, 40), cardX + 20, cardY + 27);
-
-    reelCtx.textAlign = "right";
-    reelCtx.fillStyle = "#78736A";
     reelCtx.fillText(
-      `SET ${String(pageIdx + 1).padStart(2, "0")}/${totalPages} · ${formatReelTimer(tSec)}`,
-      cardX + cardW - 20,
-      cardY + 27
+      `0${activeSceneIdx + 1} / 0${REEL_TIMELINE.length} · ${chapterTitle} · ${speciesKanji}`,
+      sealX + 42,
+      sealY + 12
     );
 
-    reelCtx.strokeStyle = "#E2DDD3";
+    reelCtx.font = '500 11px "SF Mono", Consolas, monospace';
+    reelCtx.fillStyle = "#78736A";
+    reelCtx.fillText(
+      gift?.to
+        ? `${displayCount.toLocaleString()} TIMES · FOR ${gift.to.toUpperCase()}`
+        : `${displayCount.toLocaleString()} PETAL PHRASES`,
+      sealX + 42,
+      sealY + 28
+    );
+
+    reelCtx.textAlign = "right";
+    reelCtx.font = '500 11px "SF Mono", Consolas, monospace';
+    reelCtx.fillStyle = "#8C867C";
+    reelCtx.fillText(formatReelTimer(tSec), W - 48, sealY + 12);
+
+    reelCtx.font = 'italic 13px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#5E5A52";
+    reelCtx.fillText(
+      gift?.from ? `from ${gift.from}` : "120 world languages",
+      W - 48,
+      sealY + 29
+    );
+
+    // 4. Centerpiece Editorial Typography Spotlighting All 120 Languages (001 -> 120 sequentially)
+    const langFloat = tSec / SECONDS_PER_HERO_LANGUAGE;
+    const langIdx = Math.floor(langFloat) % LANGUAGES.length;
+    const frac = langFloat - Math.floor(langFloat);
+    const [langName, langPhrase] = LANGUAGES[langIdx];
+
+    // Gentle optical cross-fade without harsh strobing
+    const fadeIn = Math.min(1, frac / 0.16);
+    const fadeOut = Math.min(1, (1 - frac) / 0.14);
+    const phraseAlpha = 0.35 + 0.65 * Math.min(fadeIn, fadeOut);
+    const glideOffset = (1 - easeOutCubic(fadeIn)) * 5;
+
+    reelCtx.save();
+    reelCtx.textAlign = "center";
+
+    reelCtx.globalAlpha = 0.92;
+    reelCtx.font = '700 11.5px "SF Mono", Consolas, monospace';
+    reelCtx.fillStyle = "#B83B2A";
+    reelCtx.fillText(
+      `${String(langIdx + 1).padStart(3, "0")} / ${LANGUAGES.length}  ·  ${langName.toUpperCase()}`,
+      W * 0.5,
+      978
+    );
+
+    // Auto-scale serif font so every single script fits cleanly within safe Instagram margins
+    reelCtx.globalAlpha = phraseAlpha;
+    let phrasePx = 44;
+    reelCtx.font = `600 ${phrasePx}px Georgia, "Times New Roman", serif`;
+    const measuredW = reelCtx.measureText(langPhrase).width;
+    if (measuredW > W - 112) {
+      phrasePx = Math.max(24, Math.floor(phrasePx * ((W - 112) / measuredW)));
+      reelCtx.font = `600 ${phrasePx}px Georgia, "Times New Roman", serif`;
+    }
+    reelCtx.fillStyle = "#141413";
+    reelCtx.fillText(langPhrase, W * 0.5, 1038 + glideOffset);
+
+    reelCtx.globalAlpha = 0.88;
+    reelCtx.font = 'italic 18px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#5F5B53";
+    const subLine = gift?.note
+      ? `For ${gift.to} — “${gift.note.slice(0, 42)}”`
+      : gift?.to
+        ? `For ${gift.to} — every petal speaks your name`
+        : '22,000 times “I love you” across 120 tongues';
+    reelCtx.fillText(subLine, W * 0.5, 1084);
+    reelCtx.restore();
+
+    // 5. Continuous Washi Archive Ticker Scrolling All 120 Languages
+    const tickerTop = 1126;
+    const marginX = 48;
+    reelCtx.strokeStyle = "#E4DED3";
     reelCtx.lineWidth = 1;
     reelCtx.beginPath();
-    reelCtx.moveTo(cardX + 18, cardY + 40);
-    reelCtx.lineTo(cardX + cardW - 18, cardY + 40);
+    reelCtx.moveTo(marginX, tickerTop);
+    reelCtx.lineTo(W - marginX, tickerTop);
     reelCtx.stroke();
 
-    // 2 columns x 4 rows rendering sequential slices of all 120 languages cleanly
-    reelCtx.textAlign = "left";
-    pageItems.forEach(([lName, lPhrase], i) => {
-      const col = i < 4 ? 0 : 1;
-      const row = i < 4 ? i : i - 4;
-      const cellX = cardX + 20 + col * 308;
-      const cellY = cardY + 70 + row * 38;
-      const globalNum = pageIdx * LANGUAGES_PER_CARD_PAGE + i + 1;
+    const stripInfo = this.ensureMarqueeStrip();
+    if (stripInfo) {
+      const clipW = W - marginX * 2;
+      const scrollPx = ((tSec / REEL_DURATION) * stripInfo.width * 0.45) % stripInfo.width;
+      reelCtx.save();
+      reelCtx.beginPath();
+      reelCtx.rect(marginX, tickerTop + 10, clipW, 30);
+      reelCtx.clip();
 
-      reelCtx.font = '700 10.5px "SF Mono", Consolas, monospace';
-      reelCtx.fillStyle = "#B83B2A";
-      reelCtx.fillText(`${String(globalNum).padStart(3, "0")} ${lName.toUpperCase().slice(0, 14)}`, cellX, cellY);
+      const drawX = marginX - scrollPx;
+      reelCtx.drawImage(stripInfo.canvas, drawX, tickerTop + 11);
+      if (drawX + stripInfo.width < marginX + clipW) {
+        reelCtx.drawImage(stripInfo.canvas, drawX + stripInfo.width, tickerTop + 11);
+      }
+      reelCtx.restore();
+    }
 
-      reelCtx.font = '500 16px Georgia, "Times New Roman", serif';
-      reelCtx.fillStyle = "#141413";
-      reelCtx.fillText(lPhrase.slice(0, 22), cellX, cellY + 18);
-    });
-
-    // 7. Crisp 7-Chapter Washi Timeline Scrubber
-    const barY = H - 34;
-    const barLeft = 38;
-    const barRight = W - 38;
+    // 6. Clean 7-Chapter Instagram Washi Progress Hairline
+    const barY = H - 46;
+    const barLeft = marginX;
+    const barRight = W - marginX;
     const gap = 6;
     const totalSegW = barRight - barLeft - gap * (REEL_TIMELINE.length - 1);
 
@@ -539,10 +587,10 @@ export class ReelEngine {
           totalSegW * ((REEL_TIMELINE[j].end - REEL_TIMELINE[j].start) / REEL_DURATION) + gap;
       }
 
-      reelCtx.fillStyle = "#E2DDD3";
+      reelCtx.fillStyle = "#E4DED3";
       reelCtx.beginPath();
-      if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW, 4, 2);
-      else reelCtx.rect(segStartX, barY, segW, 4);
+      if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW, 3, 1.5);
+      else reelCtx.rect(segStartX, barY, segW, 3);
       reelCtx.fill();
 
       const fillRatio =
@@ -550,8 +598,8 @@ export class ReelEngine {
       if (fillRatio > 0) {
         reelCtx.fillStyle = "#B83B2A";
         reelCtx.beginPath();
-        if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW * fillRatio, 4, 2);
-        else reelCtx.rect(segStartX, barY, segW * fillRatio, 4);
+        if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW * fillRatio, 3, 1.5);
+        else reelCtx.rect(segStartX, barY, segW * fillRatio, 3);
         reelCtx.fill();
       }
     });
