@@ -990,49 +990,66 @@ input[type="range"].bloom-slider {
 
 .cu-bento-tall {
   grid-row: span 2;
-  padding: 16px;
+  min-height: 126px;
+  padding: 0;
+  overflow: hidden;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  text-align: left;
+  align-items: stretch;
+  justify-content: stretch;
   text-decoration: none;
   transition: transform 0.16s ease;
+}
+
+.cu-bento-heartbeat {
+  position: relative;
+}
+
+.cu-hb-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cu-hb-trace {
+  stroke-dasharray: 42 58;
+  stroke-dashoffset: 100;
+  animation: cuHeartbeatSweep 1.9s linear infinite;
+}
+
+.cu-hb-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cuHeartLubDub 1.35s ease-in-out infinite;
+}
+
+@keyframes cuHeartbeatSweep {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cuHeartLubDub {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  16% {
+    transform: scale(1.16);
+  }
+  30% {
+    transform: scale(0.97);
+  }
+  44% {
+    transform: scale(1.1);
+  }
 }
 
 .cu-bento-tall:hover,
 .cu-bento-mini:not(.cu-bento-static):hover {
   transform: translateY(-1px);
-}
-
-.cu-bento-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.cu-bento-big {
-  font-size: 1.48rem;
-  font-weight: 700;
-  color: #141a17;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.cu-bento-foot {
-  margin-top: 14px;
-}
-
-.cu-bento-name {
-  font-size: 0.96rem;
-  font-weight: 600;
-  color: #141a17;
-}
-
-.cu-bento-sub {
-  margin-top: 2px;
-  font-size: 0.74rem;
-  color: #7c5c66;
 }
 
 .cu-bento-mini {

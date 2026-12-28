@@ -49,26 +49,66 @@ export function SettingsView({ giftToken, scriptClassName = "" }: SettingsViewPr
       scriptClassName={scriptClassName}
       showFooter
     >
-      {/* Asymmetrical 2-Column Cupertino Bento Grid (zero colors shown, zero heartbeat/Bloom) */}
+      {/* Asymmetrical 2-Column Cupertino Bento Grid */}
       <div className="cu-bento-grid">
-        <Link href={backHref} className="cu-card cu-bento-tall">
-          <div className="cu-bento-top">
-            <span className="cu-icon-tile" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                <circle cx="12" cy="12" r="2.6" />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 3.5c1.8 2 1.8 4.4 0 5.9-1.8-1.5-1.8-3.9 0-5.9zm0 17c1.8-2 1.8-4.4 0-5.9-1.8 1.5-1.8 3.9 0 5.9zm8.5-8.5c-2-1.8-4.4-1.8-5.9 0 1.5 1.8 3.9 1.8 5.9 0zm-17 0c2-1.8 4.4-1.8 5.9 0-1.5 1.8-3.9 1.8-5.9 0z"
-                />
-              </svg>
-            </span>
-            <span className="cu-bento-big">6</span>
-          </div>
-          <div className="cu-bento-foot">
-            <div className="cu-bento-name">Garden</div>
-            <div className="cu-bento-sub">22,000 petal phrases</div>
-          </div>
+        <Link
+          href={backHref}
+          className="cu-card cu-bento-tall cu-bento-heartbeat"
+          aria-label="Back to 3D Garden"
+        >
+          <svg
+            viewBox="0 0 220 128"
+            className="cu-hb-svg"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="cuHbArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="rgba(225, 29, 72, 0.22)" />
+                <stop offset="100%" stopColor="rgba(225, 29, 72, 0.0)" />
+              </linearGradient>
+              <linearGradient id="cuHbHeart" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#fb7185" />
+                <stop offset="55%" stopColor="#e11d48" />
+                <stop offset="100%" stopColor="#9f1239" />
+              </linearGradient>
+            </defs>
+
+            {/* Subtle area fill beneath continuous EKG heartbeat trace */}
+            <path
+              d="M0,84 L52,84 L62,74 L70,84 L82,84 L90,96 L102,26 L114,110 L124,68 L132,84 L152,84 L162,74 L172,84 L220,84 L220,128 L0,128 Z"
+              fill="url(#cuHbArea)"
+            />
+
+            {/* Faint resting reference EKG track */}
+            <path
+              d="M0,84 L52,84 L62,74 L70,84 L82,84 L90,96 L102,26 L114,110 L124,68 L132,84 L152,84 L162,74 L172,84 L220,84"
+              fill="none"
+              stroke="rgba(159, 18, 57, 0.16)"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Live animated crimson heartbeat pulse sweeping across the whole rectangle */}
+            <path
+              className="cu-hb-trace"
+              pathLength={100}
+              d="M0,84 L52,84 L62,74 L70,84 L82,84 L90,96 L102,26 L114,110 L124,68 L132,84 L152,84 L162,74 L172,84 L220,84"
+              fill="none"
+              stroke="#e11d48"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Gently pulsing heart nestled cleanly in the upper-left corner */}
+            <path
+              className="cu-hb-heart"
+              d="M28,40 C26.6,40 16,32.6 16,25 C16,20.8 19,17.5 23,17.5 C25.3,17.5 27.2,18.7 28,20.2 C28.8,18.7 30.7,17.5 33,17.5 C37,17.5 40,20.8 40,25 C40,32.6 29.4,40 28,40 Z"
+              fill="url(#cuHbHeart)"
+            />
+          </svg>
         </Link>
 
         <Link href={themesHref} className="cu-card cu-bento-mini">
