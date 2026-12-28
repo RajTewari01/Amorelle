@@ -5,16 +5,15 @@ import { easeOutCubic, mulberry32 } from "@/utils/prng";
 
 export const REEL_DURATION = 60.0;
 
-// Calibrated specifically for true 9:16 (aspect = 0.5625) portrait framing:
-// flower crown + stem sit cleanly inside the middle gallery zone between the minimal top whisper and editorial footer.
+// Calibrated for 9:16 portrait framing & front-only sweeping hero angles (never orbiting behind blooms):
 export const REEL_TIMELINE: readonly ReelSceneSegment[] = [
-  { start: 0.0, end: 10.0, species: "rose", palette: "rose", label: "Rose", r0: 13.4, r1: 11.6, phi0: 1.5, phi1: 1.38, bloom0: 0.18, bloom1: 1.0, y: -0.72, spin: 0.48 },
-  { start: 10.0, end: 17.0, species: "rose", palette: "crimson", label: "Crimson Macro", r0: 10.6, r1: 7.4, phi0: 1.4, phi1: 1.18, bloom0: 1.0, bloom1: 1.0, y: 0.18, spin: 0.42 },
-  { start: 17.0, end: 25.0, species: "lotus", palette: "rose", label: "Lotus", r0: 13.6, r1: 11.8, phi0: 1.38, phi1: 1.24, bloom0: 0.24, bloom1: 1.0, y: -0.68, spin: 0.5 },
-  { start: 25.0, end: 33.0, species: "sunflower", palette: "gold", label: "Sunflower", r0: 14.2, r1: 12.2, phi0: 1.48, phi1: 1.38, bloom0: 0.24, bloom1: 1.0, y: -0.65, spin: 0.5 },
-  { start: 33.0, end: 41.0, species: "lily", palette: "crimson", label: "Lily", r0: 13.8, r1: 12.0, phi0: 1.42, phi1: 1.3, bloom0: 0.24, bloom1: 1.0, y: -0.7, spin: 0.5 },
-  { start: 41.0, end: 49.0, species: "sakura", palette: "blush", label: "Sakura", r0: 12.6, r1: 10.8, phi0: 1.48, phi1: 1.38, bloom0: 0.24, bloom1: 1.0, y: -0.62, spin: 0.5 },
-  { start: 49.0, end: 60.0, species: "bouquet", palette: "rose", label: "Bouquet", r0: 18.2, r1: 15.8, phi0: 1.44, phi1: 1.32, bloom0: 0.22, bloom1: 1.0, y: -0.58, spin: 0.58 }
+  { start: 0.0, end: 10.0, species: "rose", palette: "rose", label: "Rose", r0: 13.4, r1: 11.4, phi0: 1.46, phi1: 1.3, bloom0: 0.18, bloom1: 1.0, y: -0.68, spin: 0.34 },
+  { start: 10.0, end: 17.0, species: "rose", palette: "crimson", label: "Crimson Macro", r0: 10.4, r1: 7.4, phi0: 1.24, phi1: 1.06, bloom0: 1.0, bloom1: 1.0, y: 0.22, spin: 0.28 },
+  { start: 17.0, end: 25.0, species: "lotus", palette: "rose", label: "Lotus", r0: 13.4, r1: 11.6, phi0: 1.26, phi1: 1.1, bloom0: 0.24, bloom1: 1.0, y: -0.62, spin: 0.34 },
+  { start: 25.0, end: 33.0, species: "sunflower", palette: "gold", label: "Sunflower", r0: 14.0, r1: 12.0, phi0: 1.46, phi1: 1.32, bloom0: 0.24, bloom1: 1.0, y: -0.62, spin: 0.32 },
+  { start: 33.0, end: 41.0, species: "lily", palette: "crimson", label: "Lily", r0: 13.6, r1: 11.8, phi0: 1.36, phi1: 1.2, bloom0: 0.24, bloom1: 1.0, y: -0.66, spin: 0.34 },
+  { start: 41.0, end: 49.0, species: "sakura", palette: "blush", label: "Sakura", r0: 12.4, r1: 10.6, phi0: 1.44, phi1: 1.28, bloom0: 0.24, bloom1: 1.0, y: -0.58, spin: 0.34 },
+  { start: 49.0, end: 60.0, species: "bouquet", palette: "rose", label: "Bouquet", r0: 18.0, r1: 15.6, phi0: 1.34, phi1: 1.18, bloom0: 0.22, bloom1: 1.0, y: -0.52, spin: 0.36 }
 ];
 
 const SECONDS_PER_HERO_LANGUAGE = REEL_DURATION / LANGUAGES.length; // 0.50s -> cycles sequentially 001..120 across 60s
@@ -376,10 +375,13 @@ export class ReelEngine {
     }
 
     const cam = viewport.camState;
+    const panDir = idx % 2 === 0 ? 1 : -1;
+    const panEase = 0.5 - 0.5 * Math.cos(Math.PI * localT);
     cam.radius = cam.targetRadius = seg.r0 + (seg.r1 - seg.r0) * e;
     cam.phi = cam.targetPhi = seg.phi0 + (seg.phi1 - seg.phi0) * e;
     cam.currentY = cam.targetY = seg.y;
-    cam.theta = cam.targetTheta = tSec * seg.spin - 0.35;
+    // Gentle front-facing arc (kept strictly within ±20° around +Z hero face, never orbiting behind blooms)
+    cam.theta = cam.targetTheta = panDir * seg.spin * (panEase * 2 - 1);
     cam.bloom = cam.targetBloom = seg.bloom0 + (seg.bloom1 - seg.bloom0) * e;
 
     const sinPhi = Math.sin(cam.phi);
