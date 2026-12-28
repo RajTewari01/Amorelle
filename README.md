@@ -119,13 +119,16 @@ Amorelle/
 │   └── mobile/                          # Flutter Amorelle mobile app (Android, iOS, Web)
 │       ├── assets/
 │       │   ├── app_icon.png             # Custom white-on-crimson rose launcher icon
-│       │   └── images/gengar_squad_splash.jpg
+│       │   └── images/amorelle_splash.jpg # Pastel watercolor floral preloading splash
 │       ├── lib/
 │       │   ├── main.dart                # AmorelleApp entrypoint
-│       │   └── screens/
-│       │       ├── launch_screen.dart   # Animated Pacifico "Amorelle" & ink-wipe splash
-│       │       └── amorelle_home_screen.dart # Live 3D garden WebView & retry fallback
-│       ├── test/widget_test.dart        # Splash typography & transition widget tests
+│       │   ├── screens/
+│       │   │   ├── launch_screen.dart   # Floral Pacifico "Amorelle" preloading splash overlay
+│       │   │   └── amorelle_home_screen.dart # Preloaded 3D garden WebView & Apple retry UI
+│       │   └── widgets/
+│       │       ├── apple_floating_dock.dart # Morphing height Home / Back / Reload dock
+│       │       └── garden_web_surface.dart  # Concurrent WebView preload abstraction
+│       ├── test/widget_test.dart        # Preload splash, dock morph & nav tests
 │       └── pubspec.yaml
 ├── wasm/
 │   ├── tsconfig.json

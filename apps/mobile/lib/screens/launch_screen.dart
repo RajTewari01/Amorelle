@@ -1,221 +1,244 @@
-import 'dart:async';
+import 'dart:ui';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'amorelle_home_screen.dart';
 
-class LaunchScreen extends StatefulWidget {
-  const LaunchScreen({
+/// Full-screen Apple-editorial floral splash overlay layered over the preloading garden.
+class LaunchSplashOverlay extends StatefulWidget {
+  const LaunchSplashOverlay({
     super.key,
-    this.splashDuration = const Duration(milliseconds: 3600),
-    this.nextScreenBuilder,
+    required this.isExiting,
+    required this.isWaitingForWeb,
+    this.exitDuration = const Duration(milliseconds: 650),
   });
 
-  final Duration splashDuration;
-  final WidgetBuilder? nextScreenBuilder;
+  final bool isExiting;
+  final bool isWaitingForWeb;
+  final Duration exitDuration;
 
   @override
-  State<LaunchScreen> createState() => _LaunchScreenState();
+  State<LaunchSplashOverlay> createState() => _LaunchSplashOverlayState();
 }
 
-class _LaunchScreenState extends State<LaunchScreen> {
-  Timer? _bootTimer;
+class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _exitController;
+  late final Animation<double> _overlayOpacity;
+  late final Animation<double> _titleScale;
 
   @override
   void initState() {
     super.initState();
-    _startBootSequence();
+    _exitController = AnimationController(
+      vsync: this,
+      duration: widget.exitDuration,
+    );
+    _overlayOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _exitController,
+        curve: const Interval(0.15, 1.0, curve: Curves.easeInOutCubic),
+      ),
+    );
+    _titleScale = Tween<double>(begin: 1.0, end: 1.75).animate(
+      CurvedAnimation(
+        parent: _exitController,
+        curve: Curves.easeInCubic,
+      ),
+    );
+    if (widget.isExiting) {
+      _exitController.forward();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant LaunchSplashOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isExiting && !oldWidget.isExiting) {
+      _exitController.forward(from: 0);
+    } else if (!widget.isExiting && oldWidget.isExiting) {
+      _exitController.reverse();
+    }
   }
 
   @override
   void dispose() {
-    _bootTimer?.cancel();
+    _exitController.dispose();
     super.dispose();
-  }
-
-  void _startBootSequence() {
-    // Matches mobile_citadel_copy: Ink-wipe reveal (2s) -> Hold (0.5s) -> Zoom-through (~3.6s)
-    _bootTimer = Timer(widget.splashDuration, () {
-      if (mounted) {
-        _navigateToHome();
-      }
-    });
-  }
-
-  void _navigateToHome() {
-    if (!mounted) return;
-    final builder = widget.nextScreenBuilder ?? (_) => const AmorelleHomeScreen();
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        pageBuilder: (context, animation, secondaryAnimation) => builder(context),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        transitionDuration: const Duration(milliseconds: 500),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // 1. Mobile Citadel Copy Splash Wallpaper with subtle creeping scale
-          Image.asset(
-            'assets/images/gengar_squad_splash.jpg',
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-          )
-              .animate()
-              .scale(
-                begin: const Offset(1.0, 1.0),
-                end: const Offset(1.05, 1.05),
-                duration: 3600.ms,
-                curve: Curves.easeOutCubic,
-              ),
-
-          // 2. High-contrast atmospheric gradient vignette for font visibility
-          Positioned.fill(
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.35),
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.85),
-                    ],
-                    stops: const [0.0, 0.50, 0.75, 1.0],
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // 3. Main Brand Title ("Amorelle") - Exact Center with Pacifico & Glow Reveal
-          Align(
-            alignment: Alignment.center,
-            child: Text(
-              'Amorelle',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.pacifico(
-                fontSize: 56,
-                fontWeight: FontWeight.w400,
-                color: Colors.white,
-                letterSpacing: 2.0,
-                shadows: [
-                  const Shadow(
-                    color: Colors.black,
-                    offset: Offset(0, 3),
-                    blurRadius: 10,
-                  ),
-                  const Shadow(
-                    color: Colors.black,
-                    offset: Offset(0, -2),
-                    blurRadius: 6,
-                  ),
-                  const Shadow(
-                    color: Colors.black,
-                    offset: Offset(-2, 0),
-                    blurRadius: 6,
-                  ),
-                  const Shadow(
-                    color: Colors.black,
-                    offset: Offset(2, 0),
-                    blurRadius: 6,
-                  ),
-                  Shadow(
-                    color: const Color(0xFFE9D5FF).withValues(alpha: 0.95),
-                    blurRadius: 20,
-                  ),
-                  Shadow(
-                    color: const Color(0xFFA855F7).withValues(alpha: 0.85),
-                    blurRadius: 40,
-                  ),
-                  Shadow(
-                    color: const Color(0xFF7E22CE).withValues(alpha: 0.70),
-                    blurRadius: 70,
-                  ),
-                ],
-              ),
-            )
-                .animate()
-                .slideX(
-                  begin: -0.05,
-                  end: 0.0,
-                  duration: 2000.ms,
-                  curve: Curves.easeOutCubic,
-                )
-                .custom(
-                  duration: 2000.ms,
-                  curve: Curves.easeInOutCubic,
-                  builder: (context, value, child) {
-                    return ShaderMask(
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (bounds) {
-                        return LinearGradient(
-                          colors: const [Colors.black, Colors.black87, Colors.transparent],
-                          stops: const [0.0, 0.4, 1.0],
-                          begin: Alignment(-2.0 + (value * 3.5), -0.2),
-                          end: Alignment(-1.0 + (value * 3.5), 0.2),
-                        ).createShader(bounds);
-                      },
-                      child: child,
-                    );
-                  },
-                )
-                .then(delay: 500.ms)
-                .scale(
-                  duration: 1200.ms,
-                  curve: Curves.easeInExpo,
-                  begin: const Offset(1, 1),
-                  end: const Offset(2.5, 2.5),
-                )
-                .fadeOut(
-                  duration: 1000.ms,
-                  curve: Curves.easeInQuad,
-                ),
-          ),
-
-          // 4. Bottom Studio Branding ("ALYPION")
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 42),
-              child: Text(
-                'ALYPION',
-                style: GoogleFonts.inter(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                  letterSpacing: 8.0,
-                  shadows: [
-                    const Shadow(
-                      color: Colors.black,
-                      offset: Offset(0, 2),
-                      blurRadius: 6,
-                    ),
-                    Shadow(
-                      color: const Color(0xFFA855F7).withValues(alpha: 0.8),
-                      blurRadius: 14,
-                    ),
-                  ],
-                ),
+    return IgnorePointer(
+      ignoring: widget.isExiting,
+      child: FadeTransition(
+        opacity: _overlayOpacity,
+        child: Scaffold(
+          backgroundColor: const Color(0xFFF5ECF2),
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              // 1. Watercolor floral canvas with calm Ken Burns breathing zoom
+              Image.asset(
+                'assets/images/amorelle_splash.jpg',
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
               )
                   .animate()
-                  .fadeIn(delay: 1200.ms, duration: 1000.ms, curve: Curves.easeIn)
-                  .then(delay: 400.ms)
-                  .fadeOut(duration: 600.ms, curve: Curves.easeOut),
-            ),
+                  .scale(
+                    begin: const Offset(1.0, 1.0),
+                    end: const Offset(1.045, 1.045),
+                    duration: 3400.ms,
+                    curve: Curves.easeOutCubic,
+                  ),
+
+              // 2. Soft luminous pearl & petal veil preserving watercolor delicacy
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          const Color(0xFFFDF7FA).withValues(alpha: 0.34),
+                          const Color(0xFFFAF0F5).withValues(alpha: 0.16),
+                          Colors.transparent,
+                          const Color(0xFF2B0A1D).withValues(alpha: 0.14),
+                        ],
+                        stops: const [0.0, 0.32, 0.68, 1.0],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // 3. Brand Title ("Amorelle") with ink-wipe reveal & graceful zoom-out
+              Align(
+                alignment: const Alignment(0, -0.26),
+                child: ScaleTransition(
+                  scale: _titleScale,
+                  child: Text(
+                    'Amorelle',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.pacifico(
+                      fontSize: 54,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF4B0928),
+                      letterSpacing: 1.5,
+                      shadows: [
+                        Shadow(
+                          color: Colors.white.withValues(alpha: 0.94),
+                          blurRadius: 14,
+                        ),
+                        Shadow(
+                          color: Colors.white.withValues(alpha: 0.78),
+                          blurRadius: 28,
+                        ),
+                        Shadow(
+                          color: const Color(0xFFDB2777).withValues(alpha: 0.24),
+                          offset: const Offset(0, 4),
+                          blurRadius: 22,
+                        ),
+                      ],
+                    ),
+                  )
+                      .animate()
+                      .slideX(
+                        begin: -0.04,
+                        end: 0.0,
+                        duration: 1800.ms,
+                        curve: Curves.easeOutCubic,
+                      )
+                      .custom(
+                        duration: 1800.ms,
+                        curve: Curves.easeInOutCubic,
+                        builder: (context, value, child) {
+                          return ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (bounds) {
+                              return LinearGradient(
+                                colors: const [
+                                  Colors.black,
+                                  Colors.black87,
+                                  Colors.transparent,
+                                ],
+                                stops: const [0.0, 0.4, 1.0],
+                                begin: Alignment(-2.0 + (value * 3.5), -0.2),
+                                end: Alignment(-1.0 + (value * 3.5), 0.2),
+                              ).createShader(bounds);
+                            },
+                            child: child,
+                          );
+                        },
+                      ),
+                ),
+              ),
+
+              // 4. Apple Cupertino frosted studio capsule & preloading status
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 30),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 280),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: widget.isWaitingForWeb ? 18 : 20,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(999),
+                            color: Colors.white.withValues(alpha: 0.52),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.72),
+                              width: 1.0,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF4B0928).withValues(alpha: 0.10),
+                                blurRadius: 20,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'ALYPION',
+                                style: GoogleFonts.inter(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF4B0928),
+                                  letterSpacing: 6.0,
+                                ),
+                              ),
+                              if (widget.isWaitingForWeb) ...[
+                                const SizedBox(width: 10),
+                                const CupertinoActivityIndicator(
+                                  radius: 7,
+                                  color: Color(0xFF7E0A2F),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                        .animate()
+                        .fadeIn(delay: 900.ms, duration: 800.ms, curve: Curves.easeOut),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

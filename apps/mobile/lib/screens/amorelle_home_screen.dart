@@ -1,7 +1,12 @@
+import 'dart:async';
+import 'dart:ui';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:webview_flutter/webview_flutter.dart';
+import '../widgets/apple_floating_dock.dart';
+import '../widgets/garden_web_surface.dart';
+import 'launch_screen.dart';
 
 const String kAmorelleWebUrl = 'https://loveapp-weld.vercel.app/';
 
@@ -9,94 +14,215 @@ class AmorelleHomeScreen extends StatefulWidget {
   const AmorelleHomeScreen({
     super.key,
     this.initialUrl = kAmorelleWebUrl,
+    this.showSplash = true,
+    this.splashMinDuration = const Duration(milliseconds: 3400),
+    this.splashMaxWait = const Duration(milliseconds: 9500),
+    this.splashExitDuration = const Duration(milliseconds: 650),
+    this.webControllerFactory,
   });
 
   final String initialUrl;
+  final bool showSplash;
+  final Duration splashMinDuration;
+  final Duration splashMaxWait;
+  final Duration splashExitDuration;
+  final GardenWebControllerFactory? webControllerFactory;
 
   @override
   State<AmorelleHomeScreen> createState() => _AmorelleHomeScreenState();
 }
 
 class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
-  late final WebViewController _controller;
+  late final GardenWebController _web;
+
   double _loadProgress = 0.0;
+  bool _isLoading = true;
   bool _hasError = false;
+  bool _canGoBack = false;
+  bool _dockExpanded = false;
+
+  bool _minSplashElapsed = false;
+  bool _initialPageLoaded = false;
+  bool _splashTimedOut = false;
+  bool _splashExiting = false;
+  late bool _splashMounted;
+
+  Timer? _minSplashTimer;
+  Timer? _maxWaitTimer;
+  Timer? _exitCleanupTimer;
 
   @override
   void initState() {
     super.initState();
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF070105))
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onProgress: (progress) {
-            if (!mounted) return;
-            setState(() {
-              _loadProgress = progress / 100.0;
-            });
-          },
-          onPageStarted: (_) {
-            if (!mounted) return;
-            setState(() {
-              _hasError = false;
-            });
-          },
-          onWebResourceError: (error) {
-            if (error.isForMainFrame == true && mounted) {
-              setState(() {
-                _hasError = true;
-              });
-            }
-          },
-          onNavigationRequest: (request) {
-            final uri = Uri.tryParse(request.url);
-            if (uri != null &&
-                (uri.scheme == 'http' || uri.scheme == 'https') &&
-                uri.host != 'loveapp-weld.vercel.app') {
-              launchUrl(uri, mode: LaunchMode.externalApplication);
-              return NavigationDecision.prevent;
-            }
-            return NavigationDecision.navigate;
-          },
-        ),
-      )
-      ..loadRequest(Uri.parse(widget.initialUrl));
+    _splashMounted = widget.showSplash;
+
+    final factory = widget.webControllerFactory ?? RealGardenWebController.new;
+    _web = factory(
+      initialUrl: widget.initialUrl,
+      onProgress: _handleProgress,
+      onPageStarted: _handlePageStarted,
+      onPageFinished: _handlePageFinished,
+      onMainFrameError: _handleMainFrameError,
+    );
+
+    if (widget.showSplash) {
+      _minSplashTimer = Timer(widget.splashMinDuration, () {
+        if (!mounted) return;
+        setState(() {
+          _minSplashElapsed = true;
+        });
+        _evaluateSplashDismiss();
+      });
+
+      _maxWaitTimer = Timer(widget.splashMaxWait, () {
+        if (!mounted) return;
+        setState(() {
+          _splashTimedOut = true;
+        });
+        _evaluateSplashDismiss();
+      });
+    } else {
+      _minSplashElapsed = true;
+    }
   }
 
-  Future<void> _retry() async {
+  @override
+  void dispose() {
+    _minSplashTimer?.cancel();
+    _maxWaitTimer?.cancel();
+    _exitCleanupTimer?.cancel();
+    _web.dispose();
+    super.dispose();
+  }
+
+  void _handleProgress(double progress) {
+    if (!mounted) return;
     setState(() {
-      _hasError = false;
-      _loadProgress = 0.0;
+      _loadProgress = progress;
     });
-    await _controller.reload();
+  }
+
+  void _handlePageStarted() {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _hasError = false;
+    });
+  }
+
+  Future<void> _handlePageFinished(String _) async {
+    final backAvailable = await _web.canGoBack();
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      _loadProgress = 1.0;
+      _canGoBack = backAvailable;
+      _initialPageLoaded = true;
+    });
+    _evaluateSplashDismiss();
+  }
+
+  void _handleMainFrameError() {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      _hasError = true;
+      _initialPageLoaded = true;
+    });
+    _evaluateSplashDismiss();
+  }
+
+  void _evaluateSplashDismiss() {
+    if (!_splashMounted || _splashExiting) return;
+    final webDoneOrFallback = _initialPageLoaded || _hasError || _splashTimedOut;
+    if (_minSplashElapsed && webDoneOrFallback) {
+      setState(() {
+        _splashExiting = true;
+      });
+      _exitCleanupTimer = Timer(widget.splashExitDuration, () {
+        if (!mounted) return;
+        setState(() {
+          _splashMounted = false;
+        });
+      });
+    }
+  }
+
+  Future<void> _goHome() async {
+    setState(() {
+      _dockExpanded = false;
+      _hasError = false;
+      _isLoading = true;
+      _loadProgress = 0.08;
+    });
+    await _web.loadHome(widget.initialUrl);
+  }
+
+  Future<void> _goBack() async {
+    setState(() {
+      _dockExpanded = false;
+    });
+    await _web.goBack();
+    final backAvailable = await _web.canGoBack();
+    if (!mounted) return;
+    setState(() {
+      _canGoBack = backAvailable;
+    });
+  }
+
+  Future<void> _reloadPage() async {
+    setState(() {
+      _dockExpanded = false;
+      _hasError = false;
+      _isLoading = true;
+      _loadProgress = 0.08;
+    });
+    await _web.reload();
   }
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
-        if (await _controller.canGoBack()) {
-          await _controller.goBack();
-        } else if (context.mounted) {
-          Navigator.of(context).maybePop();
-        }
-      },
-      child: Scaffold(
-        backgroundColor: const Color(0xFF070105),
-        body: SafeArea(
-          top: false,
-          bottom: false,
-          child: Stack(
-            children: [
-              if (_hasError)
-                _OfflineGardenView(onRetry: _retry)
-              else
-                WebViewWidget(controller: _controller),
+    final showDarkStatusIcons = _splashMounted && !_splashExiting;
 
-              if (!_hasError && _loadProgress > 0 && _loadProgress < 1.0)
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: showDarkStatusIcons
+          ? SystemUiOverlayStyle.dark.copyWith(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: Colors.transparent,
+            )
+          : SystemUiOverlayStyle.light.copyWith(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: Colors.transparent,
+            ),
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          if (_dockExpanded) {
+            setState(() => _dockExpanded = false);
+            return;
+          }
+          if (await _web.canGoBack()) {
+            await _web.goBack();
+            final backAvailable = await _web.canGoBack();
+            if (mounted) setState(() => _canGoBack = backAvailable);
+          } else if (context.mounted) {
+            Navigator.of(context).maybePop();
+          }
+        },
+        child: Scaffold(
+          backgroundColor: const Color(0xFF070105),
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Base layer: Preloads from t=0ms concurrently with splash
+              if (_hasError)
+                _OfflineGardenView(onRetry: _reloadPage)
+              else
+                Positioned.fill(child: _web.buildView()),
+
+              // Subtle top Apple load bar once splash clears
+              if ((!_splashMounted || _splashExiting) && !_hasError && _isLoading)
                 Positioned(
                   top: 0,
                   left: 0,
@@ -104,12 +230,60 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
                   child: SafeArea(
                     bottom: false,
                     child: LinearProgressIndicator(
-                      value: _loadProgress,
-                      minHeight: 2.5,
+                      value: _loadProgress > 0.04 && _loadProgress < 1.0 ? _loadProgress : null,
+                      minHeight: 2.2,
                       backgroundColor: Colors.transparent,
                       valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFF472B6)),
                     ),
                   ),
+                ),
+
+              // Transparent tap barrier to collapse dock cleanly
+              if (_dockExpanded && (!_splashMounted || _splashExiting))
+                Positioned.fill(
+                  child: GestureDetector(
+                    key: const Key('dock_outside_barrier'),
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () => setState(() => _dockExpanded = false),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+
+              // Floating Apple rounded-square dock on right side
+              if (!_splashMounted || _splashExiting)
+                Positioned(
+                  right: 14,
+                  top: 0,
+                  bottom: 0,
+                  child: SafeArea(
+                    child: Align(
+                      alignment: const Alignment(1.0, 0.22),
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 280),
+                        opacity: _splashMounted && !_splashExiting ? 0.0 : 1.0,
+                        child: AppleFloatingDock(
+                          isExpanded: _dockExpanded,
+                          isLoading: _isLoading,
+                          loadProgress: _loadProgress,
+                          canGoBack: _canGoBack,
+                          onToggleExpanded: () {
+                            setState(() => _dockExpanded = !_dockExpanded);
+                          },
+                          onHome: _goHome,
+                          onBack: _goBack,
+                          onReload: _reloadPage,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+              // Top layer: Floral splash screen overlay until min duration + web load done
+              if (_splashMounted)
+                LaunchSplashOverlay(
+                  isExiting: _splashExiting,
+                  isWaitingForWeb: _minSplashElapsed && !_initialPageLoaded && !_splashExiting,
+                  exitDuration: widget.splashExitDuration,
                 ),
             ],
           ),
@@ -126,50 +300,93 @@ class _OfflineGardenView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: Image.asset(
-                'assets/app_icon.png',
-                width: 88,
-                height: 88,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(height: 18),
-            Text(
-              'Amorelle',
-              style: GoogleFonts.pacifico(
-                fontSize: 34,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Connect to the internet to enter the 3D Flower Garden.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                fontSize: 14,
-                color: Colors.white70,
-              ),
-            ),
-            const SizedBox(height: 22),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFE11D48),
-                foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-              ),
-              onPressed: onRetry,
-              child: const Text('Try Again'),
-            ),
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFF6ECF2),
+            Color(0xFFEBD9E5),
           ],
+        ),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 30),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.85)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF4B0928).withValues(alpha: 0.12),
+                      blurRadius: 30,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.asset(
+                        'assets/app_icon.png',
+                        width: 76,
+                        height: 76,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Amorelle',
+                      style: GoogleFonts.pacifico(
+                        fontSize: 32,
+                        color: const Color(0xFF4B0928),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          CupertinoIcons.wifi_slash,
+                          size: 16,
+                          color: const Color(0xFF4B0928).withValues(alpha: 0.70),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'Connect to enter the 3D Flower Garden',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.inter(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF4B0928).withValues(alpha: 0.75),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    CupertinoButton.filled(
+                      borderRadius: BorderRadius.circular(999),
+                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                      onPressed: onRetry,
+                      child: const Text('Try Again'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

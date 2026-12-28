@@ -1,6 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'screens/launch_screen.dart';
+import 'screens/amorelle_home_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -8,9 +9,9 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
       systemNavigationBarColor: Colors.transparent,
-      systemNavigationBarIconBrightness: Brightness.light,
+      systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
   runApp(const AmorelleApp());
@@ -24,14 +25,18 @@ class AmorelleApp extends StatelessWidget {
     return MaterialApp(
       title: 'Amorelle',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: Colors.black,
+      theme: ThemeData.light(useMaterial3: true).copyWith(
+        scaffoldBackgroundColor: const Color(0xFFF5ECF2),
+        cupertinoOverrideTheme: const CupertinoThemeData(
+          primaryColor: Color(0xFF9D174D),
+          brightness: Brightness.light,
+        ),
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFFE11D48),
-          brightness: Brightness.dark,
+          brightness: Brightness.light,
         ),
       ),
-      home: const LaunchScreen(),
+      home: const AmorelleHomeScreen(),
     );
   }
 }
