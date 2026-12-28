@@ -76,7 +76,7 @@ export function ReelStudioModal({
           Replay Preview
         </button>
         <button type="button" className="ctrl-btn reel-btn" onClick={onRecord}>
-          Record &amp; Export Video (1m)
+          Record &amp; Export (1m)
         </button>
         <button
           type="button"

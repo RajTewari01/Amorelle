@@ -6,7 +6,7 @@ import { GiftModal } from "@/components/GiftModal";
 import { LanguageDrawer } from "@/components/LanguageDrawer";
 import { ReelStudioModal } from "@/components/ReelStudioModal";
 import { LANGUAGES } from "@/data/languages";
-import { PALETTES, PALETTE_SWATCH_STYLES } from "@/data/palettes";
+import { PALETTES } from "@/data/palettes";
 import { SPECIES_META, SPECIES_ORDER } from "@/data/speciesMeta";
 import { GardenViewport } from "@/engine/gardenViewport";
 import { ReelEngine } from "@/engine/reelEngine";
@@ -210,14 +210,6 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
     vp.camState.bloom = Math.min(vp.camState.targetBloom, 0.35);
     setSpecies(sp);
     setPalette(nextPalette);
-  };
-
-  const handleSelectPalette = (key: PaletteKey) => {
-    const vp = viewportRef.current;
-    if (!vp) return;
-    setPalette(key);
-    vp.swapSoloPalette(key);
-    saveGardenSettings({ ...getSettingsSnapshot(), palette: key });
   };
 
   const handleBloomChange = (val: number) => {
@@ -425,22 +417,6 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
               <path d="M12 2.5c-1.8 2.8-2.2 5.4-.8 7.5 1.1-2.1 2.2-4.3.8-7.5zm-7.4 5.6c.4 3.3 2.5 5.4 5.2 5.5-.5-2.6-2-4.5-5.2-5.5zm14.8 0c-3.2 1-4.7 2.9-5.2 5.5 2.7-.1 4.8-2.2 5.2-5.5zM6.5 15.5c2 2.2 4.3 2.8 5.5 2.5-1-1.9-2.8-2.8-5.5-2.5zm11 0c-2.7-.3-4.5.6-5.5 2.5 1.2.3 3.5-.3 5.5-2.5zM11 19.2V22h2v-2.8c-.7.1-1.3.1-2 0z" />
             </svg>
             <span className="bloom-value">{bloomPct}%</span>
-          </div>
-
-          <div className="divider" />
-
-          <div className="palette-group" aria-label="Color palette">
-            {PALETTE_SWATCH_STYLES.map((sw) => (
-              <button
-                key={sw.key}
-                type="button"
-                className={`swatch${palette === sw.key ? " active" : ""}`}
-                style={{ background: sw.gradient }}
-                title={sw.label}
-                aria-label={sw.label}
-                onClick={() => handleSelectPalette(sw.key)}
-              />
-            ))}
           </div>
 
           <div className="divider" />

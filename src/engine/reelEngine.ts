@@ -326,146 +326,277 @@ export class ReelEngine {
     const W = reelCanvas.width;
     const H = reelCanvas.height;
     const tSec = Math.min(REEL_DURATION, (performance.now() - this.startTime) / 1000);
-
     const pal = PALETTES[viewport.currentPaletteKey] || PALETTES.rose;
-    const bg = reelCtx.createRadialGradient(W * 0.5, H * 0.42, 40, W * 0.5, H * 0.42, W * 0.95);
-    bg.addColorStop(0, pal.baseDark);
-    bg.addColorStop(0.65, "#070105");
+
+    // 1. Rich deep studio radial backdrop + soft luminous halo synced to active palette
+    const bg = reelCtx.createRadialGradient(W * 0.5, H * 0.43, 30, W * 0.5, H * 0.43, W * 0.96);
+    bg.addColorStop(0, pal.midTone);
+    bg.addColorStop(0.28, pal.baseDark);
+    bg.addColorStop(0.7, "#060105");
     bg.addColorStop(1, "#020002");
     reelCtx.fillStyle = bg;
     reelCtx.fillRect(0, 0, W, H);
 
+    // Subtle rising ambient stardust bokeh motes behind the bloom
+    for (let i = 0; i < 22; i++) {
+      const seedX = ((i * 197 + 43) % 100) / 100;
+      const seedY = ((i * 313 + 71) % 100) / 100;
+      const bx = W * (0.08 + 0.84 * seedX) + Math.sin(tSec * 0.55 + i) * 14;
+      const by = H * (((1.0 + seedY - tSec * (0.015 + (i % 4) * 0.004)) % 1.0 + 1.0) % 1.0);
+      const br = 1.4 + (i % 3) * 1.1;
+      reelCtx.beginPath();
+      reelCtx.arc(bx, by, br, 0, Math.PI * 2);
+      reelCtx.fillStyle = i % 3 === 0 ? pal.edgeGlow : "#ffe6f3";
+      reelCtx.globalAlpha = 0.16 + 0.16 * Math.sin(tSec * 1.4 + i);
+      reelCtx.fill();
+    }
+    reelCtx.globalAlpha = 1.0;
+
+    // 2. Centered WebGL 3D flower render (fuller vertical sweep with seamless vignette blending)
     const glCanvas = viewport.renderer.domElement;
     const srcW = glCanvas.width;
     const srcH = glCanvas.height;
-    const drawH = H * 0.72;
+    const drawH = H * 0.78;
     const drawW = drawH * (srcW / Math.max(1, srcH));
     const dx = (W - drawW) * 0.5;
-    const dy = H * 0.08;
+    const dy = H * 0.055;
     reelCtx.drawImage(glCanvas, dx, dy, drawW, drawH);
 
-    const topVig = reelCtx.createLinearGradient(0, 0, 0, 210);
-    topVig.addColorStop(0, "rgba(4,1,3,0.85)");
-    topVig.addColorStop(1, "rgba(4,1,3,0)");
+    // Seamless feathered studio vignettes (no harsh horizontal line bands)
+    const topVig = reelCtx.createLinearGradient(0, 0, 0, 260);
+    topVig.addColorStop(0, "rgba(3,0,2,0.92)");
+    topVig.addColorStop(0.5, "rgba(3,0,2,0.45)");
+    topVig.addColorStop(1, "rgba(3,0,2,0)");
     reelCtx.fillStyle = topVig;
-    reelCtx.fillRect(0, 0, W, 210);
+    reelCtx.fillRect(0, 0, W, 260);
 
-    const botVig = reelCtx.createLinearGradient(0, H * 0.66, 0, H);
-    botVig.addColorStop(0, "rgba(4,1,3,0)");
-    botVig.addColorStop(0.45, "rgba(4,1,3,0.88)");
-    botVig.addColorStop(1, "rgba(3,0,2,0.98)");
+    const botVig = reelCtx.createLinearGradient(0, H * 0.62, 0, H);
+    botVig.addColorStop(0, "rgba(3,0,2,0)");
+    botVig.addColorStop(0.35, "rgba(3,0,2,0.65)");
+    botVig.addColorStop(0.7, "rgba(3,0,2,0.94)");
+    botVig.addColorStop(1, "rgba(2,0,1,0.99)");
     reelCtx.fillStyle = botVig;
-    reelCtx.fillRect(0, H * 0.66, W, H * 0.34);
+    reelCtx.fillRect(0, H * 0.62, W, H * 0.38);
 
-    // Minimal editorial header (zero developer / code leakage)
-    reelCtx.font = '500 17px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-    reelCtx.fillStyle = "rgba(255, 224, 240, 0.64)";
+    // Subtle cinema hairline border + micro corner ticks
+    const inset = 18;
+    reelCtx.strokeStyle = "rgba(255, 224, 240, 0.12)";
+    reelCtx.lineWidth = 1;
+    reelCtx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+
+    const tick = 14;
+    reelCtx.strokeStyle = pal.uiAccent;
+    reelCtx.lineWidth = 1.6;
+    reelCtx.globalAlpha = 0.65;
+    // Top-left, top-right, bottom-left, bottom-right registration corners
+    reelCtx.beginPath();
+    reelCtx.moveTo(inset, inset + tick);
+    reelCtx.lineTo(inset, inset);
+    reelCtx.lineTo(inset + tick, inset);
+    reelCtx.moveTo(W - inset - tick, inset);
+    reelCtx.lineTo(W - inset, inset);
+    reelCtx.lineTo(W - inset, inset + tick);
+    reelCtx.moveTo(inset, H - inset - tick);
+    reelCtx.lineTo(inset, H - inset);
+    reelCtx.lineTo(inset + tick, H - inset);
+    reelCtx.moveTo(W - inset - tick, H - inset);
+    reelCtx.lineTo(W - inset, H - inset);
+    reelCtx.lineTo(W - inset, H - inset - tick);
+    reelCtx.stroke();
+    reelCtx.globalAlpha = 1.0;
+
+    // 3. Top editorial glass pill ("IN FULL BLOOM · 120 LANGUAGES" or personalized recipient)
+    const topLabel = gift?.to
+      ? `FOR ${gift.to.toUpperCase()}  ·  120 LANGUAGES`
+      : "IN FULL BLOOM  ·  120 LANGUAGES";
+    reelCtx.font = '600 13px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    const labelW = Math.min(W - 90, reelCtx.measureText(topLabel).width + 38);
+    const pillX = (W - labelW) * 0.5;
+    const pillY = 34;
+    reelCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
+    reelCtx.strokeStyle = "rgba(255, 215, 235, 0.22)";
+    reelCtx.lineWidth = 1;
+    reelCtx.beginPath();
+    if (reelCtx.roundRect) reelCtx.roundRect(pillX, pillY, labelW, 30, 999);
+    else reelCtx.rect(pillX, pillY, labelW, 30);
+    reelCtx.fill();
+    reelCtx.stroke();
+
+    reelCtx.fillStyle = "rgba(255, 235, 245, 0.88)";
     reelCtx.textAlign = "center";
-    reelCtx.fillText(
-      gift?.to ? `for ${gift.to}  ·  120 languages` : "blooming in 120 languages",
-      W * 0.5,
-      46
-    );
+    reelCtx.fillText(topLabel, W * 0.5, pillY + 19);
 
+    // 4. Top-left count + active species chapter tag
+    const activeSceneIdx = Math.max(0, this.currentSceneIdx);
+    const activeSeg = REEL_TIMELINE[activeSceneIdx] ?? REEL_TIMELINE[0];
     reelCtx.textAlign = "left";
     const displayCount =
       tSec < 3.0
         ? Math.round(viewport.totalRenderedPhrases * easeOutCubic(tSec / 3.0))
         : viewport.totalRenderedPhrases;
-    reelCtx.font = '700 58px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#ffe8f3";
-    reelCtx.fillText(displayCount.toLocaleString(), 34, 128);
-
-    reelCtx.font = '400 21px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-    reelCtx.fillStyle = "rgba(253, 242, 248, 0.76)";
-    reelCtx.fillText('times “I love you”', 36, 160);
-    reelCtx.fillStyle = pal.uiAccent;
-    reelCtx.fillText(`120 languages · ${SPECIES_META[viewport.currentSpecies].name}`, 36, 188);
-
-    // Across 60s at 2 languages/sec, all 120 languages appear sequentially
-    const langIdx = Math.floor(tSec * 2.0) % LANGUAGES.length;
-    const [langName, langPhrase] = LANGUAGES[langIdx];
-    reelCtx.textAlign = "right";
-    reelCtx.font = '600 14px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
-    reelCtx.fillStyle = pal.uiAccent;
-    reelCtx.fillText(langName.toUpperCase(), W - 36, 118);
-    reelCtx.font = '500 26px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#ffffff";
-    reelCtx.fillText(langPhrase, W - 36, 148);
-
-    reelCtx.textAlign = "center";
-    reelCtx.font = '700 38px Georgia, "Times New Roman", serif';
+    reelCtx.font = '700 60px Georgia, "Times New Roman", serif';
     reelCtx.fillStyle = "#fff5fa";
+    reelCtx.fillText(displayCount.toLocaleString(), 36, 134);
+
+    reelCtx.font = '500 14px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    reelCtx.fillStyle = pal.uiAccent;
     reelCtx.fillText(
-      gift?.to ? `For ${gift.to} — 22,000 Times` : '22,000 Times “I Love You”',
-      W * 0.5,
-      H * 0.745
-    );
-    reelCtx.font = '400 25px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "rgba(255, 224, 240, 0.82)";
-    reelCtx.fillText(
-      gift?.note ? gift.note.slice(0, 48) : "Every petal sculpted across 120 languages",
-      W * 0.5,
-      H * 0.785
+      `0${activeSceneIdx + 1} · ${activeSeg.label.toUpperCase()}`,
+      38,
+      160
     );
 
-    const cardX = 34;
-    const cardY = H * 0.815;
-    const cardW = W - 68;
-    const cardH = 198;
-    reelCtx.fillStyle = "rgba(22, 6, 16, 0.82)";
-    reelCtx.strokeStyle = "rgba(255, 190, 220, 0.22)";
-    reelCtx.lineWidth = 1.5;
+    // 5. Top-right frosted compact glass card matching main garden HUD (Language -> Phrase)
+    const langFloat = tSec * 2.0;
+    const langIdx = Math.floor(langFloat) % LANGUAGES.length;
+    const [langName, langPhrase] = LANGUAGES[langIdx];
+    const langAge = langFloat - Math.floor(langFloat);
+    const langFade = langAge < 0.14 ? langAge / 0.14 : 1.0;
+
+    reelCtx.font = '600 12px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    const langTitleW = reelCtx.measureText(langName.toUpperCase()).width;
+    reelCtx.font = '500 22px Georgia, "Times New Roman", serif';
+    const phraseW = reelCtx.measureText(langPhrase).width;
+    const boxW = Math.min(300, Math.max(154, Math.max(langTitleW, phraseW) + 36));
+    const boxH = 74;
+    const boxX = W - 36 - boxW;
+    const boxY = 86;
+
+    reelCtx.fillStyle = "rgba(20, 10, 16, 0.48)";
+    reelCtx.strokeStyle = "rgba(255, 220, 238, 0.16)";
+    reelCtx.lineWidth = 1;
     reelCtx.beginPath();
-    if (reelCtx.roundRect) {
-      reelCtx.roundRect(cardX, cardY, cardW, cardH, 16);
-    } else {
-      reelCtx.rect(cardX, cardY, cardW, cardH);
-    }
+    if (reelCtx.roundRect) reelCtx.roundRect(boxX, boxY, boxW, boxH, 16);
+    else reelCtx.rect(boxX, boxY, boxW, boxH);
     reelCtx.fill();
     reelCtx.stroke();
 
-    reelCtx.textAlign = "left";
-    reelCtx.font = '600 15px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    reelCtx.globalAlpha = langFade;
+    reelCtx.textAlign = "right";
+    reelCtx.font = '600 12px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
     reelCtx.fillStyle = pal.uiAccent;
-    const cardHeader = gift?.to
-      ? `FOR ${gift.to.toUpperCase()}${gift.from ? `  ·  FROM ${gift.from.toUpperCase()}` : ""}`
-      : "120 WAYS TO SAY I LOVE YOU";
-    reelCtx.fillText(cardHeader.slice(0, 46), cardX + 22, cardY + 29);
+    reelCtx.fillText(langName.toUpperCase(), W - 52, boxY + 26);
+    reelCtx.font = '500 22px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#ffffff";
+    reelCtx.fillText(langPhrase, W - 52, boxY + 55);
+    reelCtx.globalAlpha = 1.0;
 
+    // 6. Editorial Hero Poster Headline above lower card
+    reelCtx.textAlign = "center";
+    reelCtx.font = '700 40px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "#fff5fa";
+    reelCtx.fillText(
+      gift?.to ? `For ${gift.to}` : '22,000 Times “I Love You”',
+      W * 0.5,
+      H * 0.722
+    );
+    reelCtx.font = 'italic 24px Georgia, "Times New Roman", serif';
+    reelCtx.fillStyle = "rgba(255, 224, 240, 0.86)";
+    reelCtx.fillText(
+      gift?.note
+        ? `“${gift.note.slice(0, 48)}”`
+        : "twenty-two thousand ways across 120 tongues",
+      W * 0.5,
+      H * 0.758
+    );
+
+    // 7. Frosted Cinema Tribute Card (Zero developer code — sleek two-column multilingual gallery)
+    const cardX = 36;
+    const cardY = H * 0.788;
+    const cardW = W - 72;
+    const cardH = 204;
+
+    const cardGrad = reelCtx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+    cardGrad.addColorStop(0, "rgba(26, 10, 20, 0.84)");
+    cardGrad.addColorStop(1, "rgba(10, 3, 8, 0.92)");
+    reelCtx.fillStyle = cardGrad;
+    reelCtx.strokeStyle = "rgba(255, 200, 228, 0.24)";
+    reelCtx.lineWidth = 1.25;
     reelCtx.beginPath();
-    reelCtx.moveTo(cardX + 18, cardY + 40);
-    reelCtx.lineTo(cardX + cardW - 18, cardY + 40);
-    reelCtx.strokeStyle = "rgba(255, 190, 220, 0.14)";
+    if (reelCtx.roundRect) reelCtx.roundRect(cardX, cardY, cardW, cardH, 20);
+    else reelCtx.rect(cardX, cardY, cardW, cardH);
+    reelCtx.fill();
     reelCtx.stroke();
 
+    // Inner Header Bar
+    reelCtx.textAlign = "left";
+    reelCtx.font = '600 13px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+    reelCtx.fillStyle = pal.uiAccent;
+    const cardTitle = gift?.to
+      ? `FOR ${gift.to.toUpperCase()}${gift.from ? `  ·  FROM ${gift.from.toUpperCase()}` : ""}`
+      : `CHAPTER 0${activeSceneIdx + 1} · ${SPECIES_META[viewport.currentSpecies].name.toUpperCase()}`;
+    reelCtx.fillText(cardTitle.slice(0, 42), cardX + 22, cardY + 29);
+
+    reelCtx.textAlign = "right";
+    reelCtx.fillStyle = "rgba(255, 226, 240, 0.62)";
+    reelCtx.fillText(formatReelTimer(tSec), cardX + cardW - 22, cardY + 29);
+
+    reelCtx.beginPath();
+    reelCtx.moveTo(cardX + 20, cardY + 41);
+    reelCtx.lineTo(cardX + cardW - 20, cardY + 41);
+    reelCtx.strokeStyle = "rgba(255, 200, 228, 0.14)";
+    reelCtx.stroke();
+
+    // Smooth typing multilingual verses inside sleek 2-column showcase
     const totalChars = REEL_VERSES.reduce((acc, l) => acc + l[1].length, 0);
-    const visibleChars = Math.floor((tSec * 14) % (totalChars + 24));
+    const visibleChars = Math.floor((tSec * 14) % (totalChars + 26));
     let charCursor = 0;
 
-    reelCtx.font = '500 17px Georgia, "Times New Roman", serif';
+    reelCtx.textAlign = "left";
     REEL_VERSES.forEach(([tag, verse], i) => {
-      const y = cardY + 65 + i * 20;
-      reelCtx.fillStyle = "rgba(255, 200, 228, 0.45)";
-      reelCtx.fillText(tag, cardX + 22, y);
+      const col = i < 4 ? 0 : 1;
+      const row = i < 4 ? i : i - 4;
+      const baseX = cardX + 24 + col * 316;
+      const y = cardY + 72 + row * 34;
+
+      reelCtx.font = '600 12px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      reelCtx.fillStyle = pal.uiAccent;
+      reelCtx.fillText(tag, baseX, y);
 
       const remain = Math.max(0, visibleChars - charCursor);
       const shown = verse.slice(0, remain);
-      reelCtx.fillStyle = "#fce7f3";
-      reelCtx.fillText(shown, cardX + 64, y);
+      reelCtx.font = '500 18px Georgia, "Times New Roman", serif';
+      reelCtx.fillStyle = "#fff1f8";
+      reelCtx.fillText(shown, baseX + 34, y);
 
       if (remain > 0 && remain < verse.length) {
         const w = reelCtx.measureText(shown).width;
         reelCtx.fillStyle = pal.uiAccent;
-        reelCtx.fillRect(cardX + 66 + w, y - 13, 2, 16);
+        reelCtx.fillRect(baseX + 36 + w, y - 14, 2, 17);
       }
       charCursor += verse.length;
     });
 
-    const prog = Math.min(1, tSec / REEL_DURATION);
-    reelCtx.fillStyle = "rgba(255, 255, 255, 0.12)";
-    reelCtx.fillRect(0, H - 6, W, 6);
-    reelCtx.fillStyle = pal.uiAccent;
-    reelCtx.fillRect(0, H - 6, W * prog, 6);
+    // 8. 7-Chapter Cinematic Progress Scrubber Bar
+    const barY = H - 30;
+    const barLeft = 36;
+    const barRight = W - 36;
+    const gap = 6;
+    const totalSegW = barRight - barLeft - gap * (REEL_TIMELINE.length - 1);
+
+    REEL_TIMELINE.forEach((seg, idx) => {
+      const durFrac = (seg.end - seg.start) / REEL_DURATION;
+      const segW = totalSegW * durFrac;
+      let segStartX = barLeft;
+      for (let j = 0; j < idx; j++) {
+        segStartX += totalSegW * ((REEL_TIMELINE[j].end - REEL_TIMELINE[j].start) / REEL_DURATION) + gap;
+      }
+
+      reelCtx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      reelCtx.beginPath();
+      if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW, 4, 2);
+      else reelCtx.rect(segStartX, barY, segW, 4);
+      reelCtx.fill();
+
+      const fillRatio =
+        tSec >= seg.end ? 1 : tSec <= seg.start ? 0 : (tSec - seg.start) / (seg.end - seg.start);
+      if (fillRatio > 0) {
+        reelCtx.fillStyle = pal.uiAccent;
+        reelCtx.beginPath();
+        if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW * fillRatio, 4, 2);
+        else reelCtx.rect(segStartX, barY, segW * fillRatio, 4);
+        reelCtx.fill();
+      }
+    });
   }
 }

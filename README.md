@@ -58,9 +58,9 @@
 
 <sub>`6 3D SPECIES · 9 PALETTES · DEDICATED /settings`</sub>
 
-- **Minimalist HUD & `/settings` Route ([`src/app/settings/page.tsx`](./src/app/settings/page.tsx)):** Top-left **Settings SVG** icon button redirecting to `/settings` (featuring **Auto-Spin**, **Close-Up Macro View**, **Backdrop Atmosphere**, all **9 Botanical Color Themes**, and the searchable **120 Languages** explorer/pinner) paired with the top-right rendered phrase count and cycling `"I love you"` display.
+- **Minimalist HUD & `/settings` Route ([`src/app/settings/page.tsx`](./src/app/settings/page.tsx)):** Top-left **Settings SVG** icon button redirecting to `/settings` (featuring **Auto-Spin**, **Close-Up Macro View**, **Backdrop Atmosphere**, all **9 Botanical Color Themes**, and the searchable **120 Languages** explorer/pinner) paired with a compact top-right transparent card displaying the active language, phrase count, and `"I love you"` phrase.
 - **Species Dock:** `Rose` (silky `36×32` hybrid-tea petals), `Lotus`, `Sunflower` (`22×28` smooth ray florets + 140-bud Fibonacci center), `Lily`, `Sakura`, `Bouquet`.
-- **Toggles & Scrubbers:** `Bloom` (`18%–100%`), `9` color swatches, searchable `120 Languages` drawer, and `9:16` `Reel Video` studio (`60s` / `1m` `.webm` cycling all `120` languages + synthesized `Fmaj7 → G6 → Em7 → Am9` soundtrack).
+- **Toggles & Scrubbers:** `Bloom` (`18%–100%`), searchable `120 Languages` drawer, `Send Gift` link builder, and cinema-framed `9:16` `Reel Video` studio (`60s` / `1m` `.webm` with bokeh motes, 7-chapter progress bar, two-column dedication card, and synthesized `Fmaj7 → G6 → Em7 → Am9` soundtrack).
 
 </td>
 </tr>
