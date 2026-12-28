@@ -1,0 +1,35 @@
+{
+    "name": "Amorelle",
+    "short_name": "Amorelle",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#7E0A2F",
+    "theme_color": "#090105",
+    "description": "Amorelle — 22,000 Times I Love You 3D Flower Garden & Personalized Gift Studio.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

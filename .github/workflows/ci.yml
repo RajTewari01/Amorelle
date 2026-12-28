@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: love-app-${{ github.ref }}
+  group: amorelle-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -74,13 +74,13 @@ jobs:
           context: .
           push: false
           load: true
-          tags: love-app:ci
+          tags: amorelle:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Smoke-test container endpoints
         run: |
-          cid=$(docker run -d -p 3000:3000 love-app:ci)
+          cid=$(docker run -d -p 3000:3000 amorelle:ci)
           trap "docker rm -f $cid >/dev/null 2>&1 || true" EXIT
           for i in $(seq 1 20); do
             if curl -fsS http://127.0.0.1:3000/ >/dev/null 2>&1; then
@@ -91,9 +91,29 @@ jobs:
           curl -fsS -o /dev/null -w "GET / -> %{http_code}\n" http://127.0.0.1:3000/
           curl -fsS -o /dev/null -w "GET /wasm/flower_kernel.wasm -> %{http_code}\n" http://127.0.0.1:3000/wasm/flower_kernel.wasm
 
+  flutter-verify:
+    name: Flutter Analyze & Test (apps/mobile)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install packages & run analyzer + tests
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
   deploy-vercel:
     name: Deploy Production (Optional CD)
-    needs: docker-build
+    needs: [docker-build, flutter-verify]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
     steps:

@@ -11,7 +11,8 @@ export default defineConfig([
     "build/**",
     "next-env.d.ts",
     "public/wasm/**",
-    "wasm/**"
+    "wasm/**",
+    "apps/**"
   ]),
   {
     rules: {

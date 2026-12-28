@@ -1,6 +1,7 @@
 <!--
 ┌──────────────────────────────────────────────────────────────┐
-│  22,000 Times "I Love You" — 3D Flower Garden & Bouquet      │
+│  Amorelle — 22,000 Times "I Love You" 3D Flower Garden       │
+│  Next.js Web Studio · Hardened WASM · Flutter Mobile App     │
 │  Japanese Minimalist Specification (Washi Light)             │
 └──────────────────────────────────────────────────────────────┘
 -->
@@ -25,7 +26,7 @@
 
 > **Live App:** https://loveapp-weld.vercel.app · **Settings & Themes:** https://loveapp-weld.vercel.app/settings
 >
-> **22,000 Times "I Love You"** is a modular **Next.js + TypeScript + Three.js** 3D floral studio backed by a **hardened AssemblyScript WebAssembly geometry kernel** (`public/wasm/flower_kernel.wasm`) and **no-code gift links (`/?g=...`)**. The original standalone HTML archive remains intact in [`22,000 Times _I Love You_ — 120 Languages 3D Flower Garden & Bouquet (4).html`](./22,000%20Times%20_I%20Love%20You_%20%E2%80%94%20120%20Languages%203D%20Flower%20Garden%20%26%20Bouquet%20%284%29.html).
+> **Amorelle (`22,000 Times "I Love You"`)** combines a modular **Next.js + TypeScript + Three.js** 3D floral studio backed by a **hardened AssemblyScript WebAssembly geometry kernel** (`public/wasm/flower_kernel.wasm`) and **no-code gift links (`/?g=...`)** with a cross-platform **Flutter mobile wrapper (`apps/mobile/`)** featuring the `Amorelle` diagonal ink-wipe splash screen and custom crimson-rose launcher icon. The original standalone HTML archive remains intact in [`22,000 Times _I Love You_ — 120 Languages 3D Flower Garden & Bouquet (4).html`](./22,000%20Times%20_I%20Love%20You_%20%E2%80%94%20120%20Languages%203D%20Flower%20Garden%20%26%20Bouquet%20%284%29.html).
 
 <br/>
 
@@ -91,6 +92,13 @@ docker run -p 3000:3000 love-app
 
 # Production Vercel deploy
 npx vercel --prod
+
+# Flutter Mobile App (apps/mobile — Android, iOS, Web)
+cd apps/mobile
+flutter pub get
+dart run flutter_launcher_icons
+flutter analyze && flutter test
+flutter run
 ```
 
 <br/>
@@ -102,11 +110,23 @@ npx vercel --prod
 ### `〇四 · Workspace Layout`
 
 ```text
-D:\love_app\
+Amorelle/
 ├── .github/workflows/ci.yml
 ├── Dockerfile
 ├── next.config.ts
 ├── package.json
+├── apps/
+│   └── mobile/                          # Flutter Amorelle mobile app (Android, iOS, Web)
+│       ├── assets/
+│       │   ├── app_icon.png             # Custom white-on-crimson rose launcher icon
+│       │   └── images/gengar_squad_splash.jpg
+│       ├── lib/
+│       │   ├── main.dart                # AmorelleApp entrypoint
+│       │   └── screens/
+│       │       ├── launch_screen.dart   # Animated Pacifico "Amorelle" & ink-wipe splash
+│       │       └── amorelle_home_screen.dart # Live 3D garden WebView & retry fallback
+│       ├── test/widget_test.dart        # Splash typography & transition widget tests
+│       └── pubspec.yaml
 ├── wasm/
 │   ├── tsconfig.json
 │   └── petal-kernel.ts                  # Hardened AssemblyScript -> flower_kernel.wasm
@@ -129,5 +149,5 @@ D:\love_app\
 <div align="center">
   <img src="./assets/divider-ma.svg" width="100%" alt=""/>
   <br/>
-  <sub>Next.js · Three.js · Hardened AssemblyScript WebAssembly · 120 Languages</sub>
+  <sub>Next.js · Three.js · Hardened AssemblyScript WebAssembly · Flutter · 120 Languages</sub>
 </div>
