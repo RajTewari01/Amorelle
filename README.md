@@ -16,9 +16,9 @@
 <!-- ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  RESPONSIVE SINGLE-ROW LINK DOCK  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ -->
 
 <div align="center">
-  <a href="#controls-species"><img src="./assets/btn-features.svg" alt="Controls and Species" width="31%"/></a>&nbsp;<a href="#reel-studio"><img src="./assets/btn-reel-studio.svg" alt="WASM Architecture" width="31%"/></a>&nbsp;<a href="https://loveapp-weld.vercel.app"><img src="./assets/btn-deploy.svg" alt="Open Live Vercel Garden" width="31%"/></a>
+  <a href="#controls-species"><img src="./assets/btn-features.svg" alt="Controls and Species" width="33.33%"/></a><a href="#reel-studio"><img src="./assets/btn-reel-studio.svg" alt="WASM Architecture" width="33.33%"/></a><a href="https://loveapp-weld.vercel.app"><img src="./assets/btn-deploy.svg" alt="Open Live Vercel Garden" width="33.33%"/></a>
   <br/><br/>
-  <img src="./assets/spec-pills.svg" alt="Next.js 16 App, Hardened WASM, Three.js r188, 6 3D Species, 9 Color Themes, 120 Languages, Docker and CI/CD" width="100%"/>
+  <img src="./assets/spec-pills.svg" alt="Next.js 16 App Router, Hardened WebAssembly, Three.js r188 WebGL, Docker and CI/CD, 6 Sculpted 3D Species, 9 Botanical Color Themes, 120 Languages, Gift Links, and 1m Reel Studio" width="100%"/>
 </div>
 
 <br/>
