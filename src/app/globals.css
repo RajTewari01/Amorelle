@@ -1079,111 +1079,87 @@ input[type="range"].bloom-slider {
   box-shadow: 0 12px 26px rgba(225, 29, 72, 0.38);
 }
 
-/* Giant Hero Heart + Smooth Swarm Returning to Calm Small Flow (Strictly Behind Small Card) */
+/* Swarm of Multiple Big Balloon Hearts Returning to Calm Small Flow (Behind Message Card) */
 .gift-stage-hearts-layer {
   position: fixed;
   inset: 0;
   z-index: 33;
   pointer-events: none;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.gift-hero-heart {
-  position: relative;
-  width: min(350px, 82vw);
-  z-index: 1;
-  filter: drop-shadow(0 18px 46px rgba(225, 29, 72, 0.42));
-  will-change: transform, opacity;
-  animation: giftHeroHeartCycle 4.3s cubic-bezier(0.2, 0.9, 0.28, 1) forwards;
-}
-
-.gift-hero-heart-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-@keyframes giftHeroHeartCycle {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 54vh, 0) scale(0.26);
-  }
-  26% {
-    opacity: 0.95;
-    transform: translate3d(0, -10px, 0) scale(1.06);
-  }
-  54% {
-    opacity: 0.92;
-    transform: translate3d(0, -16px, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, 22vh, 0) scale(0.2);
-  }
-}
-
-.gift-hero-heart-mini {
-  position: absolute;
-  width: 158px;
-  z-index: 0;
-  opacity: 0.24;
-  pointer-events: none;
-  filter: drop-shadow(0 8px 20px rgba(225, 29, 72, 0.2));
-  animation: giftHeroMiniPulse 3.6s ease-in-out infinite;
-}
-
-@keyframes giftHeroMiniPulse {
-  0%,
-  100% {
-    transform: scale(0.96);
-    opacity: 0.2;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 0.34;
-  }
 }
 
 .gift-swarm-layer,
-.gift-calm-layer {
-  position: fixed;
+.gift-calm-layer,
+.gift-preview-swarm-layer,
+.gift-preview-calm-layer {
+  position: absolute;
   inset: 0;
-  z-index: 2;
   pointer-events: none;
   overflow: hidden;
   container-type: size;
 }
 
+.gift-swarm-layer,
+.gift-calm-layer {
+  position: fixed;
+}
+
+.gift-calm-layer {
+  z-index: 1;
+  animation: giftCalmReveal 1.3s ease 2.2s both;
+}
+
+.gift-preview-calm-layer {
+  z-index: 0;
+  animation: giftCalmReveal 1.1s ease 1.8s both;
+}
+
+.gift-swarm-layer,
+.gift-preview-swarm-layer {
+  z-index: 2;
+}
+
+@keyframes giftCalmReveal {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 .gift-swarm-heart {
   position: absolute;
-  bottom: -36px;
+  bottom: -175px;
   opacity: 0;
   will-change: transform, opacity;
-  filter: drop-shadow(0 4px 10px rgba(225, 29, 72, 0.3));
-  animation: giftSwarmRise var(--rise-dur, 3.2s) cubic-bezier(0.22, 0.52, 0.36, 1)
+  filter: drop-shadow(0 12px 26px rgba(225, 29, 72, 0.36));
+  animation: giftSwarmRise var(--rise-dur, 3.6s) cubic-bezier(0.22, 0.52, 0.36, 1)
     var(--rise-delay, 0s) forwards;
+}
+
+.gift-swarm-heart-mini {
+  bottom: -86px;
+  filter: drop-shadow(0 6px 12px rgba(225, 29, 72, 0.28));
 }
 
 @keyframes giftSwarmRise {
   0% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) scale(0.6);
+    transform: translate3d(0, 0, 0) scale(0.74);
   }
-  15% {
-    opacity: var(--heart-opacity, 0.85);
-    transform: translate3d(calc(var(--drift-x, 18px) * 0.25), -20cqh, 0) scale(1);
+  14% {
+    opacity: var(--heart-opacity, 0.9);
+    transform: translate3d(calc(var(--drift-x, 22px) * 0.24), -22cqh, 0) scale(1);
   }
-  70% {
-    opacity: var(--heart-opacity, 0.8);
-    transform: translate3d(calc(var(--drift-x, 18px) * 0.85), -78cqh, 0) scale(1.05)
+  72% {
+    opacity: var(--heart-opacity, 0.88);
+    transform: translate3d(calc(var(--drift-x, 22px) * 0.86), -78cqh, 0) scale(1.06)
       rotate(var(--tilt-deg, 10deg));
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--drift-x, 18px), calc(-100cqh - 52px), 0) scale(0.85)
+    transform: translate3d(var(--drift-x, 22px), calc(-100cqh - 210px), 0) scale(0.92)
       rotate(var(--tilt-deg, 10deg));
   }
 }

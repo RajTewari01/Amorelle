@@ -15,28 +15,43 @@ interface StreamHeartSpec {
   readonly shade: 0 | 1 | 2;
 }
 
-// Initial celebratory swarm that surges up behind the huge heart & message box and clears out cleanly
-const STAGE_SWARM_HEARTS: readonly StreamHeartSpec[] = [
-  { leftPct: 12, sizePx: 18, durationSec: 3.1, delaySec: 0.05, driftPx: 22, tiltDeg: -10, opacity: 0.84, shade: 0 },
-  { leftPct: 21, sizePx: 24, durationSec: 3.4, delaySec: 0.14, driftPx: -24, tiltDeg: 12, opacity: 0.88, shade: 1 },
-  { leftPct: 29, sizePx: 16, durationSec: 2.9, delaySec: 0.24, driftPx: 18, tiltDeg: -8, opacity: 0.8, shade: 2 },
-  { leftPct: 37, sizePx: 22, durationSec: 3.3, delaySec: 0.08, driftPx: -18, tiltDeg: 10, opacity: 0.86, shade: 0 },
-  { leftPct: 45, sizePx: 26, durationSec: 3.6, delaySec: 0.18, driftPx: 20, tiltDeg: -12, opacity: 0.9, shade: 1 },
-  { leftPct: 54, sizePx: 20, durationSec: 3.2, delaySec: 0.28, driftPx: -22, tiltDeg: 11, opacity: 0.85, shade: 2 },
-  { leftPct: 62, sizePx: 25, durationSec: 3.5, delaySec: 0.1, driftPx: 24, tiltDeg: -9, opacity: 0.88, shade: 0 },
-  { leftPct: 71, sizePx: 17, durationSec: 3.0, delaySec: 0.34, driftPx: -20, tiltDeg: 13, opacity: 0.82, shade: 1 },
-  { leftPct: 79, sizePx: 22, durationSec: 3.4, delaySec: 0.2, driftPx: 19, tiltDeg: -11, opacity: 0.86, shade: 2 },
-  { leftPct: 87, sizePx: 18, durationSec: 3.1, delaySec: 0.3, driftPx: -18, tiltDeg: 9, opacity: 0.82, shade: 0 },
-  { leftPct: 17, sizePx: 15, durationSec: 3.3, delaySec: 0.44, driftPx: 15, tiltDeg: 8, opacity: 0.76, shade: 2 },
-  { leftPct: 33, sizePx: 21, durationSec: 3.5, delaySec: 0.52, driftPx: -16, tiltDeg: -10, opacity: 0.82, shade: 1 },
-  { leftPct: 50, sizePx: 19, durationSec: 3.2, delaySec: 0.38, driftPx: 16, tiltDeg: 12, opacity: 0.8, shade: 0 },
-  { leftPct: 67, sizePx: 21, durationSec: 3.4, delaySec: 0.48, driftPx: -19, tiltDeg: -8, opacity: 0.84, shade: 2 },
-  { leftPct: 83, sizePx: 16, durationSec: 3.1, delaySec: 0.56, driftPx: 14, tiltDeg: 10, opacity: 0.78, shade: 1 }
+// Swarm of multiple BIG balloon hearts rising smoothly from bottom to top of the screen
+const STAGE_BIG_SWARM: readonly StreamHeartSpec[] = [
+  { leftPct: 2, sizePx: 92, durationSec: 3.4, delaySec: 0.0, driftPx: 26, tiltDeg: -10, opacity: 0.9, shade: 0 },
+  { leftPct: 9, sizePx: 128, durationSec: 3.8, delaySec: 0.14, driftPx: -30, tiltDeg: 12, opacity: 0.92, shade: 1 },
+  { leftPct: 16, sizePx: 84, durationSec: 3.2, delaySec: 0.28, driftPx: 22, tiltDeg: -8, opacity: 0.88, shade: 2 },
+  { leftPct: 22, sizePx: 142, durationSec: 4.1, delaySec: 0.08, driftPx: -24, tiltDeg: 9, opacity: 0.94, shade: 0 },
+  { leftPct: 30, sizePx: 108, durationSec: 3.6, delaySec: 0.42, driftPx: 32, tiltDeg: -12, opacity: 0.9, shade: 1 },
+  { leftPct: 37, sizePx: 136, durationSec: 3.9, delaySec: 0.2, driftPx: -28, tiltDeg: 11, opacity: 0.92, shade: 2 },
+  { leftPct: 44, sizePx: 96, durationSec: 3.5, delaySec: 0.54, driftPx: 24, tiltDeg: -9, opacity: 0.88, shade: 0 },
+  { leftPct: 50, sizePx: 148, durationSec: 4.2, delaySec: 0.05, driftPx: -22, tiltDeg: 10, opacity: 0.95, shade: 1 },
+  { leftPct: 57, sizePx: 112, durationSec: 3.7, delaySec: 0.34, driftPx: 28, tiltDeg: -11, opacity: 0.9, shade: 2 },
+  { leftPct: 64, sizePx: 134, durationSec: 4.0, delaySec: 0.16, driftPx: -32, tiltDeg: 13, opacity: 0.92, shade: 0 },
+  { leftPct: 71, sizePx: 88, durationSec: 3.3, delaySec: 0.48, driftPx: 20, tiltDeg: -10, opacity: 0.86, shade: 1 },
+  { leftPct: 78, sizePx: 138, durationSec: 4.1, delaySec: 0.26, driftPx: -26, tiltDeg: 8, opacity: 0.94, shade: 2 },
+  { leftPct: 84, sizePx: 102, durationSec: 3.6, delaySec: 0.62, driftPx: 22, tiltDeg: -12, opacity: 0.88, shade: 0 },
+  { leftPct: 90, sizePx: 118, durationSec: 3.9, delaySec: 0.12, driftPx: -24, tiltDeg: 10, opacity: 0.9, shade: 1 },
+  { leftPct: 14, sizePx: 110, durationSec: 3.8, delaySec: 0.72, driftPx: 25, tiltDeg: 11, opacity: 0.88, shade: 2 },
+  { leftPct: 39, sizePx: 98, durationSec: 3.5, delaySec: 0.82, driftPx: -22, tiltDeg: -9, opacity: 0.86, shade: 0 },
+  { leftPct: 62, sizePx: 124, durationSec: 3.9, delaySec: 0.76, driftPx: 24, tiltDeg: 12, opacity: 0.9, shade: 1 },
+  { leftPct: 81, sizePx: 94, durationSec: 3.5, delaySec: 0.88, driftPx: -20, tiltDeg: -11, opacity: 0.86, shade: 2 }
 ];
 
-// Evenly phased continuous calm stream (negative delay spreads hearts uniformly across full screen height)
+// Scaled swarm of big balloon hearts inside the preview box
+const PREVIEW_BIG_SWARM: readonly StreamHeartSpec[] = [
+  { leftPct: 5, sizePx: 46, durationSec: 2.8, delaySec: 0.0, driftPx: 14, tiltDeg: -10, opacity: 0.88, shade: 0 },
+  { leftPct: 19, sizePx: 62, durationSec: 3.1, delaySec: 0.14, driftPx: -16, tiltDeg: 11, opacity: 0.9, shade: 1 },
+  { leftPct: 35, sizePx: 54, durationSec: 2.9, delaySec: 0.24, driftPx: 14, tiltDeg: -9, opacity: 0.88, shade: 2 },
+  { leftPct: 50, sizePx: 68, durationSec: 3.2, delaySec: 0.06, driftPx: -14, tiltDeg: 10, opacity: 0.92, shade: 0 },
+  { leftPct: 65, sizePx: 52, durationSec: 2.9, delaySec: 0.3, driftPx: 16, tiltDeg: -11, opacity: 0.88, shade: 1 },
+  { leftPct: 80, sizePx: 60, durationSec: 3.1, delaySec: 0.16, driftPx: -14, tiltDeg: 9, opacity: 0.9, shade: 2 },
+  { leftPct: 27, sizePx: 48, durationSec: 3.0, delaySec: 0.44, driftPx: 12, tiltDeg: 8, opacity: 0.84, shade: 1 },
+  { leftPct: 68, sizePx: 50, durationSec: 3.0, delaySec: 0.5, driftPx: -12, tiltDeg: -9, opacity: 0.85, shade: 0 }
+];
+
+// Steady gentle small hearts returning after the big balloon swarm finishes rising
 const STAGE_CALM_HEARTS: readonly StreamHeartSpec[] = Array.from({ length: 12 }, (_, i) => {
-  const durationSec = 7.2 + (i % 3) * 0.85;
+  const durationSec = 7.4 + (i % 3) * 0.85;
   return {
     leftPct: 7 + ((i * 8.1) % 86),
     sizePx: 11 + (i % 4) * 2.5,
@@ -63,53 +78,44 @@ const PREVIEW_CALM_HEARTS: readonly StreamHeartSpec[] = Array.from({ length: 9 }
   };
 });
 
-const HEART_SHADES: readonly [string, string, string] = ["#e11d48", "#fb7185", "#f43f5e"];
+const BALLOON_STOPS: readonly [readonly [string, string, string], readonly [string, string, string], readonly [string, string, string]] = [
+  ["#fda4af", "#f43f5e", "#9f1239"],
+  ["#fbcfe8", "#fb7185", "#be123c"],
+  ["#fecdd3", "#e11d48", "#881337"]
+];
 
-function GlossHeartIcon({ size, shade }: { readonly size: number; readonly shade: 0 | 1 | 2 }) {
+function GlossBalloonHeart({
+  size,
+  shade,
+  gradId
+}: {
+  readonly size: number;
+  readonly shade: 0 | 1 | 2;
+  readonly gradId: string;
+}) {
+  const [c0, c1, c2] = BALLOON_STOPS[shade];
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id={gradId} cx="35%" cy="28%" r="72%">
+          <stop offset="0%" stopColor={c0} />
+          <stop offset="44%" stopColor={c1} />
+          <stop offset="100%" stopColor={c2} />
+        </radialGradient>
+      </defs>
       <path
         d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-        fill={HEART_SHADES[shade]}
+        fill={`url(#${gradId})`}
       />
       <ellipse
-        cx="7.6"
+        cx="7.7"
         cy="7.3"
-        rx="2.1"
-        ry="1.2"
-        transform="rotate(-28 7.6 7.3)"
-        fill="rgba(255, 255, 255, 0.45)"
+        rx="2.2"
+        ry="1.15"
+        transform="rotate(-28 7.7 7.3)"
+        fill="rgba(255, 255, 255, 0.42)"
       />
     </svg>
-  );
-}
-
-function HeroHeartBubble({ mini = false }: { readonly mini?: boolean }) {
-  return (
-    <div className={mini ? "gift-hero-heart-mini" : "gift-hero-heart"} aria-hidden="true">
-      <svg viewBox="0 0 200 185" className="gift-hero-heart-svg">
-        <defs>
-          <radialGradient id={mini ? "heroHeartMini" : "heroHeartStage"} cx="36%" cy="30%" r="72%">
-            <stop offset="0%" stopColor="rgba(255, 196, 214, 0.92)" />
-            <stop offset="38%" stopColor="rgba(244, 63, 94, 0.84)" />
-            <stop offset="78%" stopColor="rgba(190, 18, 60, 0.88)" />
-            <stop offset="100%" stopColor="rgba(136, 19, 55, 0.92)" />
-          </radialGradient>
-        </defs>
-        <path
-          d="M100 172 C95 168 14 114 14 58 C14 26 38 6 66 6 C82 6 94 14 100 25 C106 14 118 6 134 6 C162 6 186 26 186 58 C186 114 105 168 100 172 Z"
-          fill={`url(#${mini ? "heroHeartMini" : "heroHeartStage"})`}
-        />
-        <ellipse
-          cx="58"
-          cy="44"
-          rx="20"
-          ry="10"
-          transform="rotate(-26 58 44)"
-          fill="rgba(255, 255, 255, 0.34)"
-        />
-      </svg>
-    </div>
   );
 }
 
@@ -146,7 +152,8 @@ export function GiftMessageBubble({
   const renderHeartStream = (
     hearts: readonly StreamHeartSpec[],
     layerClass: string,
-    itemClass: string
+    itemClass: string,
+    idPrefix: string
   ) => (
     <div className={layerClass} aria-hidden="true">
       {hearts.map((h, idx) => {
@@ -160,7 +167,11 @@ export function GiftMessageBubble({
         } as CSSProperties;
         return (
           <span key={idx} className={itemClass} style={style}>
-            <GlossHeartIcon size={h.sizePx} shade={h.shade} />
+            <GlossBalloonHeart
+              size={h.sizePx}
+              shade={h.shade}
+              gradId={`gb_${idPrefix}_${idx}`}
+            />
           </span>
         );
       })}
@@ -223,8 +234,10 @@ export function GiftMessageBubble({
   if (mode === "preview") {
     return (
       <div className="gift-preview-stage">
-        <HeroHeartBubble mini />
-        {renderHeartStream(PREVIEW_CALM_HEARTS, "gift-preview-balloons", "gift-calm-heart")}
+        <div key={`phearts-${theme.key}`} className="gift-preview-balloons" aria-hidden="true">
+          {renderHeartStream(PREVIEW_BIG_SWARM, "gift-preview-swarm-layer", "gift-swarm-heart gift-swarm-heart-mini", "pswarm")}
+          {renderHeartStream(PREVIEW_CALM_HEARTS, "gift-preview-calm-layer", "gift-calm-heart", "pcalm")}
+        </div>
         <div key={`preview-${theme.key}`} className="gift-preview-card-wrap">
           {renderCardContent("gift-bubble-preview")}
         </div>
@@ -254,9 +267,8 @@ export function GiftMessageBubble({
   return (
     <>
       <div key={`hearts-${replayKey}`} className="gift-stage-hearts-layer" aria-hidden="true">
-        <HeroHeartBubble />
-        {renderHeartStream(STAGE_SWARM_HEARTS, "gift-swarm-layer", "gift-swarm-heart")}
-        {renderHeartStream(STAGE_CALM_HEARTS, "gift-calm-layer", "gift-calm-heart")}
+        {renderHeartStream(STAGE_BIG_SWARM, "gift-swarm-layer", "gift-swarm-heart", "sswarm")}
+        {renderHeartStream(STAGE_CALM_HEARTS, "gift-calm-layer", "gift-calm-heart", "scalm")}
       </div>
 
       <div className="gift-stage-center" role="region" aria-label="Personalized gift message">
