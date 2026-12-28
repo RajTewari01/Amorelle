@@ -1,0 +1,4100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>22,000 Times "I Love You" — 120 Languages 3D Flower Garden &amp; Bouquet</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #050104;
+      --accent: #f472b6;
+      --accent-2: #fb7185;
+      --accent-glow: rgba(244, 114, 182, 0.55);
+      --accent-soft: rgba(244, 114, 182, 0.20);
+      --glass: rgba(18, 6, 14, 0.76);
+      --border: rgba(255, 190, 220, 0.18);
+      --text: #fdf2f8;
+      --muted: rgba(253, 242, 248, 0.68);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #16040f 0%, #070105 58%, #020002 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      transition: background 0.5s ease;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    .hero-stats {
+      position: fixed;
+      top: 22px;
+      left: 24px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hero-count {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: #ffe6f2;
+      text-shadow: 0 4px 24px rgba(244, 63, 142, 0.35);
+    }
+
+    .hero-sub {
+      margin-top: 6px;
+      font-size: clamp(0.82rem, 1.4vw, 0.95rem);
+      line-height: 1.38;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .hero-sub strong {
+      color: #fbcfe8;
+      font-weight: 500;
+    }
+
+    .phrase-toast {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      z-index: 20;
+      background: rgba(24, 24, 28, 0.46);
+      border: none;
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      border-radius: 14px;
+      padding: 10px 14px;
+      text-align: right;
+      max-width: min(260px, 46vw);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .phrase-lang {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .phrase-text {
+      margin-top: 2px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.02rem;
+      color: #fff;
+      word-break: break-word;
+    }
+
+    /* Bottom stacked dock: species selector + action controls */
+    .bottom-stack {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 20px);
+    }
+
+    @keyframes cupertinoSwitchBounce {
+      0%   { transform: scale(1); }
+      28%  { transform: scale(0.89, 0.92); }
+      60%  { transform: scale(1.07, 1.04); }
+      82%  { transform: scale(0.985, 0.99); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes indicatorFlowBounce {
+      0%   { filter: brightness(1); }
+      45%  { filter: brightness(1.04); }
+      100% { filter: brightness(1); }
+    }
+
+    .bounce-pop {
+      animation: cupertinoSwitchBounce 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .species-dock,
+    .controls-dock {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 6px;
+      background: rgba(24, 24, 28, 0.46);
+      backdrop-filter: blur(28px) saturate(145%);
+      -webkit-backdrop-filter: blur(28px) saturate(145%);
+      border: none;
+      border-radius: 999px;
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.56);
+      max-width: calc(100vw - 20px);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .controls-dock {
+      padding: 6px 8px;
+      gap: 7px;
+    }
+
+    .species-dock::-webkit-scrollbar,
+    .controls-dock::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Sliding solid-white Cupertino pill with fluent spring-bounce travel */
+    .species-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 0;
+      width: 56px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+      z-index: 0;
+      pointer-events: none;
+      will-change: transform, width;
+      transition: transform 0.56s cubic-bezier(0.32, 1.48, 0.56, 1), width 0.56s cubic-bezier(0.32, 1.48, 0.56, 1);
+    }
+
+    .species-indicator.no-anim {
+      transition: none !important;
+    }
+
+    .species-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.74);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      font-size: 0.79rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.28s ease, transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .species-btn:hover {
+      color: #ffffff;
+    }
+
+    .species-btn:active {
+      transform: scale(0.90);
+    }
+
+    .species-btn.active {
+      color: #09090b;
+      font-weight: 600;
+    }
+
+    .species-btn[data-species="bouquet"] {
+      letter-spacing: -0.01em;
+    }
+
+    /* Borderless Cupertino Glassmorphism Action Buttons (zero grey border, zero neon) */
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.11);
+      color: #f5f5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      transition: background 0.24s ease, color 0.24s ease, box-shadow 0.26s ease, transform 0.40s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.90);
+    }
+
+    .ctrl-btn.active {
+      background: #ffffff;
+      color: #09090b;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+    }
+
+    .ctrl-btn.active:hover {
+      background: #f2f2f5;
+      color: #09090b;
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.09);
+      flex-shrink: 0;
+    }
+
+    /* === BORDERLESS SOLID BLACK & PURE WHITE CUPERTINO BLOOM SLIDER === */
+    .bloom-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.62);
+      border: none;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+      flex-shrink: 0;
+      transition: background 0.25s ease;
+    }
+
+    .bloom-pill:hover,
+    .bloom-pill:focus-within {
+      background: rgba(0, 0, 0, 0.78);
+    }
+
+    .bloom-icon {
+      width: 14px;
+      height: 14px;
+      color: rgba(255, 255, 255, 0.52);
+      flex-shrink: 0;
+      transition: color 0.25s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bloom-icon.open-icon {
+      color: #ffffff;
+    }
+
+    .bloom-pill.scrubbing .bloom-icon.open-icon {
+      transform: scale(1.18);
+    }
+
+    .premium-slider-track-wrap {
+      position: relative;
+      width: 118px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+    }
+
+    .premium-track-bg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 8px;
+      border-radius: 999px;
+      background: #000000;
+      border: none;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .premium-track-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      border-radius: 999px;
+      background: #ffffff;
+      transition: width 0.46s cubic-bezier(0.32, 1.48, 0.56, 1);
+    }
+
+    .bloom-pill.scrubbing .premium-track-fill {
+      transition: width 0.04s linear;
+    }
+
+    .premium-track-ticks {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      opacity: 0.18;
+    }
+
+    .premium-track-ticks span {
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .premium-thumb {
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      width: 20px;
+      height: 20px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #ffffff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
+      pointer-events: none;
+      transition: left 0.46s cubic-bezier(0.32, 1.48, 0.56, 1), transform 0.40s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+    }
+
+    .bloom-pill.scrubbing .premium-thumb {
+      transition: left 0.04s linear, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      transform: translate(-50%, -50%) scale(1.22);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.82);
+    }
+
+    .bloom-pill:hover .premium-thumb {
+      transform: translate(-50%, -50%) scale(1.12);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.76);
+    }
+
+    input[type="range"].bloom-slider {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+      margin: 0;
+    }
+
+    .bloom-value {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      font-size: 0.73rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      min-width: 34px;
+      text-align: right;
+      letter-spacing: 0.01em;
+    }
+
+    .palette-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 3px;
+      flex-shrink: 0;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.40s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.16);
+    }
+
+    .swatch:active {
+      transform: scale(0.88);
+    }
+
+    .swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.20);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .lang-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(360px, 92vw);
+      height: 100%;
+      z-index: 40;
+      background: rgba(12, 4, 10, 0.92);
+      border-left: 1px solid var(--border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lang-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      color: #ffe4f3;
+    }
+
+    .drawer-close {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .drawer-search-wrap {
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(255, 190, 220, 0.08);
+    }
+
+    .drawer-search {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .drawer-search:focus {
+      border-color: var(--accent);
+    }
+
+    .lang-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 24px;
+    }
+
+    .lang-item {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .lang-item:hover {
+      background: rgba(244, 114, 182, 0.12);
+      border-color: rgba(244, 114, 182, 0.25);
+    }
+
+    .lang-item-name {
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .lang-item-phrase {
+      font-size: 0.88rem;
+      color: #ffe4f3;
+      text-align: right;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .hint-caption {
+      font-size: 0.72rem;
+      color: rgba(255, 220, 238, 0.48);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.6s ease;
+    }
+
+    @media (max-width: 600px) {
+      .hero-stats {
+        top: 14px;
+        left: 16px;
+      }
+      .phrase-toast {
+        top: 14px;
+        right: 16px;
+        padding: 8px 11px;
+      }
+      .bottom-stack {
+        bottom: 12px;
+        gap: 6px;
+      }
+      .species-dock,
+      .controls-dock {
+        padding: 5px 8px;
+        gap: 5px;
+      }
+      .premium-slider-track-wrap {
+        width: 84px;
+      }
+    }
+
+    .ctrl-btn.reel-btn {
+      background: #ffffff;
+      border: none;
+      color: #09090b;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+    }
+
+    .ctrl-btn.reel-btn:hover {
+      background: #ececf0;
+      color: #09090b;
+      transform: translateY(-1px);
+    }
+
+    /* === INSTAGRAM REEL STUDIO OVERLAY === */
+    .reel-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 1, 3, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .reel-modal.open {
+      display: flex;
+    }
+
+    .reel-topbar {
+      width: min(440px, 94vw);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reel-heading {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      color: #ffe6f2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rec-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #fecdd3;
+      background: rgba(225, 29, 72, 0.25);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rec-badge.active {
+      display: inline-flex;
+    }
+
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fb7185;
+      box-shadow: 0 0 8px #f43f5e;
+      animation: recPulse 1s infinite;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .reel-stage-wrap {
+      position: relative;
+      height: min(68vh, 660px);
+      aspect-ratio: 9 / 16;
+      max-width: 92vw;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 190, 220, 0.24);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78), 0 0 40px rgba(244, 114, 182, 0.14);
+      background: #050104;
+    }
+
+    #reel-canvas,
+    #reel-playback {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    #reel-playback {
+      display: none;
+      background: #050104;
+    }
+
+    .reel-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: min(500px, 96vw);
+    }
+
+    .reel-status {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+      min-height: 1.1em;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container" aria-label="Interactive 3D flowers and bouquet made of I love you in 120 languages"></div>
+
+  <header class="hero-stats">
+    <div class="hero-count" id="hero-count">21,709</div>
+    <div class="hero-sub">
+      times <strong>“I love you”</strong><br />
+      120 languages · <span id="species-label">Rose</span>
+    </div>
+  </header>
+
+  <div class="phrase-toast" id="phrase-toast" aria-live="polite">
+    <div class="phrase-lang" id="toast-lang">French</div>
+    <div class="phrase-text" id="toast-text">Je t'aime</div>
+  </div>
+
+  <div class="bottom-stack">
+    <div class="hint-caption" id="hint-caption">Drag to orbit · Scroll or pinch to zoom in and read the petals</div>
+
+    <div class="species-dock" id="species-dock" role="tablist" aria-label="Flower species">
+      <div class="species-indicator no-anim" id="species-indicator" aria-hidden="true"></div>
+      <button type="button" class="species-btn active" data-species="rose" role="tab" aria-selected="true">Rose</button>
+      <button type="button" class="species-btn" data-species="lotus" role="tab" aria-selected="false">Lotus</button>
+      <button type="button" class="species-btn" data-species="sunflower" role="tab" aria-selected="false">Sunflower</button>
+      <button type="button" class="species-btn" data-species="lily" role="tab" aria-selected="false">Lily</button>
+      <button type="button" class="species-btn" data-species="sakura" role="tab" aria-selected="false">Sakura</button>
+      <button type="button" class="species-btn" data-species="bouquet" role="tab" aria-selected="false">Bouquet</button>
+    </div>
+
+    <nav class="controls-dock" aria-label="Flower controls">
+      <button type="button" class="ctrl-btn active" id="btn-rotate" title="Toggle gentle rotation">Auto-Spin</button>
+      <button type="button" class="ctrl-btn" id="btn-zoom" title="Zoom in close to read the text">Close-Up</button>
+      <div class="divider"></div>
+
+      <div class="bloom-pill" id="bloom-pill" title="Slide to unfold from bud to full bloom">
+        <svg class="bloom-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21V11"></path>
+          <path d="M12 11C9 10 7.5 7 9.5 4.5C11 3 12 2.5 12 2.5C12 2.5 13 3 14.5 4.5C16.5 7 15 10 12 11Z"></path>
+        </svg>
+        <div class="premium-slider-track-wrap">
+          <div class="premium-track-bg">
+            <div class="premium-track-fill" id="bloom-fill"></div>
+          </div>
+          <div class="premium-track-ticks" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="premium-thumb" id="bloom-thumb"></div>
+          <input type="range" class="bloom-slider" id="bloom-slider" min="0.18" max="1" step="0.005" value="1" aria-label="Flower bloom openness" />
+        </div>
+        <svg class="bloom-icon open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="2.6"></circle>
+          <path d="M12 2.5c1.8 2.2 1.8 4.8 0 6.8-1.8-2-1.8-4.6 0-6.8Z"></path>
+          <path d="M12 14.7c1.8 2 1.8 4.6 0 6.8-1.8-2.2-1.8-4.8 0-6.8Z"></path>
+          <path d="M2.5 12c2.2-1.8 4.8-1.8 6.8 0-2 1.8-4.6 1.8-6.8 0Z"></path>
+          <path d="M14.7 12c2-1.8 4.6-1.8 6.8 0-2.2 1.8-4.8 1.8-6.8 0Z"></path>
+        </svg>
+        <span class="bloom-value" id="bloom-value">100%</span>
+      </div>
+
+      <div class="divider"></div>
+      <div class="palette-group" role="group" aria-label="Flower color palette">
+        <button type="button" class="swatch active" data-palette="rose" style="background: linear-gradient(135deg, #f472b6, #7a1144);" title="Magenta Rose"></button>
+        <button type="button" class="swatch" data-palette="crimson" style="background: linear-gradient(135deg, #fb7185, #7f091d);" title="Velvet Crimson"></button>
+        <button type="button" class="swatch" data-palette="blush" style="background: linear-gradient(135deg, #ffe4ec, #c0587e);" title="Blush Pearl"></button>
+        <button type="button" class="swatch" data-palette="gold" style="background: linear-gradient(135deg, #fde047, #b45309);" title="Golden Sun"></button>
+        <button type="button" class="swatch" data-palette="violet" style="background: linear-gradient(135deg, #d8b4fe, #581c87);" title="Midnight Orchid"></button>
+      </div>
+      <div class="divider"></div>
+      <button type="button" class="ctrl-btn" id="btn-langs">120 Languages</button>
+      <button type="button" class="ctrl-btn reel-btn" id="btn-reel" title="Open Instagram Reel Video Studio">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        Reel Video
+      </button>
+    </nav>
+  </div>
+
+
+  <section class="reel-modal" id="reel-modal" aria-label="Instagram Reel Video Studio">
+    <div class="reel-topbar">
+      <div class="reel-heading">
+        <span>Instagram Reel Studio</span>
+        <span class="rec-badge" id="rec-badge"><span class="rec-dot"></span><span id="rec-timer">00:00 / 00:16</span></span>
+      </div>
+      <button type="button" class="drawer-close" id="btn-close-reel" aria-label="Close Reel Studio">&times;</button>
+    </div>
+
+    <div class="reel-stage-wrap">
+      <canvas id="reel-canvas" width="720" height="1280"></canvas>
+      <video id="reel-playback" controls playsinline loop></video>
+    </div>
+
+    <div class="reel-actions">
+      <button type="button" class="ctrl-btn" id="btn-reel-preview">Replay Preview</button>
+      <button type="button" class="ctrl-btn reel-btn" id="btn-reel-record">Record &amp; Export Video (16s)</button>
+      <button type="button" class="ctrl-btn active" id="btn-reel-audio">Music: On</button>
+      <a class="ctrl-btn reel-btn" id="btn-reel-download" style="display:none; text-decoration:none;" download="love-flower-reel.webm">Download Video</a>
+    </div>
+    <div class="reel-status" id="reel-status">9:16 HD showcase of your live 3D flowers · Click Record to export with ambient music</div>
+  </section>
+
+  <aside class="lang-drawer" id="lang-drawer" aria-label="120 languages list">
+    <div class="drawer-header">
+      <div class="drawer-title">120 Languages</div>
+      <button type="button" class="drawer-close" id="btn-close-drawer" aria-label="Close languages drawer">&times;</button>
+    </div>
+    <div class="drawer-search-wrap">
+      <input type="text" class="drawer-search" id="lang-search" placeholder="Search language or phrase..." autocomplete="off" />
+    </div>
+    <div class="lang-list" id="lang-list"></div>
+  </aside>
+
+  <script>
+    // 120 authentic ways to say "I love you"
+    const LANGUAGES = [
+      ["English", "I love you"],
+      ["French", "Je t'aime"],
+      ["Spanish", "Te amo"],
+      ["Italian", "Ti amo"],
+      ["Portuguese", "Eu te amo"],
+      ["German", "Ich liebe dich"],
+      ["Dutch", "Ik hou van jou"],
+      ["Swedish", "Jag älskar dig"],
+      ["Norwegian", "Jeg elsker deg"],
+      ["Danish", "Jeg elsker dig"],
+      ["Icelandic", "Ég elska þig"],
+      ["Faroese", "Eg elski teg"],
+      ["Finnish", "Minä rakastan sinua"],
+      ["Estonian", "Ma armastan sind"],
+      ["Hungarian", "Szeretlek"],
+      ["Latvian", "Es tevi mīlu"],
+      ["Lithuanian", "Aš tave myliu"],
+      ["Polish", "Kocham cię"],
+      ["Czech", "Miluji tě"],
+      ["Slovak", "Ľúbim ťa"],
+      ["Slovenian", "Ljubim te"],
+      ["Croatian", "Volim te"],
+      ["Serbian", "Волим те"],
+      ["Bosnian", "Volim te"],
+      ["Bulgarian", "Обичам те"],
+      ["Macedonian", "Те сакам"],
+      ["Russian", "Я тебя люблю"],
+      ["Ukrainian", "Я тебе кохаю"],
+      ["Belarusian", "Я цябе кахаю"],
+      ["Greek", "Σ' αγαπώ"],
+      ["Romanian", "Te iubesc"],
+      ["Albanian", "Të dua"],
+      ["Turkish", "Seni seviyorum"],
+      ["Azerbaijani", "Mən səni sevirəm"],
+      ["Georgian", "მიყვარხარ"],
+      ["Armenian", "Ես քեզ սիրում եմ"],
+      ["Arabic", "أحبك"],
+      ["Hebrew", "אני אוהב אותך"],
+      ["Persian", "دوستت دارم"],
+      ["Kurdish", "Ez te hez dikim"],
+      ["Urdu", "میں تم سے پیار کرتا ہوں"],
+      ["Hindi", "मैं तुमसे प्यार करता हूँ"],
+      ["Bengali", "আমি তোমায় ভালোবাসি"],
+      ["Punjabi", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+      ["Marathi", "माझं तुझ्यावर प्रेम आहे"],
+      ["Gujarati", "હું તને પ્રેમ કરું છું"],
+      ["Tamil", "நான் உன்னை காதலிக்கிறேன்"],
+      ["Telugu", "నేను నిన్ను ప్రేమిస్తున్నాను"],
+      ["Kannada", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+      ["Malayalam", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],
+      ["Odia", "ମୁଁ ତୁମକୁ ଭଲ ପାଏ"],
+      ["Assamese", "মই তোমাক ভাল পাওঁ"],
+      ["Nepali", "म तिमीलाई माया गर्छु"],
+      ["Sinhala", "මම ඔයාට ආදරෙයි"],
+      ["Mandarin", "我爱你"],
+      ["Cantonese", "我愛你"],
+      ["Japanese", "愛してる"],
+      ["Korean", "사랑해"],
+      ["Vietnamese", "Anh yêu em"],
+      ["Thai", "ฉันรักคุณ"],
+      ["Lao", "ຂ້ອຍຮັກເຈົ້າ"],
+      ["Khmer", "ខ្ញុំស្រឡាញ់អ្នក"],
+      ["Burmese", "ချစ်တယ်"],
+      ["Malay", "Saya cinta padamu"],
+      ["Indonesian", "Aku cinta kamu"],
+      ["Javanese", "Aku tresna sampeyan"],
+      ["Sundanese", "Abdi bogoh ka anjeun"],
+      ["Tagalog", "Mahal kita"],
+      ["Cebuano", "Gihigugma ko ikaw"],
+      ["Ilocano", "Ay-ayaten ka"],
+      ["Mongolian", "Би чамд хайртай"],
+      ["Kazakh", "Мен сені жақсы көремін"],
+      ["Uzbek", "Men seni sevaman"],
+      ["Kyrgyz", "Мен сени сүйөм"],
+      ["Turkmen", "Men seni söýýärin"],
+      ["Tajik", "Ман туро дӯст медорам"],
+      ["Pashto", "زه تا سره مینه لرم"],
+      ["Swahili", "Nakupenda"],
+      ["Amharic", "እወድሻለሁ"],
+      ["Somali", "Waan ku jeclahay"],
+      ["Oromo", "Sin jaaladha"],
+      ["Yoruba", "Mo nifẹ rẹ"],
+      ["Igbo", "A hụrụ m gị n'anya"],
+      ["Hausa", "Ina son ka"],
+      ["Zulu", "Ngiyakuthanda"],
+      ["Xhosa", "Ndiyakuthanda"],
+      ["Afrikaans", "Ek is lief vir jou"],
+      ["Shona", "Ndinokuda"],
+      ["Chichewa", "Ndimakukonda"],
+      ["Kinyarwanda", "Ndagukunda"],
+      ["Luganda", "Nkwagala"],
+      ["Malagasy", "Tiako ianao"],
+      ["Wolof", "Dama la bëgg"],
+      ["Twi", "Me dɔ wo"],
+      ["Irish", "Tá grá agam duit"],
+      ["Scottish Gaelic", "Tha gaol agam ort"],
+      ["Welsh", "Rwy'n dy garu di"],
+      ["Breton", "Da garout a ran"],
+      ["Basque", "Maite zaitut"],
+      ["Catalan", "T'estimo"],
+      ["Galician", "Quérote"],
+      ["Corsican", "Ti tengu caru"],
+      ["Maltese", "Inħobbok"],
+      ["Luxembourgish", "Ech hunn dech gär"],
+      ["Frisian", "Ik hâld fan dy"],
+      ["Esperanto", "Mi amas vin"],
+      ["Latin", "Te amo"],
+      ["Hawaiian", "Aloha au iā ʻoe"],
+      ["Maori", "Aroha ahau ki a koe"],
+      ["Samoan", "Ou te alofa ia te oe"],
+      ["Tahitian", "Ua here au ia oe"],
+      ["Fijian", "Au domoni iko"],
+      ["Tongan", "Oku ou ofa atu"],
+      ["Quechua", "Kuyayki"],
+      ["Guarani", "Rohayhu"],
+      ["Nahuatl", "Nimitztlazohtla"],
+      ["Navajo", "Ayóóʼánííníshʼní"],
+      ["Cherokee", "ᎬᎨᏳᎢ"],
+      ["Inuktitut", "Nagligivagit"],
+      ["Haitian Creole", "Mwen renmen ou"]
+    ];
+
+    const PALETTES = {
+      rose: {
+        baseDark: "#14020a",
+        midTone: "#4d0b2c",
+        tipTone: "#7a1647",
+        textMain: "#ffd1e8",
+        textBright: "#fff0f8",
+        edgeGlow: "#ff9ed0",
+        uiAccent: "#f472b6",
+        uiGlow: "rgba(244, 114, 182, 0.55)",
+        keyLight: 0xffd9eb,
+        rimLight: 0xff5fa8,
+        fillLight: 0x9e1f5e,
+        bg: "radial-gradient(circle at 50% 45%, #16040f 0%, #070105 58%, #020002 100%)"
+      },
+      crimson: {
+        baseDark: "#160104",
+        midTone: "#590616",
+        tipTone: "#8f1126",
+        textMain: "#ffc6cf",
+        textBright: "#fff0f2",
+        edgeGlow: "#ff7a90",
+        uiAccent: "#fb7185",
+        uiGlow: "rgba(251, 113, 133, 0.55)",
+        keyLight: 0xffdce0,
+        rimLight: 0xff3b5c,
+        fillLight: 0x8f1126,
+        bg: "radial-gradient(circle at 50% 45%, #190306 0%, #080102 58%, #020001 100%)"
+      },
+      blush: {
+        baseDark: "#380d22",
+        midTone: "#913b60",
+        tipTone: "#cf7499",
+        textMain: "#fff3f8",
+        textBright: "#ffffff",
+        edgeGlow: "#ffe3f0",
+        uiAccent: "#f9a8d4",
+        uiGlow: "rgba(249, 168, 212, 0.55)",
+        keyLight: 0xfff5fa,
+        rimLight: 0xffb8d9,
+        fillLight: 0xb85c82,
+        bg: "radial-gradient(circle at 50% 45%, #1b0a12 0%, #090306 58%, #030102 100%)"
+      },
+      gold: {
+        baseDark: "#3d1602",
+        midTone: "#a85704",
+        tipTone: "#e09c08",
+        textMain: "#fef08a",
+        textBright: "#fffbeb",
+        edgeGlow: "#fde047",
+        uiAccent: "#facc15",
+        uiGlow: "rgba(250, 204, 21, 0.55)",
+        keyLight: 0xfff6d6,
+        rimLight: 0xfacc15,
+        fillLight: 0xb45309,
+        bg: "radial-gradient(circle at 50% 45%, #1a1003 0%, #080501 58%, #020100 100%)"
+      },
+      violet: {
+        baseDark: "#0e0318",
+        midTone: "#3b1066",
+        tipTone: "#6824a8",
+        textMain: "#e9d5ff",
+        textBright: "#faf5ff",
+        edgeGlow: "#c084fc",
+        uiAccent: "#c084fc",
+        uiGlow: "rgba(192, 132, 252, 0.55)",
+        keyLight: 0xf0e0ff,
+        rimLight: 0xa855f7,
+        fillLight: 0x6b21a8,
+        bg: "radial-gradient(circle at 50% 45%, #12051f 0%, #06010c 58%, #020004 100%)"
+      }
+    };
+
+    const SPECIES_META = {
+      rose:      { name: "Rose",      defaultPalette: "rose",    headTiltX: 0.88, defaultRadiusDesktop: 8.1,  defaultRadiusMobile: 9.8,  headY: 0.24 },
+      lotus:     { name: "Lotus",     defaultPalette: "rose",    headTiltX: 0.62, defaultRadiusDesktop: 8.3,  defaultRadiusMobile: 10.0, headY: 0.22 },
+      sunflower: { name: "Sunflower", defaultPalette: "gold",    headTiltX: 0.96, defaultRadiusDesktop: 8.6,  defaultRadiusMobile: 10.4, headY: 0.28 },
+      lily:      { name: "Lily",      defaultPalette: "crimson", headTiltX: 0.78, defaultRadiusDesktop: 8.4,  defaultRadiusMobile: 10.2, headY: 0.16 },
+      sakura:    { name: "Sakura",    defaultPalette: "blush",   headTiltX: 0.94, defaultRadiusDesktop: 7.4,  defaultRadiusMobile: 9.0,  headY: 0.30 },
+      bouquet:   { name: "Bouquet",   defaultPalette: "rose",    headTiltX: 0.24, defaultRadiusDesktop: 12.2, defaultRadiusMobile: 15.2, headY: 0.42 }
+    };
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function createPetalTextureSet(palette, variantIndex, speciesKey) {
+      const size = 1024;
+      const colorCanvas = document.createElement("canvas");
+      colorCanvas.width = size;
+      colorCanvas.height = size;
+      const ctx = colorCanvas.getContext("2d");
+
+      const bumpCanvas = document.createElement("canvas");
+      bumpCanvas.width = size;
+      bumpCanvas.height = size;
+      const bctx = bumpCanvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, size, 0, 0);
+      if (speciesKey === "sakura") {
+        grad.addColorStop(0.0, palette.baseDark);
+        grad.addColorStop(0.18, palette.midTone);
+        grad.addColorStop(0.55, palette.tipTone);
+        grad.addColorStop(1.0, palette.edgeGlow);
+      } else if (speciesKey === "lotus") {
+        // Real sacred Nelumbo lotus ombré: warm creamy-blush base -> soft translucent pink -> rich deep tip
+        grad.addColorStop(0.0, palette === PALETTES.rose ? "#5c3b28" : palette.baseDark);
+        grad.addColorStop(0.16, palette === PALETTES.rose ? "#a86b7a" : palette.midTone);
+        grad.addColorStop(0.56, palette === PALETTES.rose ? "#9c285e" : palette.midTone);
+        grad.addColorStop(0.88, palette.tipTone);
+        grad.addColorStop(1.0, palette.edgeGlow);
+      } else if (speciesKey === "sunflower") {
+        grad.addColorStop(0.0, palette.baseDark);
+        grad.addColorStop(0.22, palette.midTone);
+        grad.addColorStop(0.75, palette.tipTone);
+        grad.addColorStop(1.0, palette.edgeGlow);
+      } else {
+        grad.addColorStop(0.0, palette.baseDark);
+        grad.addColorStop(0.24, palette.midTone);
+        grad.addColorStop(0.78, palette.tipTone);
+        grad.addColorStop(1.0, palette.midTone);
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      bctx.fillStyle = "#484848";
+      bctx.fillRect(0, 0, size, size);
+
+      const rng = mulberry32(104729 + variantIndex * 7919);
+      if (speciesKey === "lily") {
+        const stripe = ctx.createLinearGradient(size * 0.35, 0, size * 0.65, 0);
+        stripe.addColorStop(0, "rgba(255,255,255,0)");
+        stripe.addColorStop(0.5, "rgba(255, 160, 195, 0.28)");
+        stripe.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = stripe;
+        ctx.fillRect(size * 0.35, 0, size * 0.30, size);
+
+        ctx.fillStyle = "rgba(45, 2, 16, 0.55)";
+        for (let f = 0; f < 55; f++) {
+          const fx = size * (0.28 + rng() * 0.44);
+          const fy = size * (0.36 + rng() * 0.46);
+          const fr = 3 + rng() * 6;
+          ctx.beginPath();
+          ctx.ellipse(fx, fy, fr * 0.7, fr * 1.35, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const numCols = speciesKey === "lily" ? 54 : (speciesKey === "sakura" ? 56 : (speciesKey === "sunflower" ? 30 : 42));
+      const fontSizeBase = speciesKey === "lily" ? 13 : (speciesKey === "sakura" ? 13 : (speciesKey === "sunflower" ? 16 : 15));
+      const colStep = size / numCols;
+
+      ctx.textBaseline = "middle";
+      bctx.textBaseline = "middle";
+
+      let langCursor = (variantIndex * 23) % LANGUAGES.length;
+      let phraseCount = 0;
+
+      for (let c = 0; c < numCols; c++) {
+        const x = (c + 0.5) * colStep;
+        const fontSize = fontSizeBase + (c % 3 === 0 ? 1.5 : 0);
+        const fontStr = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif`;
+
+        ctx.save();
+        ctx.translate(x, size - 8);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = fontStr;
+
+        bctx.save();
+        bctx.translate(x, size - 8);
+        bctx.rotate(-Math.PI / 2);
+        bctx.font = fontStr;
+
+        let cursorY = -(rng() * 55);
+        const isHighlightCol = (c % 4 === 0 || c % 7 === 0);
+
+        while (cursorY < size - 14) {
+          const phrase = LANGUAGES[langCursor][1];
+          langCursor = (langCursor + 1) % LANGUAGES.length;
+          const token = phrase + "  ·  ";
+          const w = ctx.measureText(token).width;
+
+          const t = Math.max(0, Math.min(1, cursorY / size));
+          const alpha = 0.34 + 0.64 * Math.pow(t, 0.52);
+
+          ctx.fillStyle = isHighlightCol ? palette.textBright : palette.textMain;
+          ctx.globalAlpha = Math.min(1, alpha);
+          ctx.fillText(token, cursorY, 0);
+
+          bctx.fillStyle = "#e8e8e8";
+          bctx.globalAlpha = 0.45 + 0.45 * t;
+          bctx.fillText(token, cursorY, 0);
+
+          cursorY += w;
+          phraseCount++;
+        }
+
+        ctx.restore();
+        bctx.restore();
+      }
+
+      ctx.globalAlpha = 1.0;
+      const topRim = ctx.createLinearGradient(0, 0, 0, 52);
+      topRim.addColorStop(0.0, palette.edgeGlow);
+      topRim.addColorStop(0.26, "rgba(255, 220, 238, 0.28)");
+      topRim.addColorStop(1.0, "rgba(255, 220, 238, 0)");
+      ctx.fillStyle = topRim;
+      ctx.fillRect(0, 0, size, 52);
+
+      const baseAO = ctx.createLinearGradient(0, size, 0, size * 0.58);
+      baseAO.addColorStop(0.0, "rgba(6, 0, 4, 0.90)");
+      baseAO.addColorStop(0.42, "rgba(18, 2, 10, 0.46)");
+      baseAO.addColorStop(1.0, "rgba(18, 2, 10, 0)");
+      ctx.fillStyle = baseAO;
+      ctx.fillRect(0, size * 0.58, size, size * 0.42);
+
+      const map = new THREE.CanvasTexture(colorCanvas);
+      map.anisotropy = 8;
+      map.encoding = THREE.sRGBEncoding;
+
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      bumpMap.anisotropy = 4;
+
+      return { map, bumpMap, phraseCount };
+    }
+
+    function createSunflowerDiscTexture() {
+      const size = 1024;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      const bumpCanvas = document.createElement("canvas");
+      bumpCanvas.width = size;
+      bumpCanvas.height = size;
+      const bctx = bumpCanvas.getContext("2d");
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const radGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, size * 0.5);
+      radGrad.addColorStop(0.0, "#1c0b03");
+      radGrad.addColorStop(0.55, "#2f1406");
+      radGrad.addColorStop(0.84, "#522408");
+      radGrad.addColorStop(1.0, "#854d0e");
+      ctx.fillStyle = radGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      bctx.fillStyle = "#333333";
+      bctx.fillRect(0, 0, size, size);
+
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      bctx.textBaseline = "middle";
+      bctx.textAlign = "center";
+
+      let phraseCount = 0;
+      let langIdx = 0;
+
+      for (let r = 26; r < size * 0.485; r += 18) {
+        const fontSize = r < 140 ? 10 : 12;
+        ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        bctx.font = ctx.font;
+
+        let angle = (r * 0.13) % (Math.PI * 2);
+        const startAngle = angle;
+        while (angle - startAngle < Math.PI * 2 - 0.12) {
+          const phrase = LANGUAGES[langIdx % LANGUAGES.length][1];
+          langIdx++;
+          const w = ctx.measureText(phrase + " · ").width;
+          const dAngle = w / r;
+          if (angle - startAngle + dAngle > Math.PI * 2) break;
+
+          const midAngle = angle + dAngle * 0.5;
+          const x = cx + Math.cos(midAngle) * r;
+          const y = cy + Math.sin(midAngle) * r;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(midAngle + Math.PI / 2);
+          ctx.fillStyle = r > size * 0.36 ? "#fbbf24" : "#d97706";
+          ctx.globalAlpha = 0.55 + 0.4 * (r / (size * 0.5));
+          ctx.fillText(phrase, 0, 0);
+          ctx.restore();
+
+          bctx.save();
+          bctx.translate(x, y);
+          bctx.rotate(midAngle + Math.PI / 2);
+          bctx.fillStyle = "#dcdcdc";
+          bctx.fillText(phrase, 0, 0);
+          bctx.restore();
+
+          angle += dAngle;
+          phraseCount++;
+        }
+      }
+
+      const map = new THREE.CanvasTexture(canvas);
+      map.encoding = THREE.sRGBEncoding;
+      map.anisotropy = 8;
+
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      return { map, bumpMap, phraseCount };
+    }
+
+    function createGreenTexture() {
+      const size = 512;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, size, 0, 0);
+      grad.addColorStop(0, "#051f10");
+      grad.addColorStop(0.5, "#0d4a26");
+      grad.addColorStop(1, "#166534");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      const cols = 22;
+      const step = size / cols;
+      ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textBaseline = "middle";
+
+      let idx = 0;
+      for (let c = 0; c < cols; c++) {
+        ctx.save();
+        ctx.translate((c + 0.5) * step, size - 4);
+        ctx.rotate(-Math.PI / 2);
+        let y = 0;
+        while (y < size) {
+          const token = LANGUAGES[idx % LANGUAGES.length][1] + " · ";
+          idx++;
+          ctx.fillStyle = c % 2 === 0 ? "#4ade80" : "#86efac";
+          ctx.globalAlpha = 0.72;
+          ctx.fillText(token, y, 0);
+          y += ctx.measureText(token).width;
+        }
+        ctx.restore();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // =========================================================================
+    // BOTANICAL PETAL GEOMETRY BUILDERS
+    // =========================================================================
+
+    function finalizeIndexedGeometry(positions, uvs, colors, segU, segV) {
+      const indices = [];
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * (segU + 1) + iu;
+          const b = a + 1;
+          const c = (iv + 1) * (segU + 1) + iu;
+          const d = c + 1;
+          indices.push(a, b, d);
+          indices.push(a, d, c);
+        }
+      }
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geom.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geom.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+      geom.setIndex(indices);
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    function createRoundedRosePetalGeometry(opts) {
+      const segU = 24, segV = 24;
+      const {
+        width, length, cupDepth, archOut, tipCurl,
+        lipReflex = 0, spiralTwist = 0,
+        ruffleAmp, ruffleFreq, notchDepth, seed, innerFactor
+      } = opts;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+      const baseHalfW = width * 0.11;
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+          const phi = u * Math.PI * 0.5;
+
+          const topWeight = Math.pow(v, 2.2);
+          // Classic rose upper margin: subtle central quill peak on mid-outer petals or gentle heart dimple
+          const quillPeak = (innerFactor > 0.28 && innerFactor < 0.82)
+            ? (0.036 * Math.exp(-u * u * 18.0) * Math.pow(v, 3.2))
+            : (-notchDepth * Math.exp(-u * u * 11.0) * topWeight);
+          const edgeScallop = 0.016 * Math.sin(u * Math.PI * 3.0 + seed) * topWeight;
+
+          const sideFlare = Math.pow(v, 0.74);
+          const xEdge = (width * 0.5) * Math.sin(phi);
+          let x = (u * baseHalfW) * (1.0 - v) + xEdge * sideFlare;
+
+          const yDome = 0.50 * v + 0.50 * Math.pow(v, 1.08) * Math.cos(phi);
+          let y = length * (yDome + quillPeak + edgeScallop);
+
+          // 1) Deep organic spoon cupping (edges embrace inward toward the rose heart)
+          const cupProfile = Math.sin(v * Math.PI * 0.94);
+          const zCup = cupDepth * (u * u - 0.55) * cupProfile;
+          // 2) Graceful longitudinal outward arch
+          const zArch = -archOut * Math.pow(v, 1.75);
+          // 3) Tip curl (inner heart curls inward; outer petals recurve outward)
+          const tipZone = Math.max(0, (v - 0.56) / 0.44);
+          const zTip = tipCurl * (tipZone * tipZone);
+          // 4) Authentic hybrid-tea rolled-back upper lip along the very rim (v > 0.76)
+          const lipZone = Math.max(0, (v - 0.76) / 0.24);
+          const zLip = -lipReflex * Math.pow(lipZone, 2.2) * (0.55 + 0.45 * Math.cos(phi));
+          y -= Math.abs(zLip) * 0.28; // slight foreshortening as the lip rolls backward
+          // 5) Organic velvet edge ruffle & radial silk veins
+          const ruffle = ruffleAmp * Math.sin(u * Math.PI * ruffleFreq + seed) * Math.pow(v, 2.1);
+          const vein = 0.007 * Math.sin(u * Math.PI * 12.0) * Math.sin(v * Math.PI);
+
+          let z = zCup + zArch + zTip + zLip + ruffle + vein;
+
+          // 6) Subtle asymmetrical spiral scroll twist for the tight interlocking rose heart
+          if (spiralTwist !== 0) {
+            const ang = spiralTwist * Math.pow(v, 1.25);
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const rx = x * ca - z * sa;
+            const rz = x * sa + z * ca;
+            x = rx;
+            z = rz;
+          }
+
+          positions.push(x, y, z);
+          uvs.push(uNorm, v);
+
+          // Rich velvet depth: deep burgundy-black shadow in heart & base, luminous specular sheen on rolled lip
+          const baseShade = 0.20 + 0.80 * Math.pow(v, 0.50);
+          const layerShade = 0.42 + 0.58 * Math.pow(innerFactor, 0.60);
+          const rimLift = 1.0 + 0.20 * Math.pow(v, 3.0) + 0.08 * lipZone;
+          const lum = Math.min(1.22, baseShade * layerShade * rimLift);
+          colorObj.setRGB(lum, lum * 0.95, lum * 0.99);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    function createLotusPetalGeometry(opts) {
+      const segU = 24, segV = 26;
+      const { width, length, cupDepth, archOut, innerFactor } = opts;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        // Authentic Nelumbo nucifera elliptic-ovate silhouette with graceful pointed acuminate prow tip
+        const sinV = Math.sin(Math.pow(v, 0.90) * Math.PI);
+        const envelope = Math.pow(Math.max(0, sinV), 0.72);
+        // Subtle elegant pinch right at the very tip (v > 0.88) like a real lotus petal
+        const tipPinch = 1.0 - 0.28 * Math.pow(Math.max(0, (v - 0.82) / 0.18), 1.8);
+        const halfW = (width * 0.5) * (envelope * tipPinch + 0.09 * Math.pow(1 - v, 4.2));
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+
+          const x = u * halfW;
+          const y = length * (v - 0.035 * (u * u) * Math.sin(v * Math.PI));
+
+          // Deep cymbiform boat-shaped hollowing + graceful upturned prow at the pointed tip
+          const boatCup = cupDepth * (Math.pow(Math.abs(u), 1.75) - 0.58) * Math.sin(v * Math.PI * 0.94);
+          const keelArch = -archOut * Math.sin(v * Math.PI * 0.82) + 0.19 * Math.pow(v, 2.8);
+          // Distinct longitudinal silk pleats/ribs that catch specular light on real lotus petals
+          const pleats = 0.016 * Math.cos(u * Math.PI * 9.0) * Math.sin(v * Math.PI) * (0.4 + 0.6 * (1 - u * u));
+
+          positions.push(x, y, boatCup + keelArch + pleats);
+          uvs.push(uNorm, v);
+
+          // Luminous translucent lotus shading: warm glowing base, radiant rose-magenta tips
+          const baseShade = 0.42 + 0.58 * Math.pow(v, 0.48);
+          const layerShade = 0.66 + 0.34 * innerFactor;
+          const tipGlow = 1.0 + 0.18 * Math.pow(v, 2.4);
+          const lum = Math.min(1.24, baseShade * layerShade * tipGlow);
+          colorObj.setRGB(lum, lum * 0.96, lum * 0.99);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    function createSunflowerPetalGeometry(opts) {
+      const segU = 12, segV = 18;
+      const { width, length, archOut, twist, seed } = opts;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const envelope = Math.pow(Math.sin(Math.pow(v, 0.78) * Math.PI), 0.82);
+        const halfW = (width * 0.5) * (envelope + 0.14 * Math.pow(1 - v, 4));
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+
+          let x = u * halfW;
+          const y = length * v;
+          const ridge = 0.032 * (1.0 - Math.abs(u)) * Math.sin(v * Math.PI);
+          const droop = -archOut * Math.pow(v, 2.1);
+          const wave = 0.025 * Math.sin(v * Math.PI * 2.0 + seed) * v;
+          let z = ridge + droop + wave;
+
+          const ang = twist * v;
+          const cosA = Math.cos(ang), sinA = Math.sin(ang);
+          positions.push(x * cosA - z * sinA, y, x * sinA + z * cosA);
+          uvs.push(uNorm, v);
+
+          const lum = 0.42 + 0.68 * Math.pow(v, 0.48);
+          colorObj.setRGB(lum, lum * 0.97, lum * 0.88);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    function createLilyPetalGeometry(opts) {
+      const segU = 22, segV = 26;
+      const { width, length, recurve, ruffleAmp, seed } = opts;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const envelope = Math.pow(Math.sin(Math.pow(v, 0.88) * Math.PI), 0.76);
+        const halfW = (width * 0.5) * (envelope + 0.12 * Math.pow(1 - v, 3.5));
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+
+          const x = u * halfW;
+          const y = length * v;
+          const midrib = -0.14 * Math.exp(-u * u * 7.0) * Math.sin(v * Math.PI * 0.9);
+          const cup = 0.12 * (u * u) * Math.sin(v * Math.PI * 0.75);
+          const zRecurve = -recurve * Math.pow(v, 2.35);
+          const edgeRuffle = ruffleAmp * Math.sin(v * Math.PI * 6.0 + seed) * Math.pow(Math.abs(u), 2.0) * Math.sin(v * Math.PI);
+
+          positions.push(x, y, midrib + cup + zRecurve + edgeRuffle);
+          uvs.push(uNorm, v);
+
+          const baseShade = 0.35 + 0.65 * Math.pow(v, 0.45);
+          const marginGlow = 1.0 + 0.22 * Math.pow(Math.abs(u), 2.2);
+          const lum = Math.min(1.22, baseShade * marginGlow);
+          colorObj.setRGB(lum, lum * 0.96, lum * 0.99);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    function createSakuraPetalGeometry(opts) {
+      const segU = 24, segV = 22;
+      const { width, length, cupDepth, seed } = opts;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+      const baseHalfW = width * 0.08;
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+          const phi = u * Math.PI * 0.5;
+
+          const sideFlare = Math.pow(v, 0.72);
+          const x = (u * baseHalfW) * (1.0 - v) + (width * 0.5 * Math.sin(phi)) * sideFlare;
+
+          const cleft = 0.165 * Math.exp(-Math.abs(u) * 8.5) * Math.pow(v, 2.6);
+          const yDome = 0.46 * v + 0.54 * Math.pow(v, 1.06) * Math.cos(phi);
+          const y = length * (yDome - cleft);
+
+          const zCup = cupDepth * (u * u - 0.5) * Math.sin(v * Math.PI * 0.92);
+          const zArch = -0.14 * Math.pow(v, 1.8);
+          const wave = 0.018 * Math.sin(u * Math.PI * 2.0 + seed) * Math.pow(v, 2.0);
+
+          positions.push(x, y, zCup + zArch + wave);
+          uvs.push(uNorm, v);
+
+          const lum = Math.min(1.22, 0.36 + 0.78 * Math.pow(v, 0.42));
+          colorObj.setRGB(lum, lum * 0.96, lum * 0.99);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    /**
+     * Sculpted solid receptacle / hypanthium (rose hip / calyx cup) using LatheGeometry.
+     * Seamlessly cradles the outer petal ring at topRadius and tapers organically to neckRadius
+     * at y = -height so the underside has ZERO gaps or floating petal bases.
+     */
+    function createReceptacleGeometry(topRadius, neckRadius, height, profileType, topY = -0.10) {
+      const pts = [];
+      const steps = 18;
+      // Strictly recessed below lowest petal attachment so green receptacle NEVER pokes through petals
+      pts.push(new THREE.Vector2(0.001, topY - 0.01));
+      pts.push(new THREE.Vector2(topRadius * 0.65, topY));
+      pts.push(new THREE.Vector2(topRadius, topY - 0.03));
+
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        let r;
+        if (profileType === "urn") {
+          const bulge = Math.sin(t * Math.PI) * (topRadius * 0.12) * (1 - t * 0.55);
+          r = topRadius * Math.pow(1 - t, 0.74) + neckRadius * Math.pow(t, 0.74) + bulge;
+        } else if (profileType === "disc") {
+          r = topRadius * Math.pow(1 - t, 0.55) + neckRadius * Math.pow(t, 1.35);
+        } else if (profileType === "trumpet") {
+          r = topRadius * Math.pow(1 - t, 1.25) + neckRadius * (1 - Math.pow(1 - t, 1.25));
+        } else {
+          r = topRadius * Math.pow(Math.cos(t * Math.PI * 0.48), 0.78) + neckRadius * Math.pow(t, 1.1);
+        }
+        r = Math.max(neckRadius, r);
+        const y = (topY - 0.03) - t * height;
+        pts.push(new THREE.Vector2(r, y));
+      }
+      pts.push(new THREE.Vector2(neckRadius * 0.96, (topY - 0.03) - height - 0.12));
+
+      const geom = new THREE.LatheGeometry(pts, 28);
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    /**
+     * Sculpted hugging botanical sepal: wide base fused against the receptacle rim,
+     * arching upward to cradle the underside of the outer petals, then gracefully reflexing
+     * outward at its slender pointed tip.
+     */
+    function createBotanicalSepalGeometry(width, length, hugOut, tipReflex) {
+      const segU = 12, segV = 18;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        // Wide clinging base tapering gracefully to a sharp botanical point
+        const taper = Math.pow(1.0 - v, 0.78) * (0.38 + 0.62 * Math.sin(Math.pow(v, 0.42) * Math.PI));
+        const halfW = (width * 0.5) * Math.max(0.0, taper + 0.28 * Math.pow(1.0 - v, 3.2));
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+
+          const x = u * halfW;
+          const y = length * (v - 0.08 * Math.pow(v, 2.8));
+          // Hugs outward around the swollen receptacle/petal undersides, then curls back at the tip
+          const cup = 0.075 * (u * u - 0.4) * Math.sin(v * Math.PI);
+          const zCurve = -hugOut * Math.sin(v * Math.PI * 0.68) - tipReflex * Math.pow(Math.max(0, v - 0.35) / 0.65, 2.1);
+
+          positions.push(x, y, cup + zCurve);
+          uvs.push(uNorm, v);
+
+          const lum = 0.48 + 0.58 * Math.pow(v, 0.55);
+          colorObj.setRGB(lum * 0.88, lum, lum * 0.88);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    /**
+     * Sculpted veined botanical leaf for solo stems and bouquet collar foliage.
+     */
+    function createLeafGeometry(width, length) {
+      const segU = 14, segV = 18;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const env = Math.pow(Math.sin(Math.pow(v, 0.82) * Math.PI), 0.76);
+        const serration = 1.0 + 0.045 * Math.sin(v * Math.PI * 10.0) * Math.sin(v * Math.PI);
+        const halfW = (width * 0.5) * env * serration;
+
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+
+          const x = u * halfW;
+          const y = length * v;
+          const midFold = -0.055 * (1.0 - Math.abs(u)) * Math.sin(v * Math.PI);
+          const droop = -0.24 * Math.pow(v, 1.9);
+          const vein = 0.01 * Math.sin((v * 8.0 - Math.abs(u) * 3.0) * Math.PI) * Math.sin(v * Math.PI);
+
+          positions.push(x, y, midFold + droop + vein);
+          uvs.push(uNorm, v);
+
+          const lum = 0.50 + 0.55 * Math.pow(v, 0.5);
+          colorObj.setRGB(lum * 0.85, lum, lum * 0.86);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    /**
+     * Woody cherry-branch bark texture (for authentic Sakura twigs with subtle lenticels).
+     */
+    function createBarkTexture() {
+      const size = 256;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, size, 0);
+      grad.addColorStop(0, "#261410");
+      grad.addColorStop(0.5, "#3d221c");
+      grad.addColorStop(1, "#21110d");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Horizontal cherry-bark lenticel markings
+      const rng = mulberry32(44123);
+      for (let i = 0; i < 65; i++) {
+        const x = rng() * size;
+        const y = rng() * size;
+        const w = 14 + rng() * 34;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(180, 128, 112, 0.32)" : "rgba(18, 8, 6, 0.45)";
+        ctx.fillRect(x, y, w, 2 + rng() * 2);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    /**
+     * 1. ROSE LEAF: Serrated ovate rose leaflet (assembled in 3- to 5-leaflet pinnate compound clusters).
+     */
+    function createRoseLeafletGeometry(width, length) {
+      const segU = 12, segV = 16;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const env = Math.pow(Math.sin(Math.pow(v, 0.86) * Math.PI), 0.72);
+        // Fine toothed rose-leaf serrations along margin
+        const teeth = 1.0 + 0.08 * Math.sin(v * Math.PI * 14.0) * Math.sin(v * Math.PI);
+        const halfW = (width * 0.5) * env * teeth;
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+          const x = u * halfW;
+          const y = length * v;
+          const midV = -0.045 * (1.0 - Math.abs(u)) * Math.sin(v * Math.PI);
+          const arch = -0.16 * Math.pow(v, 2.0);
+          positions.push(x, y, midV + arch);
+          uvs.push(uNorm, v);
+          const lum = 0.46 + 0.58 * Math.pow(v, 0.55);
+          colorObj.setRGB(lum * 0.80, lum, lum * 0.82);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    /**
+     * 2. LOTUS LEAF: Authentic circular peltate lotus pad (stem attaches at center underside!)
+     * with gently cupped bowl shape, radial ribs, and wavy aquatic margin.
+     */
+    function createLotusPadGeometry(radius) {
+      const segR = 14, segA = 36;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+      for (let ir = 0; ir <= segR; ir++) {
+        const rNorm = ir / segR;
+        for (let ia = 0; ia <= segA; ia++) {
+          const aNorm = ia / segA;
+          const ang = aNorm * Math.PI * 2;
+          const marginWave = 1.0 + 0.045 * Math.sin(ang * 9.0) * Math.pow(rNorm, 2.0);
+          const r = radius * rNorm * marginWave;
+          const x = Math.cos(ang) * r;
+          const z = Math.sin(ang) * r;
+          // Gently cupped upward like a water-holding lotus leaf + subtle radial vein ridges
+          const cupY = 0.24 * Math.pow(rNorm, 1.7) + 0.045 * Math.sin(ang * 7.0) * Math.pow(rNorm, 2.5);
+          const veins = 0.012 * Math.cos(ang * 16.0) * Math.sin(rNorm * Math.PI);
+          positions.push(x, cupY + veins, z);
+          uvs.push(0.5 + 0.5 * Math.cos(ang) * rNorm, 0.5 + 0.5 * Math.sin(ang) * rNorm);
+
+          const lum = 0.44 + 0.58 * Math.pow(rNorm, 0.65);
+          colorObj.setRGB(lum * 0.72, lum * 1.02, lum * 0.86);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segA, segR);
+    }
+
+    /**
+     * 3. SUNFLOWER LEAF: Broad heart-shaped (cordate) sunflower leaf with lobed base & heavy droop.
+     */
+    function createSunflowerLeafGeometry(width, length) {
+      const segU = 16, segV = 18;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        // Cordate heart shape: widest very early (~v=0.28) then tapering to broad point
+        const env = Math.pow(Math.sin(Math.pow(v, 0.58) * Math.PI), 0.78);
+        const scallop = 1.0 + 0.055 * Math.sin(v * Math.PI * 11.0) * Math.sin(v * Math.PI);
+        const halfW = (width * 0.5) * env * scallop;
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+          const x = u * halfW;
+          // Heart-lobe dip right at the base (v near 0, |u| > 0.2)
+          const cordateLobe = -0.14 * length * Math.exp(-v * 6.5) * (u * u);
+          const y = length * v + cordateLobe;
+          const vCrease = -0.09 * (1.0 - Math.abs(u)) * Math.sin(v * Math.PI);
+          const droop = -0.42 * Math.pow(v, 1.85);
+          const ribs = 0.018 * Math.sin((v * 7.0 - Math.abs(u) * 2.4) * Math.PI) * Math.sin(v * Math.PI);
+          positions.push(x, y, vCrease + droop + ribs);
+          uvs.push(uNorm, v);
+
+          const lum = 0.45 + 0.56 * Math.pow(v, 0.5);
+          colorObj.setRGB(lum * 0.88, lum * 1.0, lum * 0.76);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    /**
+     * 4. LILY LEAF: Long, narrow, glossy strap-like lanceolate leaf clasping the upright stem.
+     */
+    function createLilyLeafGeometry(width, length) {
+      const segU = 10, segV = 18;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const env = Math.pow(Math.sin(Math.pow(v, 0.72) * Math.PI), 0.82);
+        const halfW = (width * 0.5) * (env + 0.22 * Math.pow(1.0 - v, 3.0));
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+          const x = u * halfW;
+          const y = length * v;
+          const channel = 0.04 * (u * u) * Math.sin(v * Math.PI);
+          const arch = -0.52 * Math.pow(v, 2.05);
+          positions.push(x, y, channel + arch);
+          uvs.push(uNorm, v);
+
+          const lum = 0.48 + 0.56 * Math.pow(v, 0.45);
+          colorObj.setRGB(lum * 0.78, lum * 1.04, lum * 0.82);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    /**
+     * 5. SAKURA LEAF: Delicate elliptic-acuminate spring cherry leaf with bronze-emerald tint.
+     */
+    function createSakuraLeafGeometry(width, length) {
+      const segU = 12, segV = 16;
+      const positions = [], uvs = [], colors = [];
+      const colorObj = new THREE.Color();
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const env = Math.pow(Math.sin(Math.pow(v, 0.84) * Math.PI), 0.80);
+        const teeth = 1.0 + 0.065 * Math.sin(v * Math.PI * 16.0) * Math.sin(v * Math.PI);
+        const halfW = (width * 0.5) * env * teeth;
+        for (let iu = 0; iu <= segU; iu++) {
+          const uNorm = iu / segU;
+          const u = uNorm * 2.0 - 1.0;
+          const x = u * halfW;
+          const y = length * v;
+          const fold = -0.05 * (1.0 - Math.abs(u)) * Math.sin(v * Math.PI);
+          const arch = -0.22 * Math.pow(v, 1.9);
+          positions.push(x, y, fold + arch);
+          uvs.push(uNorm, v);
+
+          // Authentic bronze-green spring sakura leaf tint
+          const lum = 0.46 + 0.56 * Math.pow(v, 0.5);
+          colorObj.setRGB(lum * 0.94, lum * 0.92, lum * 0.76);
+          colors.push(colorObj.r, colorObj.g, colorObj.b);
+        }
+      }
+      return finalizeIndexedGeometry(positions, uvs, colors, segU, segV);
+    }
+
+    // --- Three.js Scene Setup ---
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.14;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    container.appendChild(renderer.domElement);
+
+    const ambientLight = new THREE.AmbientLight(0xffe0ef, 0.48);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(PALETTES.rose.keyLight, 1.65);
+    keyLight.position.set(4.5, 7.5, 6.5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(PALETTES.rose.rimLight, 1.4);
+    rimLight.position.set(-5.0, 4.5, -5.5);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.PointLight(PALETTES.rose.fillLight, 1.15, 26);
+    fillLight.position.set(-3.5, -2.5, 5.0);
+    scene.add(fillLight);
+
+    const topGlow = new THREE.PointLight(0xffb8db, 0.75, 18);
+    topGlow.position.set(0.5, 5.5, 2.5);
+    scene.add(topGlow);
+
+    const flowerRoot = new THREE.Group();
+    flowerRoot.position.set(0, 0.42, 0);
+    scene.add(flowerRoot);
+
+    const bloomHead = new THREE.Group();
+    flowerRoot.add(bloomHead);
+
+    // Shared green stem + receptacle material (solid) and vertex-colored sepal/leaf material
+    const greenTex = createGreenTexture();
+    const greenMat = new THREE.MeshStandardMaterial({
+      map: greenTex,
+      roughness: 0.58,
+      metalness: 0.06,
+      side: THREE.DoubleSide
+    });
+    const greenFoliageMat = new THREE.MeshStandardMaterial({
+      map: greenTex,
+      roughness: 0.56,
+      metalness: 0.06,
+      vertexColors: true,
+      side: THREE.DoubleSide
+    });
+
+    const soloStemGroup = new THREE.Group();
+    flowerRoot.add(soloStemGroup);
+
+    const barkTex = createBarkTexture();
+    const barkMat = new THREE.MeshStandardMaterial({
+      map: barkTex,
+      roughness: 0.82,
+      metalness: 0.04
+    });
+    const sakuraCalyxMat = new THREE.MeshStandardMaterial({
+      map: greenTex,
+      color: 0xb85d74,
+      roughness: 0.55,
+      metalness: 0.06,
+      side: THREE.DoubleSide
+    });
+    const thornMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.72 });
+
+    const sharedLeafGeo = createLeafGeometry(0.68, 1.38);
+    const roseLeafletGeo = createRoseLeafletGeometry(0.46, 0.78);
+    const lotusPadGeo = createLotusPadGeometry(0.92);
+    const sunflowerLeafGeo = createSunflowerLeafGeometry(1.32, 1.62);
+    const lilyLeafGeo = createLilyLeafGeometry(0.30, 1.72);
+    const sakuraLeafGeo = createSakuraLeafGeometry(0.54, 1.24);
+
+    // --- Lifecycle & Disposal ---
+    const GOLDEN_ANGLE = 2.399963229728653;
+
+    let currentSpecies = "rose";
+    let currentPaletteKey = "rose";
+    let paletteOverrideInBouquet = null;
+    let petalMaterials = [];
+    let extraDisposableTextures = [];
+    let extraDisposableMaterials = [];
+    let extraDisposableGeometries = [];
+    let petalEntries = [];
+    let totalRenderedPhrases = 0;
+
+    function disposeCurrentFlower() {
+      while (bloomHead.children.length > 0) {
+        bloomHead.remove(bloomHead.children[0]);
+      }
+      while (soloStemGroup.children.length > 0) {
+        soloStemGroup.remove(soloStemGroup.children[0]);
+      }
+      petalEntries.forEach(p => {
+        if (p.mesh && p.mesh.geometry) p.mesh.geometry.dispose();
+      });
+      petalEntries = [];
+
+      petalMaterials.forEach(m => {
+        if (m.map) m.map.dispose();
+        if (m.bumpMap) m.bumpMap.dispose();
+        m.dispose();
+      });
+      petalMaterials = [];
+
+      extraDisposableGeometries.forEach(g => g.dispose());
+      extraDisposableGeometries = [];
+      extraDisposableMaterials.forEach(m => m.dispose());
+      extraDisposableMaterials = [];
+      extraDisposableTextures.forEach(t => t.dispose());
+      extraDisposableTextures = [];
+    }
+
+    function applyPaletteTheme(paletteKey) {
+      const pal = PALETTES[paletteKey];
+      keyLight.color.setHex(pal.keyLight);
+      rimLight.color.setHex(pal.rimLight);
+      fillLight.color.setHex(pal.fillLight);
+      document.body.style.background = pal.bg;
+      document.documentElement.style.setProperty("--accent", pal.uiAccent);
+      document.documentElement.style.setProperty("--accent-glow", pal.uiGlow);
+    }
+
+    function createMaterialsFor(paletteKey, speciesKey, variantCount) {
+      const pal = PALETTES[paletteKey];
+      const mats = [];
+      let avgPhrases = 0;
+      for (let i = 0; i < variantCount; i++) {
+        const set = createPetalTextureSet(pal, i, speciesKey);
+        avgPhrases += set.phraseCount;
+        const mat = new THREE.MeshStandardMaterial({
+          map: set.map,
+          bumpMap: set.bumpMap,
+          bumpScale: 0.022,
+          roughness: speciesKey === "sakura" ? 0.48 : 0.52,
+          metalness: 0.08,
+          vertexColors: true,
+          side: THREE.DoubleSide
+        });
+        mats.push(mat);
+        petalMaterials.push(mat);
+      }
+      return { mats, avgPhrases: avgPhrases / variantCount };
+    }
+
+    function addBotanicalUnderside(targetGroup, config) {
+      const {
+        topRadius,
+        neckRadius,
+        height,
+        profileType,
+        topY = -0.10,
+        sepalRings
+      } = config;
+
+      const recGeo = createReceptacleGeometry(topRadius, neckRadius, height, profileType, topY);
+      extraDisposableGeometries.push(recGeo);
+      const recMesh = new THREE.Mesh(recGeo, config.recMat || greenMat);
+      targetGroup.add(recMesh);
+
+      (sepalRings || []).forEach((ring) => {
+        const sGeo = createBotanicalSepalGeometry(ring.width, ring.length, ring.hugOut, ring.tipReflex);
+        extraDisposableGeometries.push(sGeo);
+        for (let s = 0; s < ring.count; s++) {
+          const azPivot = new THREE.Group();
+          azPivot.rotation.y = (s / ring.count) * Math.PI * 2 + (ring.angleOffset || 0);
+          const tiltPivot = new THREE.Group();
+          tiltPivot.position.set(0, ring.yAttach, -ring.rAttach);
+          const sepal = new THREE.Mesh(sGeo, greenFoliageMat);
+          tiltPivot.add(sepal);
+          azPivot.add(tiltPivot);
+          targetGroup.add(azPivot);
+
+          // Sepals peel back smoothly underneath the outer petals as the flower opens (zero poking through!)
+          const fullTilt = ring.tilt;
+          const budTilt = ring.budTilt !== undefined ? ring.budTilt : (ring.tilt + 0.55);
+          tiltPivot.rotation.x = fullTilt;
+          petalEntries.push({
+            mesh: null,
+            tiltPivot,
+            budTilt,
+            fullTilt,
+            openStart: 0.0,
+            openEnd: 0.62,
+            t: 0.9,
+            phase: s * 1.3
+          });
+        }
+      });
+
+      return Math.abs(topY - 0.03) + height; // exact local neck depth for seamless stem attachment
+    }
+
+    /**
+     * Builds a seamless tangent-matched curved stem connecting directly into the tilted
+     * receptacle neck of bloomHead, complete with 2 sculpted botanical leaves.
+     */
+    /**
+     * Builds a species-accurate botanical stem & foliage system connected seamlessly to the
+     * exact tilted receptacle neck of bloomHead:
+     *  - Rose: S-curved thorny woody cane + pinnate 3-to-5-leaflet serrated compound leaves
+     *  - Lotus: tall smooth arched aquatic peduncle + peltate circular cupped lotus pad on side stem
+     *  - Sunflower: thick sturdy gently-bowed fibrous stalk + broad heart-shaped (cordate) leaves
+     *  - Lily: slender upright stalk with nodding pedicel crook + spiraled clasping strap leaves
+     *  - Sakura: gnarled dark-brown woody cherry twig + delicate pedicel + pink side bud + bronze spring leaves
+     */
+    function buildSeamlessSoloStem(speciesKey, neckDepth, neckRadius) {
+      bloomHead.updateMatrix();
+      const neckLocal = new THREE.Vector3(0, -neckDepth, 0);
+      const neckInRoot = neckLocal.clone().applyMatrix4(bloomHead.matrix);
+      const downLocal = new THREE.Vector3(0, -1, 0).applyEuler(bloomHead.rotation).normalize();
+      const p0 = neckInRoot.clone().addScaledVector(downLocal, -0.08);
+
+      // Helper for naturally tapering curved botanical stems with zero kinks
+      function buildSmoothStemCurve(len1, dx2, dy2, dz2, dx3, dy3, dz3, dx4, dy4, dz4) {
+        const p1 = neckInRoot.clone().addScaledVector(downLocal, len1);
+        const p2 = new THREE.Vector3(p1.x + dx2, p1.y - dy2, p1.z + dz2);
+        const p3 = new THREE.Vector3(p1.x + dx3, p1.y - dy3, p1.z + dz3);
+        const p4 = new THREE.Vector3(p1.x + dx4, p1.y - dy4, p1.z + dz4);
+        return new THREE.CatmullRomCurve3([p0, p1, p2, p3, p4], false, "centripetal", 0.5);
+      }
+
+      if (speciesKey === "rose") {
+        // Graceful classic rose cane exiting cleanly tangent to the urn receptacle with a subtle natural S-flow
+        const curve = buildSmoothStemCurve(0.46, 0.06, 0.92, -0.10, -0.04, 2.02, -0.12, 0.02, 3.18, -0.06);
+        const stemGeo = new THREE.TubeGeometry(curve, 40, neckRadius, 16, false);
+        extraDisposableGeometries.push(stemGeo);
+        soloStemGroup.add(new THREE.Mesh(stemGeo, greenMat));
+
+        // Sculpted curved rose thorns alternating cleanly along the cane
+        const thornGeo = new THREE.ConeGeometry(0.040, 0.15, 8);
+        extraDisposableGeometries.push(thornGeo);
+        [0.28, 0.48, 0.68, 0.85].forEach((tt, idx) => {
+          const pt = curve.getPoint(tt);
+          const thorn = new THREE.Mesh(thornGeo, thornMat);
+          const side = idx % 2 === 0 ? 1 : -1;
+          thorn.position.set(pt.x + side * (neckRadius * 0.85), pt.y, pt.z + 0.02);
+          thorn.rotation.set(0.18, 0, -side * 1.95);
+          soloStemGroup.add(thorn);
+        });
+
+        // Pinnate compound rose leaves (petiole + terminal leaflet + 2 lateral leaflets)
+        [
+          { t: 0.42, rotY: 0.65, scale: 0.90 },
+          { t: 0.66, rotY: -2.42, scale: 0.82 }
+        ].forEach((node) => {
+          const pt = curve.getPoint(node.t);
+          const comp = new THREE.Group();
+          comp.position.copy(pt);
+          comp.rotation.set(0.16, node.rotY, -0.86);
+          comp.scale.setScalar(node.scale);
+
+          const petGeo = new THREE.CylinderGeometry(0.018, 0.024, 0.88, 8);
+          extraDisposableGeometries.push(petGeo);
+          const pet = new THREE.Mesh(petGeo, greenMat);
+          pet.position.set(0, 0.44, 0);
+          comp.add(pet);
+
+          const term = new THREE.Mesh(roseLeafletGeo, greenFoliageMat);
+          term.position.set(0, 0.85, 0);
+          comp.add(term);
+
+          [-1, 1].forEach((s) => {
+            const lat = new THREE.Mesh(roseLeafletGeo, greenFoliageMat);
+            lat.scale.setScalar(0.76);
+            lat.position.set(s * 0.04, 0.48, 0);
+            lat.rotation.set(0.08, 0, -s * 1.12);
+            comp.add(lat);
+          });
+          soloStemGroup.add(comp);
+        });
+
+      } else if (speciesKey === "lotus") {
+        // Tall, smooth, gracefully arched cylindrical aquatic lotus peduncle (zero elbow kink!)
+        const curve = buildSmoothStemCurve(0.50, -0.10, 0.96, -0.08, -0.05, 2.10, -0.08, 0.04, 3.28, -0.02);
+        const stemGeo = new THREE.TubeGeometry(curve, 40, neckRadius, 16, false);
+        extraDisposableGeometries.push(stemGeo);
+        soloStemGroup.add(new THREE.Mesh(stemGeo, greenMat));
+
+        // Authentic peltate circular lotus pad rising smoothly on its own slender curving aquatic stalk
+        const padOrigin = curve.getPoint(0.80);
+        const padCenter = new THREE.Vector3(1.56, padOrigin.y + 1.25, padOrigin.z - 0.16);
+        const padStemCurve = new THREE.CatmullRomCurve3([
+          padOrigin,
+          new THREE.Vector3(padOrigin.x + 0.62, padOrigin.y + 0.42, padOrigin.z - 0.06),
+          new THREE.Vector3(padCenter.x - 0.18, padCenter.y - 0.42, padCenter.z + 0.02),
+          padCenter
+        ], false, "centripetal", 0.5);
+        const psGeo = new THREE.TubeGeometry(padStemCurve, 26, 0.066, 12, false);
+        extraDisposableGeometries.push(psGeo);
+        soloStemGroup.add(new THREE.Mesh(psGeo, greenMat));
+
+        const padMesh = new THREE.Mesh(lotusPadGeo, greenFoliageMat);
+        padMesh.position.copy(padCenter);
+        padMesh.rotation.set(0.22, 0.4, -0.24);
+        soloStemGroup.add(padMesh);
+
+        // Glistening crystalline dewdrop resting in the center hollow of the cupped lotus pad
+        const dewGeo = new THREE.SphereGeometry(0.095, 16, 14);
+        const dewMat = new THREE.MeshStandardMaterial({
+          color: 0xe0f2fe, roughness: 0.05, metalness: 0.25, transparent: true, opacity: 0.82
+        });
+        extraDisposableGeometries.push(dewGeo);
+        extraDisposableMaterials.push(dewMat);
+        const dew = new THREE.Mesh(dewGeo, dewMat);
+        dew.position.set(padCenter.x - 0.02, padCenter.y + 0.08, padCenter.z + 0.02);
+        dew.scale.set(1.15, 0.72, 1.15);
+        soloStemGroup.add(dew);
+
+        // Second smaller peltate lotus pad on the opposite side for natural aquatic balance
+        const pad2Origin = curve.getPoint(0.88);
+        const pad2Center = new THREE.Vector3(-1.42, pad2Origin.y + 0.95, pad2Origin.z - 0.10);
+        const pad2Curve = new THREE.CatmullRomCurve3([
+          pad2Origin,
+          new THREE.Vector3(pad2Origin.x - 0.58, pad2Origin.y + 0.34, pad2Origin.z - 0.04),
+          new THREE.Vector3(pad2Center.x + 0.16, pad2Center.y - 0.32, pad2Center.z + 0.02),
+          pad2Center
+        ], false, "centripetal", 0.5);
+        const ps2Geo = new THREE.TubeGeometry(pad2Curve, 22, 0.054, 10, false);
+        extraDisposableGeometries.push(ps2Geo);
+        soloStemGroup.add(new THREE.Mesh(ps2Geo, greenMat));
+        const pad2Mesh = new THREE.Mesh(lotusPadGeo, greenFoliageMat);
+        pad2Mesh.position.copy(pad2Center);
+        pad2Mesh.scale.setScalar(0.72);
+        pad2Mesh.rotation.set(0.18, -0.6, 0.26);
+        soloStemGroup.add(pad2Mesh);
+
+      } else if (speciesKey === "sunflower") {
+        // Thick sturdy fibrous sunflower stalk bowing gracefully from the heavy nodding head down into a strong upright stem
+        const curve = buildSmoothStemCurve(0.52, 0.03, 0.94, -0.14, 0.01, 2.12, -0.18, -0.02, 3.35, -0.12);
+        const stemGeo = new THREE.TubeGeometry(curve, 40, neckRadius * 1.12, 18, false);
+        extraDisposableGeometries.push(stemGeo);
+        soloStemGroup.add(new THREE.Mesh(stemGeo, greenMat));
+
+        // Large broad heart-shaped (cordate) sunflower leaves on sturdy petioles
+        [
+          { t: 0.42, rotY: 0.45, rotZ: -0.96, scale: 0.94 },
+          { t: 0.68, rotY: -2.65, rotZ: -0.90, scale: 0.86 }
+        ].forEach((lf) => {
+          const pt = curve.getPoint(lf.t);
+          const group = new THREE.Group();
+          group.position.copy(pt);
+          group.rotation.set(0.16, lf.rotY, lf.rotZ);
+          group.scale.setScalar(lf.scale);
+
+          const petGeo = new THREE.CylinderGeometry(0.036, 0.048, 0.52, 8);
+          extraDisposableGeometries.push(petGeo);
+          const pet = new THREE.Mesh(petGeo, greenMat);
+          pet.position.set(0, 0.24, 0);
+          group.add(pet);
+
+          const leaf = new THREE.Mesh(sunflowerLeafGeo, greenFoliageMat);
+          leaf.position.set(0, 0.48, 0);
+          group.add(leaf);
+          soloStemGroup.add(group);
+        });
+
+      } else if (speciesKey === "lily") {
+        // Graceful slender upright lily stalk with smooth nodding upper pedicel arch (zero abrupt kink)
+        const curve = buildSmoothStemCurve(0.54, 0.02, 0.90, -0.14, -0.02, 2.08, -0.16, 0.00, 3.28, -0.12);
+        const stemGeo = new THREE.TubeGeometry(curve, 40, neckRadius, 16, false);
+        extraDisposableGeometries.push(stemGeo);
+        soloStemGroup.add(new THREE.Mesh(stemGeo, greenMat));
+
+        // Spiraled sessile strap-like lily leaves clasping cleanly along the upright stalk
+        for (let k = 0; k < 6; k++) {
+          const tt = 0.36 + k * 0.102;
+          const pt = curve.getPoint(tt);
+          const leafGroup = new THREE.Group();
+          leafGroup.position.copy(pt);
+          leafGroup.rotation.set(0.12, k * GOLDEN_ANGLE, -0.72 - (k % 2) * 0.14);
+          const leaf = new THREE.Mesh(lilyLeafGeo, greenFoliageMat);
+          leaf.scale.setScalar(0.80 - k * 0.04);
+          leafGroup.add(leaf);
+          soloStemGroup.add(leafGroup);
+        }
+
+      } else if (speciesKey === "sakura") {
+        // Smooth slender arching cherry pedicel descending cleanly BELOW the blossom so the branch NEVER overlaps any petal!
+        const p1 = neckInRoot.clone().addScaledVector(downLocal, 0.46);
+        const p2 = new THREE.Vector3(p1.x - 0.06, p1.y - 0.62, p1.z - 0.10);
+        const branchNode = new THREE.Vector3(p1.x - 0.14, p1.y - 1.24, p1.z - 0.14);
+        const pedCurve = new THREE.CatmullRomCurve3([p0, p1, p2, branchNode], false, "centripetal", 0.5);
+        const pedGeo = new THREE.TubeGeometry(pedCurve, 24, 0.048, 10, false);
+        extraDisposableGeometries.push(pedGeo);
+        soloStemGroup.add(new THREE.Mesh(pedGeo, sakuraCalyxMat));
+
+        // Graceful dark-brown woody sakura branch sweeping well BELOW the flower petals (zero overlap!)
+        const twigCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(branchNode.x - 2.30, branchNode.y - 0.92, branchNode.z - 0.18),
+          new THREE.Vector3(branchNode.x - 1.12, branchNode.y - 0.36, branchNode.z - 0.06),
+          branchNode,
+          new THREE.Vector3(branchNode.x + 1.15, branchNode.y + 0.12, branchNode.z - 0.12),
+          new THREE.Vector3(branchNode.x + 2.15, branchNode.y + 0.04, branchNode.z - 0.28)
+        ], false, "centripetal", 0.5);
+        const twigGeo = new THREE.TubeGeometry(twigCurve, 36, 0.108, 12, false);
+        extraDisposableGeometries.push(twigGeo);
+        soloStemGroup.add(new THREE.Mesh(twigGeo, barkMat));
+
+        // Delicate unopened pink cherry bud sprouting cleanly out to the far right of the branch (well clear of petals!)
+        const budBase = twigCurve.getPoint(0.78);
+        const budPedCurve = new THREE.CatmullRomCurve3([
+          budBase,
+          budBase.clone().add(new THREE.Vector3(0.24, 0.18, 0.08)),
+          budBase.clone().add(new THREE.Vector3(0.46, 0.42, 0.16))
+        ], false, "centripetal", 0.5);
+        const bpGeo = new THREE.TubeGeometry(budPedCurve, 12, 0.030, 8, false);
+        const budGeo = new THREE.SphereGeometry(0.17, 12, 12);
+        const budMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.45 });
+        extraDisposableGeometries.push(bpGeo, budGeo);
+        extraDisposableMaterials.push(budMat);
+        soloStemGroup.add(new THREE.Mesh(bpGeo, sakuraCalyxMat));
+        const budTip = budPedCurve.getPoint(1);
+        const budMesh = new THREE.Mesh(budGeo, budMat);
+        budMesh.position.copy(budTip);
+        budMesh.scale.set(0.85, 1.35, 0.85);
+        budMesh.rotation.set(0.32, 0, -0.52);
+        soloStemGroup.add(budMesh);
+
+        // Fresh spring sakura leaves sprouting gracefully downward/outward along the lower woody twig
+        [
+          { t: 0.32, rotY: 0.45, rotZ: -1.18, scale: 0.86 },
+          { t: 0.46, rotY: -2.05, rotZ: -1.12, scale: 0.78 },
+          { t: 0.86, rotY: 0.82, rotZ: -1.08, scale: 0.72 }
+        ].forEach((lf) => {
+          const pt = twigCurve.getPoint(lf.t);
+          const group = new THREE.Group();
+          group.position.copy(pt);
+          group.rotation.set(0.18, lf.rotY, lf.rotZ);
+          group.scale.setScalar(lf.scale);
+          const leaf = new THREE.Mesh(sakuraLeafGeo, greenFoliageMat);
+          group.add(leaf);
+          soloStemGroup.add(group);
+        });
+      }
+    }
+
+    // Reusable per-species head builders (used for both Solo & Bouquet!)
+    function mountSingleSpecies(targetGroup, speciesKey, paletteKey, variantCount, petalScaleFactor, rng) {
+      const { mats, avgPhrases } = createMaterialsFor(paletteKey, speciesKey, variantCount);
+      let phraseSum = 0;
+      let neckDepth = 0.64;
+      let neckRadius = 0.11;
+
+      if (speciesKey === "rose") {
+        neckDepth = addBotanicalUnderside(targetGroup, {
+          topRadius: 0.40, neckRadius: 0.105, height: 0.58, profileType: "urn", topY: -0.15,
+          sepalRings: [
+            { count: 5, width: 0.46, length: 1.12, hugOut: 0.18, tipReflex: 0.52, yAttach: -0.20, rAttach: 0.36, budTilt: -0.78, tilt: -1.78, angleOffset: 0.25 },
+            { count: 5, width: 0.34, length: 0.96, hugOut: 0.14, tipReflex: 0.64, yAttach: -0.26, rAttach: 0.32, budTilt: -0.95, tilt: -2.02, angleOffset: 0.88 }
+          ]
+        });
+        neckRadius = 0.11;
+
+        // Hidden real-world golden rose stamen cluster & velvet carpel heart tucked deep inside the spiral core
+        const coreGeo = new THREE.SphereGeometry(0.11, 12, 10);
+        const coreMat = new THREE.MeshStandardMaterial({ color: 0x52122a, roughness: 0.75 });
+        const rFilGeo = new THREE.CylinderGeometry(0.006, 0.008, 0.28, 5);
+        const rFilMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.45 });
+        const rAnthGeo = new THREE.SphereGeometry(0.018, 6, 6);
+        const rAnthMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.35, roughness: 0.4 });
+        extraDisposableGeometries.push(coreGeo, rFilGeo, rAnthGeo);
+        extraDisposableMaterials.push(coreMat, rFilMat, rAnthMat);
+
+        const coreDome = new THREE.Mesh(coreGeo, coreMat);
+        coreDome.position.set(0, 0.18, 0);
+        targetGroup.add(coreDome);
+
+        const stamenCount = Math.round(22 * petalScaleFactor);
+        for (let k = 0; k < stamenCount; k++) {
+          const a = k * GOLDEN_ANGLE;
+          const r = 0.04 + (k / stamenCount) * 0.085;
+          const stG = new THREE.Group();
+          stG.rotation.y = a;
+          const fil = new THREE.Mesh(rFilGeo, rFilMat);
+          fil.position.set(0, 0.30, -r);
+          fil.rotation.x = -0.18 - (k % 3) * 0.10;
+          const anth = new THREE.Mesh(rAnthGeo, rAnthMat);
+          anth.position.set(0, 0.44, -(r + 0.035));
+          stG.add(fil, anth);
+          targetGroup.add(stG);
+        }
+
+        // 5 real-world rose whorls: tight spiral scroll core -> inner velvet cup -> mid-inner quilled -> mid-outer lush -> outer guard
+        const PETAL_COUNT = Math.round(64 * petalScaleFactor);
+        for (let i = 0; i < PETAL_COUNT; i++) {
+          const t = i / (PETAL_COUNT - 1);
+          const whorl = t < 0.15 ? 0 : (t < 0.34 ? 1 : (t < 0.56 ? 2 : (t < 0.78 ? 3 : 4)));
+          const angle = i * GOLDEN_ANGLE;
+
+          const width = 0.42 + 1.48 * Math.pow(t, 0.74) + (rng() - 0.5) * 0.045;
+          const length = 0.54 + 1.38 * Math.pow(t, 0.68) + (rng() - 0.5) * 0.04;
+          const cupDepth = whorl === 0 ? 0.32 : (whorl === 1 ? 0.27 : (0.24 * (1.0 - 0.55 * t) + 0.07));
+          const archOut = 0.08 + 0.32 * Math.pow(t, 1.18);
+          const tipCurl = whorl === 0 ? 0.22 : (whorl === 1 ? 0.08 : -0.20 * Math.pow(t, 1.25));
+          // Authentic hybrid-tea rolled-back upper lip on mid-to-outer whorls + spiral twist in core
+          const lipReflex = whorl >= 2 ? (0.12 + 0.16 * ((t - 0.34) / 0.66)) : 0.0;
+          const spiralTwist = whorl === 0 ? 0.26 : (whorl === 1 ? 0.11 : 0.0);
+
+          const geom = createRoundedRosePetalGeometry({
+            width, length, cupDepth, archOut, tipCurl, lipReflex, spiralTwist,
+            ruffleAmp: 0.016 + 0.042 * t,
+            ruffleFreq: 1.5 + rng() * 1.1,
+            notchDepth: whorl >= 3 ? (0.024 + rng() * 0.024) : 0.008,
+            seed: rng() * Math.PI * 2,
+            innerFactor: t
+          });
+
+          const mesh = new THREE.Mesh(geom, mats[i % mats.length]);
+          mesh.rotation.z = (rng() - 0.5) * 0.05;
+          const azPivot = new THREE.Group();
+          azPivot.rotation.y = angle;
+          const tiltPivot = new THREE.Group();
+
+          const radialFull = 0.065 + 0.42 * Math.pow(t, 0.90) + whorl * 0.024;
+          const radialBud = 0.045 + 0.30 * Math.pow(t, 0.92) + whorl * 0.018;
+          const yOffset = 0.24 * (1.0 - Math.pow(t, 0.88)) - 0.10;
+          tiltPivot.position.set(0, yOffset, -radialFull);
+          tiltPivot.add(mesh);
+          azPivot.add(tiltPivot);
+          targetGroup.add(azPivot);
+
+          const openStart = (1.0 - t) * 0.32;
+          const openEnd = 0.68 + (1.0 - t) * 0.32;
+          petalEntries.push({
+            mesh, tiltPivot,
+            budTilt: -(0.06 + 0.34 * Math.pow(t, 0.92)),
+            fullTilt: -(0.18 + 1.30 * Math.pow(t, 0.82)),
+            budPosZ: -radialBud,
+            fullPosZ: -radialFull,
+            openStart, openEnd,
+            t, phase: rng() * Math.PI * 2
+          });
+        }
+        phraseSum = Math.round(avgPhrases * PETAL_COUNT);
+
+      } else if (speciesKey === "lotus") {
+        neckDepth = addBotanicalUnderside(targetGroup, {
+          topRadius: 0.58, neckRadius: 0.115, height: 0.62, profileType: "bowl", topY: -0.15,
+          sepalRings: [
+            { count: 6, width: 0.58, length: 1.22, hugOut: 0.22, tipReflex: 0.32, yAttach: -0.20, rAttach: 0.54, budTilt: -0.72, tilt: -1.66, angleOffset: 0.35 }
+          ]
+        });
+        neckRadius = 0.12;
+
+        // 1) Sculpted real-world Nelumbo golden-chartreuse flat-topped inverted-cone seed pod (LatheGeometry)
+        const podPts = [
+          new THREE.Vector2(0.001, 0.50),
+          new THREE.Vector2(0.42,  0.50),
+          new THREE.Vector2(0.48,  0.515), // subtle raised rim lip on real lotus pod
+          new THREE.Vector2(0.50,  0.48),
+          new THREE.Vector2(0.44,  0.34),
+          new THREE.Vector2(0.32,  0.16),
+          new THREE.Vector2(0.20,  0.02)
+        ];
+        const podGeo = new THREE.LatheGeometry(podPts, 32);
+        const podMat = new THREE.MeshStandardMaterial({
+          color: 0xd9c326,
+          emissive: 0x3b3004,
+          emissiveIntensity: 0.18,
+          roughness: 0.58,
+          metalness: 0.05
+        });
+        const socketGeo = new THREE.CylinderGeometry(0.044, 0.036, 0.025, 10);
+        const socketMat = new THREE.MeshStandardMaterial({ color: 0x422006, roughness: 0.88 });
+        const seedGeo = new THREE.SphereGeometry(0.030, 8, 8);
+        const seedMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.35, metalness: 0.08 });
+        extraDisposableGeometries.push(podGeo, socketGeo, seedGeo);
+        extraDisposableMaterials.push(podMat, socketMat, seedMat);
+
+        const podMesh = new THREE.Mesh(podGeo, podMat);
+        targetGroup.add(podMesh);
+
+        // 19 recessed circular carpel sockets with glossy protruding oval lotus seeds in Fibonacci pattern
+        for (let s = 0; s < 19; s++) {
+          const r = s === 0 ? 0 : Math.sqrt(s / 19) * 0.38;
+          const a = s * GOLDEN_ANGLE;
+          const sx = Math.cos(a) * r;
+          const sz = Math.sin(a) * r;
+          const sock = new THREE.Mesh(socketGeo, socketMat);
+          sock.position.set(sx, 0.495, sz);
+          const seed = new THREE.Mesh(seedGeo, seedMat);
+          seed.position.set(sx, 0.512, sz);
+          seed.scale.set(0.85, 1.25, 0.85);
+          targetGroup.add(sock, seed);
+        }
+
+        // 2) Lush 3-row crown of ~90 real Nelumbo golden stamens with elongated anthers & creamy tip appendages!
+        const filGeo = new THREE.CylinderGeometry(0.007, 0.010, 0.56, 5);
+        const filMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.42 });
+        const anthGeo = new THREE.CylinderGeometry(0.015, 0.013, 0.17, 6);
+        const anthMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x92400e, emissiveIntensity: 0.35, roughness: 0.38 });
+        const tipGeo = new THREE.SphereGeometry(0.014, 6, 6);
+        const tipMat = new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.35 });
+        extraDisposableGeometries.push(filGeo, anthGeo, tipGeo);
+        extraDisposableMaterials.push(filMat, anthMat, tipMat);
+
+        const stamenRows = [
+          { count: Math.round(24 * petalScaleFactor), r: 0.36, y: 0.16, hScale: 0.96, budT: -0.14, fullT: -0.34 },
+          { count: Math.round(30 * petalScaleFactor), r: 0.43, y: 0.12, hScale: 1.06, budT: -0.22, fullT: -0.54 },
+          { count: Math.round(34 * petalScaleFactor), r: 0.49, y: 0.08, hScale: 0.92, budT: -0.30, fullT: -0.74 }
+        ];
+        stamenRows.forEach((row, ri) => {
+          for (let k = 0; k < row.count; k++) {
+            const a = (k / row.count) * Math.PI * 2 + ri * 0.19;
+            const az = new THREE.Group();
+            az.rotation.y = a;
+            const stPivot = new THREE.Group();
+            stPivot.position.set(0, row.y, -row.r);
+
+            const fil = new THREE.Mesh(filGeo, filMat);
+            fil.scale.y = row.hScale;
+            fil.position.set(0, 0.28 * row.hScale, 0);
+            const anth = new THREE.Mesh(anthGeo, anthMat);
+            anth.position.set(0, 0.62 * row.hScale, 0);
+            const tip = new THREE.Mesh(tipGeo, tipMat);
+            tip.position.set(0, 0.72 * row.hScale, 0);
+            tip.scale.set(0.9, 1.5, 0.9);
+
+            stPivot.add(fil, anth, tip);
+            az.add(stPivot);
+            targetGroup.add(az);
+
+            // Stamens subtly fan outward with the lotus bloom!
+            petalEntries.push({
+              mesh: null,
+              tiltPivot: stPivot,
+              budTilt: row.budT,
+              fullTilt: row.fullT,
+              openStart: 0.15,
+              openEnd: 0.95,
+              t: 0.25 + ri * 0.15,
+              phase: k * 0.7
+            });
+          }
+        });
+
+        // 3) 5 authentic concentric Nelumbo tiers of deeply boat-cupped pleated petals
+        const lotusTiers = [
+          { count: Math.max(6, Math.round(8 * petalScaleFactor)),  rFull: 0.50, rBud: 0.40, y: 0.06,  w: 0.64, l: 1.38, cup: 0.34, budT: -0.06, fullT: -0.30, t: 0.12, aOff: 0.0 },
+          { count: Math.max(7, Math.round(10 * petalScaleFactor)), rFull: 0.58, rBud: 0.46, y: 0.02,  w: 0.80, l: 1.66, cup: 0.30, budT: -0.14, fullT: -0.58, t: 0.34, aOff: 0.31 },
+          { count: Math.max(8, Math.round(10 * petalScaleFactor)), rFull: 0.66, rBud: 0.52, y: -0.02, w: 0.96, l: 1.90, cup: 0.26, budT: -0.22, fullT: -0.88, t: 0.58, aOff: 0.12 },
+          { count: Math.max(8, Math.round(10 * petalScaleFactor)), rFull: 0.74, rBud: 0.58, y: -0.06, w: 1.10, l: 2.08, cup: 0.21, budT: -0.30, fullT: -1.16, t: 0.80, aOff: 0.42 },
+          { count: Math.max(8, Math.round(10 * petalScaleFactor)), rFull: 0.82, rBud: 0.64, y: -0.10, w: 1.20, l: 2.22, cup: 0.16, budT: -0.38, fullT: -1.42, t: 1.00, aOff: 0.22 }
+        ];
+        let lotusCount = 0;
+        lotusTiers.forEach((tier) => {
+          for (let i = 0; i < tier.count; i++) {
+            const angle = (i / tier.count) * Math.PI * 2 + tier.aOff;
+            const geom = createLotusPetalGeometry({
+              width: tier.w + (rng() - 0.5) * 0.045,
+              length: tier.l + (rng() - 0.5) * 0.05,
+              cupDepth: tier.cup,
+              archOut: 0.09 + 0.22 * tier.t,
+              innerFactor: tier.t
+            });
+            const mesh = new THREE.Mesh(geom, mats[lotusCount % mats.length]);
+            const azPivot = new THREE.Group();
+            azPivot.rotation.y = angle;
+            const tiltPivot = new THREE.Group();
+            tiltPivot.position.set(0, tier.y, -tier.rFull);
+            tiltPivot.add(mesh);
+            azPivot.add(tiltPivot);
+            targetGroup.add(azPivot);
+
+            const openStart = (1.0 - tier.t) * 0.34;
+            const openEnd = 0.66 + (1.0 - tier.t) * 0.34;
+            petalEntries.push({
+              mesh, tiltPivot,
+              budTilt: tier.budT,
+              fullTilt: tier.fullT,
+              budPosZ: -tier.rBud,
+              fullPosZ: -tier.rFull,
+              openStart, openEnd,
+              t: tier.t, phase: rng() * Math.PI * 2
+            });
+            lotusCount++;
+          }
+        });
+        phraseSum = Math.round(avgPhrases * lotusCount);
+
+      } else if (speciesKey === "sunflower") {
+        neckDepth = addBotanicalUnderside(targetGroup, {
+          topRadius: 0.94, neckRadius: 0.135, height: 0.58, profileType: "disc", topY: -0.10,
+          sepalRings: [
+            { count: 14, width: 0.44, length: 0.88, hugOut: 0.16, tipReflex: 0.34, yAttach: -0.14, rAttach: 0.88, budTilt: -1.18, tilt: -1.82, angleOffset: 0.15 },
+            { count: 12, width: 0.42, length: 0.78, hugOut: 0.14, tipReflex: 0.48, yAttach: -0.22, rAttach: 0.74, budTilt: -1.42, tilt: -2.06, angleOffset: 0.42 }
+          ]
+        });
+        neckRadius = 0.14;
+
+        const discSet = createSunflowerDiscTexture();
+        extraDisposableTextures.push(discSet.map, discSet.bumpMap);
+
+        const discGeo = new THREE.SphereGeometry(1.06, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.45);
+        const posAttr = discGeo.attributes.position;
+        const uvAttr = discGeo.attributes.uv;
+        for (let vi = 0; vi < posAttr.count; vi++) {
+          uvAttr.setXY(vi, 0.5 + posAttr.getX(vi) / 2.12, 0.5 + posAttr.getZ(vi) / 2.12);
+        }
+        uvAttr.needsUpdate = true;
+
+        const discMat = new THREE.MeshStandardMaterial({
+          map: discSet.map, bumpMap: discSet.bumpMap, bumpScale: 0.035, roughness: 0.72, metalness: 0.06
+        });
+        extraDisposableGeometries.push(discGeo);
+        extraDisposableMaterials.push(discMat);
+
+        const discMesh = new THREE.Mesh(discGeo, discMat);
+        discMesh.scale.set(1, 0.34, 1);
+        discMesh.position.set(0, -0.02, 0);
+        targetGroup.add(discMesh);
+
+        // Lush double ring of sculpted 3D golden tubular disc-floret buds framing the dark seed head
+        const floretGeo = new THREE.CylinderGeometry(0.022, 0.016, 0.15, 6);
+        const floretTipGeo = new THREE.SphereGeometry(0.028, 6, 6);
+        const floretMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.28, roughness: 0.52 });
+        const floretTipMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0x854d0e, emissiveIntensity: 0.30, roughness: 0.42 });
+        extraDisposableGeometries.push(floretGeo, floretTipGeo);
+        extraDisposableMaterials.push(floretMat, floretTipMat);
+
+        const floretCount = Math.round(48 * petalScaleFactor);
+        for (let f = 0; f < floretCount; f++) {
+          const ring = f % 2;
+          const a = (f / floretCount) * Math.PI * 2;
+          const r = ring === 0 ? 0.86 : 0.94;
+          const fg = new THREE.Group();
+          fg.rotation.y = a;
+          const tube = new THREE.Mesh(floretGeo, floretMat);
+          tube.position.set(0, 0.14 - ring * 0.03, -r);
+          tube.rotation.x = -(0.28 + ring * 0.22);
+          const tip = new THREE.Mesh(floretTipGeo, floretTipMat);
+          tip.position.set(0, 0.21 - ring * 0.03, -(r + 0.03 + ring * 0.02));
+          fg.add(tube, tip);
+          targetGroup.add(fg);
+        }
+
+        // 3 dense staggered overlapping ray-petal layers (outer -> mid -> inner)
+        const sunRings = [
+          { count: Math.max(12, Math.round(16 * petalScaleFactor)), rFull: 0.94, rBud: 0.88, y: 0.09, w: 0.36, l: 1.34, arch: 0.16, budT: -0.18, fullT: -1.24, t: 0.30, aOff: 0.0 },
+          { count: Math.max(14, Math.round(18 * petalScaleFactor)), rFull: 1.00, rBud: 0.94, y: 0.04, w: 0.43, l: 1.54, arch: 0.26, budT: -0.32, fullT: -1.44, t: 0.65, aOff: 0.17 },
+          { count: Math.max(14, Math.round(20 * petalScaleFactor)), rFull: 1.06, rBud: 0.99, y: -0.02, w: 0.46, l: 1.68, arch: 0.36, budT: -0.46, fullT: -1.62, t: 1.00, aOff: 0.08 }
+        ];
+        let sunCount = 0;
+        sunRings.forEach((ring) => {
+          for (let i = 0; i < ring.count; i++) {
+            const angle = (i / ring.count) * Math.PI * 2 + ring.aOff + (rng() - 0.5) * 0.035;
+            const geom = createSunflowerPetalGeometry({
+              width: ring.w + (rng() - 0.5) * 0.04,
+              length: ring.l + (rng() - 0.5) * 0.07,
+              archOut: ring.arch,
+              twist: (rng() - 0.5) * 0.18,
+              seed: rng() * Math.PI * 2
+            });
+            const mesh = new THREE.Mesh(geom, mats[sunCount % mats.length]);
+            const azPivot = new THREE.Group();
+            azPivot.rotation.y = angle;
+            const tiltPivot = new THREE.Group();
+            tiltPivot.position.set(0, ring.y, -ring.rFull);
+            tiltPivot.add(mesh);
+            azPivot.add(tiltPivot);
+            targetGroup.add(azPivot);
+
+            const openStart = (1.0 - ring.t) * 0.28;
+            const openEnd = 0.72 + (1.0 - ring.t) * 0.28;
+            petalEntries.push({
+              mesh, tiltPivot,
+              budTilt: ring.budT,
+              fullTilt: ring.fullT,
+              budPosZ: -ring.rBud,
+              fullPosZ: -ring.rFull,
+              openStart, openEnd,
+              t: ring.t, phase: rng() * Math.PI * 2
+            });
+            sunCount++;
+          }
+        });
+        phraseSum = Math.round(avgPhrases * sunCount + discSet.phraseCount);
+
+      } else if (speciesKey === "lily") {
+        neckDepth = addBotanicalUnderside(targetGroup, {
+          topRadius: 0.22, neckRadius: 0.095, height: 0.68, profileType: "trumpet", topY: -0.10,
+          sepalRings: []
+        });
+        neckRadius = 0.095;
+        const baseGeo = new THREE.CylinderGeometry(0.18, 0.11, 0.22, 16);
+        const filMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.45 });
+        const anthMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.55, metalness: 0.08 });
+        const pistilMat = new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.5 });
+        const pGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0.0, 0),
+          new THREE.Vector3(0.05, 0.85, 0.04),
+          new THREE.Vector3(0.12, 1.65, 0.10)
+        ]), 16, 0.036, 10, false);
+        const stigmaGeo = new THREE.SphereGeometry(0.085, 10, 10);
+        const anthGeo = new THREE.SphereGeometry(0.065, 10, 10);
+        extraDisposableGeometries.push(baseGeo, pGeo, stigmaGeo, anthGeo);
+        extraDisposableMaterials.push(filMat, anthMat, pistilMat);
+
+        const baseTube = new THREE.Mesh(baseGeo, greenMat);
+        baseTube.position.set(0, -0.18, 0);
+        const pistil = new THREE.Mesh(pGeo, pistilMat);
+        const stigma = new THREE.Mesh(stigmaGeo, pistilMat);
+        stigma.position.set(0.12, 1.68, 0.10);
+        stigma.scale.set(1.2, 0.85, 1.2);
+        targetGroup.add(baseTube, pistil, stigma);
+
+        for (let s = 0; s < 6; s++) {
+          const a = (s / 6) * Math.PI * 2 + 0.25;
+          const stGroup = new THREE.Group();
+          stGroup.rotation.y = a;
+          const sGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, 0.02, -0.06),
+            new THREE.Vector3(0, 0.65, -0.26),
+            new THREE.Vector3(0, 1.32, -0.58)
+          ]), 14, 0.022, 8, false);
+          extraDisposableGeometries.push(sGeo);
+          const fil = new THREE.Mesh(sGeo, filMat);
+          // Authentic T-attached versatile lily anther hanging crosswise across filament tip
+          const anth = new THREE.Mesh(anthGeo, anthMat);
+          anth.position.set(0, 1.36, -0.61);
+          anth.scale.set(2.5, 0.72, 0.78);
+          anth.rotation.z = 0.22;
+          stGroup.add(fil, anth);
+          targetGroup.add(stGroup);
+        }
+
+        const PETAL_COUNT = 6;
+        for (let i = 0; i < PETAL_COUNT; i++) {
+          const isOuter = i >= 3;
+          const idx = i % 3;
+          const angle = (idx / 3) * Math.PI * 2 + (isOuter ? Math.PI / 3 : 0);
+          const geom = createLilyPetalGeometry({
+            width: isOuter ? 1.18 : 1.38,
+            length: isOuter ? 2.55 : 2.65,
+            recurve: isOuter ? 0.92 : 0.82,
+            ruffleAmp: 0.085,
+            seed: i * 1.7
+          });
+          const mesh = new THREE.Mesh(geom, mats[i % mats.length]);
+          const azPivot = new THREE.Group();
+          azPivot.rotation.y = angle;
+          const tiltPivot = new THREE.Group();
+          tiltPivot.position.set(0, isOuter ? -0.06 : 0.0, -(isOuter ? 0.14 : 0.09));
+          tiltPivot.add(mesh);
+          azPivot.add(tiltPivot);
+          targetGroup.add(azPivot);
+
+          const rFull = isOuter ? 0.16 : 0.10;
+          const rBud = isOuter ? 0.13 : 0.07;
+          petalEntries.push({
+            mesh, tiltPivot,
+            budTilt: -(0.14 + (isOuter ? 0.08 : 0)),
+            fullTilt: -(0.86 + (isOuter ? 0.18 : 0)),
+            budPosZ: -rBud,
+            fullPosZ: -rFull,
+            openStart: isOuter ? 0.0 : 0.18,
+            openEnd: isOuter ? 0.80 : 1.0,
+            t: isOuter ? 0.95 : 0.55,
+            phase: i * 1.1
+          });
+        }
+        phraseSum = Math.round(avgPhrases * PETAL_COUNT);
+
+      } else if (speciesKey === "sakura") {
+        neckDepth = addBotanicalUnderside(targetGroup, {
+          topRadius: 0.24, neckRadius: 0.072, height: 0.48, profileType: "urn", topY: -0.08,
+          recMat: sakuraCalyxMat,
+          sepalRings: [
+            { count: 5, width: 0.26, length: 0.72, hugOut: 0.12, tipReflex: 0.36, yAttach: -0.10, rAttach: 0.22, budTilt: -0.82, tilt: -1.68, angleOffset: 0.54 }
+          ]
+        });
+        neckRadius = 0.075;
+
+        const heartGeo = new THREE.SphereGeometry(0.24, 16, 12);
+        const heartMat = new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.55 });
+        const filGeo = new THREE.CylinderGeometry(0.009, 0.012, 0.72, 6);
+        const filMat = new THREE.MeshStandardMaterial({ color: 0xffd1e6, roughness: 0.4 });
+        const anthGeo = new THREE.SphereGeometry(0.030, 8, 8);
+        const anthMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e, emissiveIntensity: 0.35, roughness: 0.4 });
+        extraDisposableGeometries.push(heartGeo, filGeo, anthGeo);
+        extraDisposableMaterials.push(heartMat, filMat, anthMat);
+
+        const heart = new THREE.Mesh(heartGeo, heartMat);
+        heart.scale.set(1, 0.45, 1);
+        heart.position.set(0, 0.04, 0);
+        targetGroup.add(heart);
+
+        for (let k = 0; k < 24; k++) {
+          const a = (k / 24) * Math.PI * 2 + (k % 2) * 0.08;
+          const tilt = 0.25 + (k % 3) * 0.24;
+          const len = 0.64 + (k % 3) * 0.12;
+          const stGroup = new THREE.Group();
+          stGroup.rotation.y = a;
+          const fil = new THREE.Mesh(filGeo, filMat);
+          fil.scale.y = len / 0.72;
+          fil.position.set(0, Math.cos(tilt) * (len * 0.5), -Math.sin(tilt) * (len * 0.5));
+          fil.rotation.x = -tilt;
+          const anth = new THREE.Mesh(anthGeo, anthMat);
+          anth.position.set(0, Math.cos(tilt) * len, -Math.sin(tilt) * len);
+          stGroup.add(fil, anth);
+          targetGroup.add(stGroup);
+        }
+
+        // Layered Yaezakura blossom: 5 primary heart-cleft petals + 5 delicate inner offset petals
+        const sakuraLayers = [
+          { count: 5, w: 1.78, l: 2.04, cup: 0.22, rFull: 0.16, rBud: 0.12, y: 0.00, budT: -0.28, fullT: -1.26, aOff: 0.18, oStart: 0.0,  oEnd: 0.80, t: 0.95 },
+          { count: 5, w: 1.38, l: 1.62, cup: 0.28, rFull: 0.11, rBud: 0.08, y: 0.05, budT: -0.16, fullT: -0.96, aOff: 0.18 + Math.PI / 5, oStart: 0.20, oEnd: 1.00, t: 0.55 }
+        ];
+        let sakuraCount = 0;
+        sakuraLayers.forEach((layer) => {
+          for (let i = 0; i < layer.count; i++) {
+            const angle = (i / layer.count) * Math.PI * 2 + layer.aOff;
+            const geom = createSakuraPetalGeometry({
+              width: layer.w, length: layer.l, cupDepth: layer.cup, seed: sakuraCount * 1.4
+            });
+            const mesh = new THREE.Mesh(geom, mats[sakuraCount % mats.length]);
+            const azPivot = new THREE.Group();
+            azPivot.rotation.y = angle;
+            const tiltPivot = new THREE.Group();
+            tiltPivot.position.set(0, layer.y, -layer.rFull);
+            tiltPivot.add(mesh);
+            azPivot.add(tiltPivot);
+            targetGroup.add(azPivot);
+
+            petalEntries.push({
+              mesh, tiltPivot,
+              budTilt: layer.budT,
+              fullTilt: layer.fullT,
+              budPosZ: -layer.rBud,
+              fullPosZ: -layer.rFull,
+              openStart: layer.oStart,
+              openEnd: layer.oEnd,
+              t: layer.t, phase: sakuraCount * 1.25
+            });
+            sakuraCount++;
+          }
+        });
+        phraseSum = Math.round(avgPhrases * sakuraCount);
+      }
+
+      return { phraseSum, neckDepth, neckRadius };
+    }
+
+    /**
+     * Builds the lush 7-bloom Hand-Tied Bouquet combining Rose, Lotus, Sunflower, Lily & Sakura
+     * with converging curved stems, botanical leaves, and a sculpted satin silk ribbon bow!
+     */
+    // Procedural matte atelier florist paper texture (woven linen grain + subtle fold creases + metallic gold-foil border)
+    function createFloristPaperTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+
+      // Rich matte deep charcoal-plum florist kraft base (stays crisp & never washes out under pink rim lights)
+      const bg = ctx.createLinearGradient(0, 0, 0, 512);
+      bg.addColorStop(0.0, "#2c242b");
+      bg.addColorStop(0.45, "#231c23");
+      bg.addColorStop(1.0, "#19131a");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Fine matte woven linen / kraft paper fiber grain
+      const rng = mulberry32(88421);
+      ctx.strokeStyle = "rgba(255, 240, 232, 0.032)";
+      ctx.lineWidth = 1;
+      for (let y = 0; y < 512; y += 4) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(512, y + (rng() - 0.5) * 2);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(255, 240, 232, 0.024)";
+      for (let x = 0; x < 512; x += 5) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + (rng() - 0.5) * 2, 512);
+        ctx.stroke();
+      }
+
+      // Soft vertical paper-fold pleat highlights & shadows
+      const pleats = [0.22, 0.50, 0.78];
+      pleats.forEach((px) => {
+        const g = ctx.createLinearGradient((px - 0.14) * 512, 0, (px + 0.14) * 512, 0);
+        g.addColorStop(0.0, "rgba(0,0,0,0)");
+        g.addColorStop(0.44, "rgba(0,0,0,0.22)");
+        g.addColorStop(0.50, "rgba(255,235,220,0.09)");
+        g.addColorStop(0.56, "rgba(0,0,0,0.16)");
+        g.addColorStop(1.0, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 512);
+      });
+
+      // Crisp luxury metallic champagne-gold foil double border along the outer paper edges
+      ctx.strokeStyle = "#e8c47a";
+      ctx.lineWidth = 7;
+      ctx.strokeRect(10, 10, 492, 492);
+      ctx.strokeStyle = "rgba(244, 217, 155, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, 464, 464);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Builds a true wide flat silk ribbon strip along any 3D CatmullRomCurve3 (never skinny tubes!)
+    function createFlatRibbonGeometry(curve, halfWidth, segments, taperEnd) {
+      const pts = curve.getSpacedPoints(segments);
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      const upRef = new THREE.Vector3(0, 0, 1);
+
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const p = pts[i];
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(segments, i + 1)];
+        const tangent = next.clone().sub(prev).normalize();
+
+        // Compute stable ribbon binormal so ribbon stays flat & silky
+        let side = new THREE.Vector3().crossVectors(tangent, upRef);
+        if (side.lengthSq() < 0.001) {
+          side = new THREE.Vector3().crossVectors(tangent, new THREE.Vector3(1, 0, 0));
+        }
+        side.normalize();
+
+        // Gentle taper near knot & optional swallowtail end
+        const pinchStart = Math.min(1, 0.48 + t * 2.6);
+        const pinchEnd = taperEnd ? (1.0 - 0.12 * Math.pow(t, 2)) : Math.min(1, 0.48 + (1 - t) * 2.6);
+        const w = halfWidth * Math.min(pinchStart, pinchEnd);
+
+        const left = p.clone().addScaledVector(side, -w);
+        const right = p.clone().addScaledVector(side, w);
+        positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
+        uvs.push(0, t, 1, t);
+
+        if (i < segments) {
+          const a = i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          indices.push(a, c, b, b, c, d);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // Builds one sculpted folded atelier florist paper sheet gathered at the waist and flaring OUTWARD (+Z) into a crisp corner
+    function createFoldedPaperSheetGeo(topWidth, bottomWidth, height, flareDepth, curlBack, dirY) {
+      const segX = 14, segY = 16;
+      const geo = new THREE.PlaneGeometry(1, 1, segX, segY);
+      const pos = geo.attributes.position;
+      const signY = dirY || 1;
+      for (let i = 0; i < pos.count; i++) {
+        const ux = pos.getX(i) * 2;        // -1 .. 1
+        const v = pos.getY(i) + 0.5;       // 0 (cinched waist) .. 1 (flared outer corner)
+        const absX = Math.abs(ux);
+
+        // Diamond-fan silhouette: narrow gathered waist -> wide crisp shoulder -> pointed/softly-folded outer corner
+        const topCrown = v > 0.72 ? (1.0 - Math.pow((v - 0.72) / 0.28, 1.5) * 0.46) : 1.0;
+        const widthAtV = (bottomWidth + (topWidth - bottomWidth) * Math.pow(v, 0.85)) * topCrown;
+        const x = ux * widthAtV * 0.5;
+        const y = signY * v * height;
+
+        // Hug waist cylinder at v=0, flare cleanly OUTWARD (+Z) as v -> 1 with crisp center paper crease & curled corners
+        const waistHug = -0.15 * ux * ux * (1.0 - 0.35 * v);
+        const crease = (1.0 - absX) * 0.10 * Math.sin(v * Math.PI);
+        const flare = Math.pow(v, 1.15) * flareDepth + Math.pow(v, 2.1) * curlBack * absX;
+        const z = flare + waistHug + crease;
+
+        pos.setXYZ(i, x, y, z);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function buildBouquet(overridePaletteKey) {
+      const rng = mulberry32(20261225);
+      let phraseTotal = 0;
+
+      // Airy 7-bloom luxury florist dome: wide non-overlapping spacing & strictly alternating contrasting colors
+      const arrangement = [
+        // Center hero magenta rose
+        { species: "rose",      palette: "rose",    pos: [ 0.00,  2.02,  0.16], scale: 0.52 },
+        // Outer hexagonal ring (radius ~1.92 so blooms kiss gently without overlapping; zero same-color neighbors)
+        { species: "sakura",    palette: "blush",   pos: [-1.32,  1.06,  1.24], scale: 0.45 },
+        { species: "sunflower", palette: "gold",    pos: [ 1.32,  1.06,  1.24], scale: 0.45 },
+        { species: "lily",      palette: "crimson", pos: [ 1.92,  1.32, -0.18], scale: 0.46 },
+        { species: "sakura",    palette: "blush",   pos: [ 1.02,  1.56, -1.46], scale: 0.45 },
+        { species: "rose",      palette: "crimson", pos: [-1.02,  1.56, -1.46], scale: 0.46 },
+        { species: "lotus",     palette: "violet",  pos: [-1.92,  1.32, -0.18], scale: 0.46 }
+      ];
+
+      const domeOrigin = new THREE.Vector3(0, -0.35, -0.18);
+      const gatherPoint = new THREE.Vector3(0, -1.26, 0);
+      const upAxis = new THREE.Vector3(0, 1, 0);
+
+      arrangement.forEach((slot, idx) => {
+        const palKey = overridePaletteKey || slot.palette;
+        const headGroup = new THREE.Group();
+        headGroup.position.set(slot.pos[0], slot.pos[1], slot.pos[2]);
+
+        // Orient each bloom radially outward from the dome core (gently tilted forward toward viewer)
+        const outDir = headGroup.position.clone().sub(domeOrigin).normalize();
+        if (idx === 0) {
+          outDir.set(0, 0.92, 0.39).normalize();
+        }
+        headGroup.quaternion.setFromUnitVectors(upAxis, outDir);
+        headGroup.scale.setScalar(slot.scale);
+        bloomHead.add(headGroup);
+
+        const res = mountSingleSpecies(headGroup, slot.species, palKey, 2, 0.62, rng);
+        phraseTotal += res.phraseSum;
+
+        // Exact tangent-matched stem emerging seamlessly from each bloom's recessed receptacle neck
+        headGroup.updateMatrix();
+        const neckLocal = new THREE.Vector3(0, -res.neckDepth, 0);
+        const neckInBouquet = neckLocal.clone().applyMatrix4(headGroup.matrix);
+        const downDir = new THREE.Vector3(0, -1, 0).applyQuaternion(headGroup.quaternion).normalize();
+
+        const start = neckInBouquet.clone().addScaledVector(downDir, -0.05);
+        const outNeck = neckInBouquet.clone().addScaledVector(downDir, 0.36);
+        const mid = new THREE.Vector3(slot.pos[0] * 0.18, -0.60, slot.pos[2] * 0.18);
+        const spreadAngle = (idx / arrangement.length) * Math.PI * 2;
+        const bottom = new THREE.Vector3(
+          Math.cos(spreadAngle) * 0.21,
+          -2.76 - (idx % 3) * 0.08,
+          Math.sin(spreadAngle) * 0.19
+        );
+        const curve = new THREE.CatmullRomCurve3([start, outNeck, mid, gatherPoint, bottom]);
+        const sGeo = new THREE.TubeGeometry(curve, 24, Math.max(0.048, res.neckRadius * slot.scale), 10, false);
+        extraDisposableGeometries.push(sGeo);
+        bloomHead.add(new THREE.Mesh(sGeo, greenMat));
+      });
+
+      // Multi-sheet layered luxury atelier florist paper wrap (textured matte dark charcoal-linen + gold-foil trim!)
+      const paperTex = createFloristPaperTexture();
+      extraDisposableTextures.push(paperTex);
+      const paperMat = new THREE.MeshStandardMaterial({
+        map: paperTex,
+        roughness: 0.86,
+        metalness: 0.08,
+        side: THREE.DoubleSide
+      });
+      extraDisposableMaterials.push(paperMat);
+
+      // 7 overlapping folded upper wrap sheets cradling the blooms (taller behind to frame, stepped lower in front)
+      const sheetCount = 7;
+      for (let s = 0; s < sheetCount; s++) {
+        const angle = (s / sheetCount) * Math.PI * 2 + 0.18;
+        // Back sheets (cos(angle) < 0) stand taller to frame the bouquet like real Korean/French atelier wrapping
+        const isBack = Math.cos(angle) < -0.15;
+        const isFront = Math.cos(angle) > 0.35;
+        const sheetH = isBack ? 2.55 : (isFront ? 1.72 : 2.15);
+        const sheetW = isBack ? 2.40 : 2.12;
+        const flare = isBack ? 1.42 : (isFront ? 1.24 : 1.34);
+        const sheetGeo = createFoldedPaperSheetGeo(sheetW, 0.54, sheetH, flare, 0.16, 1);
+        extraDisposableGeometries.push(sheetGeo);
+
+        const pivot = new THREE.Group();
+        pivot.rotation.y = angle;
+        const sheetMesh = new THREE.Mesh(sheetGeo, paperMat);
+        // Snug radial stagger so overlapping paper sheets never z-fight
+        const radialOffset = 0.28 + (s % 2) * 0.032;
+        sheetMesh.position.set(0, -1.30, radialOffset);
+        pivot.add(sheetMesh);
+        bloomHead.add(pivot);
+      }
+
+      // 5 overlapping pleated lower handle skirt folds wrapping snugly below the ribbon (closes the bottom neatly!)
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2 + 0.35;
+        const skirtGeo = createFoldedPaperSheetGeo(0.76, 0.44, 0.84, 0.22, 0.04, -1);
+        extraDisposableGeometries.push(skirtGeo);
+
+        const pivot = new THREE.Group();
+        pivot.rotation.y = a;
+        const skirtMesh = new THREE.Mesh(skirtGeo, paperMat);
+        skirtMesh.position.set(0, -1.26, 0.29 + (k % 2) * 0.022);
+        pivot.add(skirtMesh);
+        bloomHead.add(pivot);
+      }
+
+      // Curated florist filler tucked neatly into the 6 pockets between hero blooms:
+      // Soft silver-sage Eucalyptus sprigs + airy pearl-white Baby's Breath (Gypsophila) clouds (zero clutter!)
+      const pockets = [
+        [ 0.00, 1.02,  1.10],  // front-center (between Sakura & Sunflower)
+        [ 1.24, 1.18,  0.52],  // front-right (between Sunflower & Lily)
+        [ 1.18, 1.40, -0.76],  // back-right (between Lily & Sakura)
+        [ 0.00, 1.54, -1.14],  // back-center (between Sakura & Crimson Rose)
+        [-1.18, 1.40, -0.76],  // back-left (between Crimson Rose & Violet Lotus)
+        [-1.24, 1.18,  0.52]   // front-left (between Violet Lotus & Sakura)
+      ];
+
+      // Shared rounded silver-sage eucalyptus leaf geometry & materials (lightweight, smooth 60fps on mobile)
+      const eucLeafGeo = new THREE.SphereGeometry(0.16, 10, 8);
+      eucLeafGeo.scale(1.18, 0.16, 1.32);
+      extraDisposableGeometries.push(eucLeafGeo);
+
+      const eucMat = new THREE.MeshStandardMaterial({
+        color: 0x3b624c,
+        roughness: 0.72,
+        metalness: 0.04,
+        side: THREE.DoubleSide
+      });
+      const gypsoMat = new THREE.MeshStandardMaterial({
+        color: 0xfffaf2,
+        emissive: 0x3a2f2a,
+        emissiveIntensity: 0.25,
+        roughness: 0.45,
+        metalness: 0.02
+      });
+      const gypsoCenterMat = new THREE.MeshStandardMaterial({
+        color: 0xf4d58d,
+        roughness: 0.5,
+        metalness: 0.05
+      });
+      extraDisposableMaterials.push(eucMat, gypsoMat, gypsoCenterMat);
+
+      const gypsoFloretGeo = new THREE.IcosahedronGeometry(0.052, 1);
+      const gypsoCoreGeo = new THREE.SphereGeometry(0.022, 6, 6);
+      extraDisposableGeometries.push(gypsoFloretGeo, gypsoCoreGeo);
+
+      pockets.forEach((pk, pIdx) => {
+        const pocketPos = new THREE.Vector3(pk[0], pk[1], pk[2]);
+        const outDir = pocketPos.clone().sub(domeOrigin).normalize();
+
+        // Fine stem anchoring the eucalyptus & baby's breath sprig cleanly down into the gather point
+        const sprigStart = pocketPos.clone().addScaledVector(outDir, -0.18);
+        const sprigMid = new THREE.Vector3(pk[0] * 0.28, -0.45, pk[2] * 0.28);
+        const sprigCurve = new THREE.CatmullRomCurve3([sprigStart, sprigMid, gatherPoint]);
+        const sprigGeo = new THREE.TubeGeometry(sprigCurve, 12, 0.018, 6, false);
+        extraDisposableGeometries.push(sprigGeo);
+        bloomHead.add(new THREE.Mesh(sprigGeo, greenMat));
+
+        const pocketGroup = new THREE.Group();
+        pocketGroup.position.copy(pocketPos);
+        pocketGroup.quaternion.setFromUnitVectors(upAxis, outDir);
+        bloomHead.add(pocketGroup);
+
+        // 5 soft silver-sage eucalyptus leaves forming a neat recessed cushion beneath the petals
+        for (let el = 0; el < 5; el++) {
+          const ea = (el / 5) * Math.PI * 2 + pIdx * 0.55;
+          const eLeaf = new THREE.Mesh(eucLeafGeo, eucMat);
+          const er = 0.16 + (el % 2) * 0.10;
+          eLeaf.position.set(Math.cos(ea) * er, -0.14 + (el % 2) * 0.05, Math.sin(ea) * er);
+          eLeaf.rotation.set(0.28 * Math.sin(ea), ea, -0.28 * Math.cos(ea));
+          const es = 0.85 + (el % 3) * 0.14;
+          eLeaf.scale.setScalar(es);
+          pocketGroup.add(eLeaf);
+        }
+
+        // Airy pearl-white Baby's Breath (Gypsophila) cloud: 9 dainty star florets on fine micro-twigs
+        for (let g = 0; g < 9; g++) {
+          const ga = (g / 9) * Math.PI * 2 + pIdx * 0.7;
+          const gr = (g === 0) ? 0.03 : (0.14 + (g % 3) * 0.095);
+          const gy = 0.06 + (g % 3) * 0.075;
+          const gx = Math.cos(ga) * gr;
+          const gz = Math.sin(ga) * gr;
+
+          // Delicate hair-thin twig from pocket base to floret
+          const twigCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, -0.18, 0),
+            new THREE.Vector3(gx * 0.55, gy * 0.35 - 0.06, gz * 0.55),
+            new THREE.Vector3(gx, gy, gz)
+          ]);
+          const twigGeo = new THREE.TubeGeometry(twigCurve, 6, 0.008, 4, false);
+          extraDisposableGeometries.push(twigGeo);
+          pocketGroup.add(new THREE.Mesh(twigGeo, greenMat));
+
+          const floret = new THREE.Mesh(gypsoFloretGeo, gypsoMat);
+          floret.position.set(gx, gy, gz);
+          const fs = 0.82 + ((g + pIdx) % 3) * 0.18;
+          floret.scale.set(fs, fs * 0.78, fs);
+          pocketGroup.add(floret);
+
+          const fCore = new THREE.Mesh(gypsoCoreGeo, gypsoCenterMat);
+          fCore.position.set(gx, gy + 0.025 * fs, gz);
+          pocketGroup.add(fCore);
+        }
+      });
+
+      // Crisp florist foliage collar nestled cleanly along the upper rim inside the folded paper sheets
+      const collarGeos = [roseLeafletGeo, sakuraLeafGeo, lilyLeafGeo];
+      for (let lf = 0; lf < 12; lf++) {
+        const a = (lf / 12) * Math.PI * 2 + 0.22;
+        const leafPivot = new THREE.Group();
+        leafPivot.rotation.y = a;
+        const geo = collarGeos[lf % collarGeos.length];
+        const leaf = new THREE.Mesh(geo, greenFoliageMat);
+        const sc = (lf % 2 === 0) ? 1.12 : 0.94;
+        leaf.scale.set(sc, sc, sc);
+        leaf.position.set(0, 0.28, -1.48);
+        leaf.rotation.x = -1.22 - (lf % 2) * 0.14;
+        leafPivot.add(leaf);
+        bloomHead.add(leafPivot);
+      }
+
+      // Sculpted wide flat-strip champagne-gold satin silk ribbon band + lush butterfly bow & flowing tails
+      const ribbonMat = new THREE.MeshStandardMaterial({
+        color: 0xe6c37a,
+        roughness: 0.28,
+        metalness: 0.36,
+        side: THREE.DoubleSide
+      });
+      extraDisposableMaterials.push(ribbonMat);
+
+      // Snug satin waist wrap band cinching the gathered paper sheets together
+      const wrapGeo = new THREE.CylinderGeometry(0.37, 0.35, 0.36, 36, 1, true);
+      extraDisposableGeometries.push(wrapGeo);
+      const wrapMesh = new THREE.Mesh(wrapGeo, ribbonMat);
+      wrapMesh.position.set(0, -1.28, 0);
+      bloomHead.add(wrapMesh);
+
+      // Bow group anchored on the front face of the satin waist band
+      const bowGroup = new THREE.Group();
+      bowGroup.position.set(0, -1.28, 0.38);
+      bloomHead.add(bowGroup);
+
+      // Soft puffed satin center knot
+      const knotGeo = new THREE.SphereGeometry(0.14, 18, 14);
+      extraDisposableGeometries.push(knotGeo);
+      const knotMesh = new THREE.Mesh(knotGeo, ribbonMat);
+      knotMesh.scale.set(1.22, 0.98, 0.62);
+      bowGroup.add(knotMesh);
+
+      [-1, 1].forEach((dir) => {
+        // True wide flat satin ribbon butterfly loops
+        const loopCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0.02, 0.02),
+          new THREE.Vector3(dir * 0.30,  0.24, 0.14),
+          new THREE.Vector3(dir * 0.62,  0.08, 0.10),
+          new THREE.Vector3(dir * 0.54, -0.16, 0.08),
+          new THREE.Vector3(dir * 0.22, -0.14, 0.06),
+          new THREE.Vector3(0, -0.02, 0.01)
+        ]);
+        const loopGeo = createFlatRibbonGeometry(loopCurve, 0.135, 32, false);
+        extraDisposableGeometries.push(loopGeo);
+        bowGroup.add(new THREE.Mesh(loopGeo, ribbonMat));
+
+        // Wide graceful flowing satin ribbon tails draping down alongside the stems
+        const tailCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(dir * 0.04, -0.06, 0.02),
+          new THREE.Vector3(dir * 0.22, -0.52, 0.10),
+          new THREE.Vector3(dir * 0.34, -1.02, 0.06),
+          new THREE.Vector3(dir * 0.42, -1.48, 0.00)
+        ]);
+        const tailGeo = createFlatRibbonGeometry(tailCurve, 0.115, 24, true);
+        extraDisposableGeometries.push(tailGeo);
+        bowGroup.add(new THREE.Mesh(tailGeo, ribbonMat));
+      });
+
+      return phraseTotal;
+    }
+
+    function buildFlower(speciesKey, paletteKey) {
+      disposeCurrentFlower();
+      currentSpecies = speciesKey;
+      currentPaletteKey = paletteKey;
+
+      const meta = SPECIES_META[speciesKey];
+      bloomHead.position.set(0, meta.headY, 0);
+      bloomHead.rotation.x = meta.headTiltX;
+
+      applyPaletteTheme(paletteKey);
+
+      if (speciesKey === "bouquet") {
+        totalRenderedPhrases = buildBouquet(paletteOverrideInBouquet);
+      } else {
+        const rng = mulberry32(20261225);
+        const res = mountSingleSpecies(bloomHead, speciesKey, paletteKey, 6, 1.0, rng);
+        totalRenderedPhrases = res.phraseSum;
+        buildSeamlessSoloStem(speciesKey, res.neckDepth, res.neckRadius);
+      }
+
+      document.getElementById("hero-count").textContent = totalRenderedPhrases.toLocaleString();
+      document.getElementById("species-label").textContent = meta.name;
+    }
+
+    // --- Smooth Custom Orbit / Zoom Camera Controller ---
+    const camState = {
+      theta: 0.0,
+      phi: 1.54,
+      radius: 8.1,
+      targetTheta: 0.0,
+      targetPhi: 1.54,
+      targetRadius: 8.1,
+      targetY: 0.08,
+      currentY: 0.08,
+      autoRotate: true,
+      closeUp: false,
+      bloom: 1.0,
+      targetBloom: 1.0
+    };
+
+    function syncCameraForSpecies(speciesKey, immediate) {
+      const meta = SPECIES_META[speciesKey];
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      const base = aspect < 0.85 ? meta.defaultRadiusMobile : meta.defaultRadiusDesktop;
+      if (!camState.closeUp) {
+        camState.targetRadius = base;
+        camState.targetY = speciesKey === "bouquet" ? 0.15 : 0.08;
+        if (immediate) {
+          camState.radius = base;
+          camState.currentY = camState.targetY;
+        }
+      }
+    }
+
+    buildFlower("rose", "rose");
+    syncCameraForSpecies("rose", true);
+
+    // Subtle stardust motes
+    const dustCount = 90;
+    const dustPositions = new Float32Array(dustCount * 3);
+    const dustRng = mulberry32(99173);
+    for (let i = 0; i < dustCount; i++) {
+      dustPositions[i * 3] = (dustRng() - 0.5) * 16;
+      dustPositions[i * 3 + 1] = (dustRng() - 0.5) * 14;
+      dustPositions[i * 3 + 2] = (dustRng() - 0.5) * 12 - 1;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
+    const dustMat = new THREE.PointsMaterial({
+      color: 0xffb3d9,
+      size: 0.032,
+      transparent: true,
+      opacity: 0.35
+    });
+    const dustPoints = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustPoints);
+
+    // Pointer / Touch Drag + Pinch Zoom
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let activePointers = new Map();
+    let prevPinchDist = null;
+    const hintEl = document.getElementById("hint-caption");
+
+    function hideHint() {
+      if (hintEl) hintEl.style.opacity = "0";
+    }
+
+    container.addEventListener("pointerdown", (e) => {
+      container.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      } else {
+        isDragging = false;
+      }
+      hideHint();
+    });
+
+    container.addEventListener("pointermove", (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (prevPinchDist !== null) {
+          const delta = (prevPinchDist - dist) * 0.018;
+          camState.targetRadius = Math.max(2.6, Math.min(18.0, camState.targetRadius + delta));
+        }
+        prevPinchDist = dist;
+        return;
+      }
+
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      camState.targetTheta -= dx * 0.0075;
+      camState.targetPhi = Math.max(0.32, Math.min(2.55, camState.targetPhi - dy * 0.0065));
+    });
+
+    function onPointerEnd(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) prevPinchDist = null;
+      if (activePointers.size === 0) isDragging = false;
+    }
+    container.addEventListener("pointerup", onPointerEnd);
+    container.addEventListener("pointercancel", onPointerEnd);
+
+    container.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      hideHint();
+      camState.targetRadius = Math.max(2.6, Math.min(18.0, camState.targetRadius + e.deltaY * 0.0045));
+    }, { passive: false });
+
+    // --- UI Controls & Premium Slider Sync ---
+    const btnRotate = document.getElementById("btn-rotate");
+    const btnZoom = document.getElementById("btn-zoom");
+    const bloomSlider = document.getElementById("bloom-slider");
+    const bloomPill = document.getElementById("bloom-pill");
+    const bloomFill = document.getElementById("bloom-fill");
+    const bloomThumb = document.getElementById("bloom-thumb");
+    const bloomValue = document.getElementById("bloom-value");
+    const btnLangs = document.getElementById("btn-langs");
+    const btnCloseDrawer = document.getElementById("btn-close-drawer");
+    const langDrawer = document.getElementById("lang-drawer");
+    const langSearch = document.getElementById("lang-search");
+    const langList = document.getElementById("lang-list");
+    const toastLang = document.getElementById("toast-lang");
+    const toastText = document.getElementById("toast-text");
+
+    function updatePremiumSliderUI(val) {
+      const min = parseFloat(bloomSlider.min);
+      const max = parseFloat(bloomSlider.max);
+      const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+      bloomFill.style.width = pct + "%";
+      bloomThumb.style.left = pct + "%";
+      bloomValue.textContent = Math.round(pct) + "%";
+    }
+    updatePremiumSliderUI(parseFloat(bloomSlider.value));
+
+    bloomSlider.addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      camState.targetBloom = v;
+      updatePremiumSliderUI(v);
+    });
+    let sliderMoved = false;
+    bloomSlider.addEventListener("pointerdown", () => {
+      sliderMoved = false;
+    });
+    bloomSlider.addEventListener("pointermove", (e) => {
+      if (e.buttons > 0 || e.pointerType === "touch") {
+        if (!sliderMoved) {
+          sliderMoved = true;
+          bloomPill.classList.add("scrubbing");
+        }
+      }
+    });
+    window.addEventListener("pointerup", () => {
+      sliderMoved = false;
+      bloomPill.classList.remove("scrubbing");
+    });
+    window.addEventListener("pointercancel", () => {
+      sliderMoved = false;
+      bloomPill.classList.remove("scrubbing");
+    });
+
+    // Sliding solid-white Cupertino indicator pill with fluent spring bounce
+    const speciesIndicator = document.getElementById("species-indicator");
+    function moveSpeciesIndicator(activeBtn, immediate) {
+      if (!speciesIndicator || !activeBtn) return;
+      if (immediate) speciesIndicator.classList.add("no-anim");
+      else speciesIndicator.classList.remove("no-anim");
+      speciesIndicator.style.width = activeBtn.offsetWidth + "px";
+      speciesIndicator.style.transform = "translate3d(" + activeBtn.offsetLeft + "px, 0, 0)";
+      if (immediate) {
+        void speciesIndicator.offsetWidth;
+        speciesIndicator.classList.remove("no-anim");
+      }
+    }
+    const initActiveSpeciesBtn = document.querySelector(".species-btn.active");
+    requestAnimationFrame(() => moveSpeciesIndicator(initActiveSpeciesBtn, true));
+    window.addEventListener("resize", () => {
+      const cur = document.querySelector(".species-btn.active");
+      moveSpeciesIndicator(cur, true);
+    });
+
+    function setActiveSwatch(paletteKey) {
+      document.querySelectorAll(".swatch").forEach((s) => {
+        s.classList.toggle("active", s.getAttribute("data-palette") === paletteKey);
+      });
+    }
+
+    function triggerButtonBounce(el) {
+      if (!el) return;
+      el.classList.remove("bounce-pop");
+      void el.offsetWidth;
+      el.classList.add("bounce-pop");
+    }
+
+    document.querySelectorAll(".species-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sp = btn.getAttribute("data-species");
+        if (!sp || sp === currentSpecies) return;
+        document.querySelectorAll(".species-btn").forEach((b) => {
+          const isMatch = b === btn;
+          b.classList.toggle("active", isMatch);
+          b.setAttribute("aria-selected", isMatch ? "true" : "false");
+        });
+        moveSpeciesIndicator(btn, false);
+        triggerButtonBounce(btn);
+        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        paletteOverrideInBouquet = null;
+        const defPalette = SPECIES_META[sp].defaultPalette;
+        setActiveSwatch(defPalette);
+        buildFlower(sp, defPalette);
+        syncCameraForSpecies(sp, false);
+        camState.bloom = Math.min(camState.targetBloom, 0.35);
+      });
+    });
+
+    btnRotate.addEventListener("click", () => {
+      camState.autoRotate = !camState.autoRotate;
+      btnRotate.classList.toggle("active", camState.autoRotate);
+      triggerButtonBounce(btnRotate);
+    });
+
+    btnZoom.addEventListener("click", () => {
+      camState.closeUp = !camState.closeUp;
+      btnZoom.classList.toggle("active", camState.closeUp);
+      triggerButtonBounce(btnZoom);
+      if (camState.closeUp) {
+        camState.targetRadius = currentSpecies === "bouquet" ? 4.8 : 3.2;
+        camState.targetPhi = 1.38;
+        camState.targetY = currentSpecies === "bouquet" ? 1.15 : 0.65;
+      } else {
+        syncCameraForSpecies(currentSpecies, false);
+        camState.targetPhi = 1.54;
+      }
+    });
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-palette");
+        if (!key) return;
+        if (currentSpecies === "bouquet") {
+          paletteOverrideInBouquet = (paletteOverrideInBouquet === key) ? null : key;
+          setActiveSwatch(key);
+          buildFlower("bouquet", key);
+          return;
+        }
+        if (key === currentPaletteKey) return;
+        currentPaletteKey = key;
+        setActiveSwatch(key);
+
+        petalMaterials.forEach(m => {
+          if (m.map) m.map.dispose();
+          if (m.bumpMap) m.bumpMap.dispose();
+          m.dispose();
+        });
+        petalMaterials = [];
+        const { mats } = createMaterialsFor(key, currentSpecies, 6);
+        applyPaletteTheme(key);
+        petalEntries.forEach((entry, idx) => {
+          if (entry.mesh) entry.mesh.material = mats[idx % mats.length];
+        });
+      });
+    });
+
+    let toastIndex = 1;
+    function showToastLanguage(lang, phrase) {
+      toastLang.textContent = lang;
+      toastText.textContent = phrase;
+    }
+
+    function renderLanguageList(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      langList.innerHTML = "";
+      const frag = document.createDocumentFragment();
+      LANGUAGES.forEach(([lang, phrase]) => {
+        if (q && !lang.toLowerCase().includes(q) && !phrase.toLowerCase().includes(q)) return;
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "lang-item";
+        item.innerHTML = `<span class="lang-item-name"></span><span class="lang-item-phrase"></span>`;
+        item.firstChild.textContent = lang;
+        item.lastChild.textContent = phrase;
+        item.addEventListener("click", () => {
+          showToastLanguage(lang, phrase);
+          camState.targetTheta += 0.45;
+          if (window.innerWidth < 640) {
+            langDrawer.classList.remove("open");
+          }
+        });
+        frag.appendChild(item);
+      });
+      langList.appendChild(frag);
+    }
+    renderLanguageList();
+
+    btnLangs.addEventListener("click", () => {
+      langDrawer.classList.toggle("open");
+    });
+
+    btnCloseDrawer.addEventListener("click", () => {
+      langDrawer.classList.remove("open");
+    });
+
+    langSearch.addEventListener("input", (e) => {
+      renderLanguageList(e.target.value);
+    });
+
+    setInterval(() => {
+      if (langDrawer.classList.contains("open")) return;
+      toastIndex = (toastIndex + 1) % LANGUAGES.length;
+      const [lang, phrase] = LANGUAGES[toastIndex];
+      showToastLanguage(lang, phrase);
+    }, 3400);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      syncCameraForSpecies(currentSpecies, false);
+    });
+
+    /**
+     * Natural outer-to-inner staggered botanical blooming with smoothstep easing and
+     * radial tier expansion so petals glide apart smoothly without clipping or overflowing.
+     */
+    function applyNaturalPetalBloom(p, normBloom, elapsed) {
+      const start = p.openStart !== undefined ? p.openStart : 0;
+      const end = p.openEnd !== undefined ? p.openEnd : 1;
+      const raw = Math.max(0, Math.min(1, (normBloom - start) / Math.max(0.001, end - start)));
+      // Smoothstep S-curve for organic acceleration/deceleration
+      const localBloom = raw * raw * (3.0 - 2.0 * raw);
+      const breath = Math.sin(elapsed * 0.9 + p.phase) * 0.010 * p.t * (0.35 + 0.65 * localBloom);
+      p.tiltPivot.rotation.x = p.budTilt + (p.fullTilt - p.budTilt) * localBloom + breath;
+      if (p.budPosZ !== undefined && p.fullPosZ !== undefined) {
+        p.tiltPivot.position.z = p.budPosZ + (p.fullPosZ - p.budPosZ) * localBloom;
+      }
+    }
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      if (camState.autoRotate && !isDragging) {
+        camState.targetTheta += 0.0028;
+      }
+
+      camState.theta += (camState.targetTheta - camState.theta) * 0.075;
+      camState.phi += (camState.targetPhi - camState.phi) * 0.075;
+      camState.radius += (camState.targetRadius - camState.radius) * 0.075;
+      camState.currentY += (camState.targetY - camState.currentY) * 0.075;
+      camState.bloom += (camState.targetBloom - camState.bloom) * 0.08;
+
+      const sinPhi = Math.sin(camState.phi);
+      camera.position.set(
+        camState.radius * sinPhi * Math.sin(camState.theta),
+        camState.currentY + camState.radius * Math.cos(camState.phi),
+        camState.radius * sinPhi * Math.cos(camState.theta)
+      );
+      camera.lookAt(0, camState.currentY, 0);
+
+      const normBloom = Math.max(0, Math.min(1, (camState.bloom - 0.18) / (1.0 - 0.18)));
+      for (let i = 0; i < petalEntries.length; i++) {
+        applyNaturalPetalBloom(petalEntries[i], normBloom, elapsed);
+      }
+
+      flowerRoot.rotation.z = Math.sin(elapsed * 0.55) * 0.022;
+      dustPoints.rotation.y = elapsed * 0.02;
+
+      if (reelState.active) {
+        updateReelChoreography();
+      }
+
+      renderer.render(scene, camera);
+
+      if (reelState.active) {
+        compositeReelFrame();
+      }
+    }
+
+    // =========================================================================
+    // INSTAGRAM REEL STUDIO (9:16 CHOREOGRAPHY + WEB AUDIO + MEDIARECORDER)
+    // =========================================================================
+    const REEL_DURATION = 16.0;
+    const reelModal = document.getElementById("reel-modal");
+    const reelCanvas = document.getElementById("reel-canvas");
+    const reelCtx = reelCanvas.getContext("2d");
+    const reelPlayback = document.getElementById("reel-playback");
+    const btnReel = document.getElementById("btn-reel");
+    const btnCloseReel = document.getElementById("btn-close-reel");
+    const btnReelPreview = document.getElementById("btn-reel-preview");
+    const btnReelRecord = document.getElementById("btn-reel-record");
+    const btnReelAudio = document.getElementById("btn-reel-audio");
+    const btnReelDownload = document.getElementById("btn-reel-download");
+    const recBadge = document.getElementById("rec-badge");
+    const recTimer = document.getElementById("rec-timer");
+    const reelStatus = document.getElementById("reel-status");
+
+    const CODE_SNIPPET_LINES = [
+      ["45", "['Danish', 'Jeg elsker dig'],"],
+      ["46", "['Icelandic', 'Ég elska þig'],"],
+      ["47", "['Finnish', 'Minä rakastan sinua'],"],
+      ["48", "['Japanese', '愛してる'],"],
+      ["49", "['Korean', '사랑해'],"],
+      ["50", "['Bengali', 'আমি তোমায় ভালোবাসি'],"],
+      ["51", "['French', 'Je t\'aime'],"]
+    ];
+
+    const reelState = {
+      active: false,
+      recording: false,
+      musicEnabled: true,
+      startTime: 0,
+      currentSceneIdx: -1,
+      recorder: null,
+      chunks: [],
+      blobUrl: null,
+      audioCtx: null,
+      audioDest: null,
+      audioTimers: [],
+      savedState: null
+    };
+
+    const REEL_TIMELINE = [
+      { start: 0.0,  end: 3.8,  species: "rose",      palette: "rose",    label: "Rose",      r0: 8.8, r1: 7.4, phi0: 1.56, phi1: 1.48, bloom0: 0.18, bloom1: 1.0,  y: 0.18, spin: 0.72 },
+      { start: 3.8,  end: 6.4,  species: "rose",      palette: "rose",    label: "Macro",     r0: 7.4, r1: 3.25,phi0: 1.48, phi1: 1.34, bloom0: 1.0,  bloom1: 1.0,  y: 0.56, spin: 0.55 },
+      { start: 6.4,  end: 7.8,  species: "lotus",     palette: "rose",    label: "Lotus",     r0: 8.6, r1: 7.8, phi0: 1.42, phi1: 1.32, bloom0: 0.25, bloom1: 1.0,  y: 0.18, spin: 0.85 },
+      { start: 7.8,  end: 9.2,  species: "sunflower", palette: "gold",    label: "Sunflower", r0: 9.2, r1: 8.2, phi0: 1.50, phi1: 1.44, bloom0: 0.25, bloom1: 1.0,  y: 0.22, spin: 0.85 },
+      { start: 9.2,  end: 10.6, species: "lily",      palette: "crimson", label: "Lily",      r0: 8.9, r1: 8.0, phi0: 1.44, phi1: 1.34, bloom0: 0.25, bloom1: 1.0,  y: 0.14, spin: 0.85 },
+      { start: 10.6, end: 11.8, species: "sakura",    palette: "blush",   label: "Sakura",    r0: 7.8, r1: 7.0, phi0: 1.52, phi1: 1.44, bloom0: 0.25, bloom1: 1.0,  y: 0.26, spin: 0.85 },
+      { start: 11.8, end: 16.0, species: "bouquet",   palette: "rose",    label: "Bouquet",   r0: 13.4,r1: 11.2,phi0: 1.46, phi1: 1.34, bloom0: 0.22, bloom1: 1.0,  y: 0.18, spin: 1.10 }
+    ];
+
+    function easeOutCubic(x) {
+      return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+    }
+
+    function stopReelAudio() {
+      reelState.audioTimers.forEach(id => clearTimeout(id));
+      reelState.audioTimers = [];
+      if (reelState.audioCtx) {
+        try { reelState.audioCtx.close(); } catch (e) {}
+        reelState.audioCtx = null;
+        reelState.audioDest = null;
+      }
+    }
+
+    /**
+     * Synthesizes a dreamy, romantic minimal piano + warm ambient pad soundtrack
+     * via Web Audio API and routes it to both speakers and the MediaRecorder stream.
+     */
+    function startReelSoundtrack() {
+      stopReelAudio();
+      if (!reelState.musicEnabled) return null;
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+
+      const ctx = new AudioCtx();
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.28, ctx.currentTime);
+      master.connect(ctx.destination);
+
+      const dest = ctx.createMediaStreamDestination();
+      master.connect(dest);
+
+      reelState.audioCtx = ctx;
+      reelState.audioDest = dest;
+
+      // Dreamy 4-bar romantic progression (Fmaj7 -> G6 -> Em7 -> Am9)
+      const chords = [
+        [174.61, 220.00, 261.63, 329.63, 440.00],
+        [196.00, 246.94, 293.66, 329.63, 493.88],
+        [164.81, 196.00, 246.94, 293.66, 392.00],
+        [220.00, 261.63, 329.63, 392.00, 493.88]
+      ];
+
+      function playNote(freq, startOffset, dur, gainPeak, type) {
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now);
+        osc.stop(now + dur + 0.05);
+      }
+
+      for (let bar = 0; bar < 4; bar++) {
+        const ch = chords[bar];
+        const tBar = bar * 4.0;
+        // Soft warm pad chord
+        ch.slice(0, 4).forEach((f) => playNote(f * 0.5, tBar, 4.1, 0.08, "triangle"));
+        // Delicate piano/harp arpeggio shimmer
+        const arp = [ch[0], ch[1], ch[2], ch[3], ch[4], ch[3], ch[2], ch[4]];
+        arp.forEach((f, idx) => {
+          playNote(f, tBar + idx * 0.48, 1.85, 0.11, "sine");
+        });
+      }
+
+      return dest.stream;
+    }
+
+    function startReelRun(shouldRecord) {
+      if (reelState.recording && reelState.recorder && reelState.recorder.state === "recording") {
+        reelState.recorder.stop();
+      }
+      reelPlayback.style.display = "none";
+      reelPlayback.pause();
+      reelCanvas.style.display = "block";
+      btnReelDownload.style.display = "none";
+
+      reelState.active = true;
+      reelState.recording = shouldRecord;
+      reelState.startTime = performance.now();
+      reelState.currentSceneIdx = -1;
+
+      const audioStream = startReelSoundtrack();
+
+      if (shouldRecord) {
+        if (typeof MediaRecorder === "undefined" || !reelCanvas.captureStream) {
+          reelState.recording = false;
+          reelStatus.textContent = "Your browser does not support in-page video recording; enjoy the live preview!";
+          return;
+        }
+        const videoStream = reelCanvas.captureStream(30);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (audioStream) {
+          tracks.push(...audioStream.getAudioTracks());
+        }
+        const combined = new MediaStream(tracks);
+
+        const mimeCandidates = [
+          "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+          "video/mp4",
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm"
+        ];
+        const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+        const isMp4 = mimeType.includes("mp4");
+
+        reelState.chunks = [];
+        try {
+          reelState.recorder = new MediaRecorder(combined, mimeType ? { mimeType, videoBitsPerSecond: 6000000 } : { videoBitsPerSecond: 6000000 });
+        } catch (err) {
+          reelState.recorder = new MediaRecorder(combined);
+        }
+
+        reelState.recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) reelState.chunks.push(e.data);
+        };
+
+        reelState.recorder.onstop = () => {
+          reelState.recording = false;
+          recBadge.classList.remove("active");
+          stopReelAudio();
+
+          const blob = new Blob(reelState.chunks, { type: mimeType || "video/webm" });
+          if (reelState.blobUrl) URL.revokeObjectURL(reelState.blobUrl);
+          reelState.blobUrl = URL.createObjectURL(blob);
+
+          reelPlayback.src = reelState.blobUrl;
+          reelPlayback.style.display = "block";
+          reelCanvas.style.display = "none";
+          reelPlayback.play().catch(() => {});
+
+          btnReelDownload.href = reelState.blobUrl;
+          btnReelDownload.download = isMp4 ? "love-flower-reel.mp4" : "love-flower-reel.webm";
+          btnReelDownload.style.display = "inline-flex";
+          reelStatus.textContent = "Video recorded! Watch below or click Download Video to save your Reel.";
+        };
+
+        reelState.recorder.start(200);
+        recBadge.classList.add("active");
+        reelStatus.textContent = "Recording 16-second 9:16 Instagram Reel directly from your 3D flowers...";
+      } else {
+        recBadge.classList.remove("active");
+        reelStatus.textContent = "Playing live 16s Instagram Reel preview · Click Record & Export Video to save it";
+      }
+    }
+
+    function updateReelChoreography() {
+      const tSec = (performance.now() - reelState.startTime) / 1000;
+      if (tSec >= REEL_DURATION) {
+        if (reelState.recording && reelState.recorder && reelState.recorder.state === "recording") {
+          reelState.recorder.stop();
+          reelState.active = false;
+          return;
+        }
+        // Loop preview seamlessly
+        reelState.startTime = performance.now();
+        reelState.currentSceneIdx = -1;
+        startReelSoundtrack();
+        return;
+      }
+
+      if (reelState.recording) {
+        const s = String(Math.floor(tSec)).padStart(2, "0");
+        recTimer.textContent = `00:${s} / 00:16`;
+      }
+
+      let idx = REEL_TIMELINE.length - 1;
+      for (let i = 0; i < REEL_TIMELINE.length; i++) {
+        if (tSec >= REEL_TIMELINE[i].start && tSec < REEL_TIMELINE[i].end) {
+          idx = i;
+          break;
+        }
+      }
+
+      const seg = REEL_TIMELINE[idx];
+      const localT = (tSec - seg.start) / Math.max(0.01, seg.end - seg.start);
+      const e = easeOutCubic(localT);
+
+      if (idx !== reelState.currentSceneIdx) {
+        reelState.currentSceneIdx = idx;
+        if (currentSpecies !== seg.species) {
+          paletteOverrideInBouquet = null;
+          buildFlower(seg.species, seg.palette);
+        }
+      }
+
+      // Drive camera & bloom deterministically for silky cinema motion
+      camState.radius = camState.targetRadius = seg.r0 + (seg.r1 - seg.r0) * e;
+      camState.phi = camState.targetPhi = seg.phi0 + (seg.phi1 - seg.phi0) * e;
+      camState.currentY = camState.targetY = seg.y;
+      camState.theta = camState.targetTheta = (tSec * seg.spin) - 0.35;
+      camState.bloom = camState.targetBloom = seg.bloom0 + (seg.bloom1 - seg.bloom0) * e;
+
+      const sinPhi = Math.sin(camState.phi);
+      camera.position.set(
+        camState.radius * sinPhi * Math.sin(camState.theta),
+        camState.currentY + camState.radius * Math.cos(camState.phi),
+        camState.radius * sinPhi * Math.cos(camState.theta)
+      );
+      camera.lookAt(0, camState.currentY, 0);
+
+      const reelNormBloom = Math.max(0, Math.min(1, (camState.bloom - 0.18) / (1.0 - 0.18)));
+      for (let i = 0; i < petalEntries.length; i++) {
+        applyNaturalPetalBloom(petalEntries[i], reelNormBloom, tSec);
+      }
+    }
+
+    function compositeReelFrame() {
+      const W = reelCanvas.width;
+      const H = reelCanvas.height;
+      const tSec = Math.min(REEL_DURATION, (performance.now() - reelState.startTime) / 1000);
+
+      // 1. Deep dark luxury gradient background
+      const bg = reelCtx.createRadialGradient(W * 0.5, H * 0.42, 40, W * 0.5, H * 0.42, W * 0.95);
+      const pal = PALETTES[currentPaletteKey] || PALETTES.rose;
+      bg.addColorStop(0, pal.baseDark);
+      bg.addColorStop(0.65, "#070105");
+      bg.addColorStop(1, "#020002");
+      reelCtx.fillStyle = bg;
+      reelCtx.fillRect(0, 0, W, H);
+
+      // 2. Draw live WebGL 3D flower centered in the upper-middle 9:16 frame (cover-crop)
+      const glCanvas = renderer.domElement;
+      const srcW = glCanvas.width;
+      const srcH = glCanvas.height;
+      const drawH = H * 0.72;
+      const drawW = drawH * (srcW / Math.max(1, srcH));
+      const dx = (W - drawW) * 0.5;
+      const dy = H * 0.08;
+      reelCtx.drawImage(glCanvas, dx, dy, drawW, drawH);
+
+      // Subtle top & bottom vignette so editorial typography pops cleanly
+      const topVig = reelCtx.createLinearGradient(0, 0, 0, 210);
+      topVig.addColorStop(0, "rgba(4,1,3,0.85)");
+      topVig.addColorStop(1, "rgba(4,1,3,0)");
+      reelCtx.fillStyle = topVig;
+      reelCtx.fillRect(0, 0, W, 210);
+
+      const botVig = reelCtx.createLinearGradient(0, H * 0.66, 0, H);
+      botVig.addColorStop(0, "rgba(4,1,3,0)");
+      botVig.addColorStop(0.45, "rgba(4,1,3,0.88)");
+      botVig.addColorStop(1, "rgba(3,0,2,0.98)");
+      reelCtx.fillStyle = botVig;
+      reelCtx.fillRect(0, H * 0.66, W, H * 0.34);
+
+      // 3. Minimalist macOS-style Reel top bar ("flower · three.js")
+      const dots = ["#ff5f56", "#ffbd2e", "#27c93f"];
+      dots.forEach((col, i) => {
+        reelCtx.beginPath();
+        reelCtx.arc(36 + i * 20, 42, 6, 0, Math.PI * 2);
+        reelCtx.fillStyle = col;
+        reelCtx.fill();
+      });
+      reelCtx.font = '500 17px ui-monospace, SFMono-Regular, Menlo, monospace';
+      reelCtx.fillStyle = "rgba(255, 224, 240, 0.58)";
+      reelCtx.textAlign = "center";
+      reelCtx.fillText("flower  ·  three.js", W * 0.5, 48);
+
+      // 4. Top-left editorial count ("21,709 times 'I love you' · 120 languages")
+      reelCtx.textAlign = "left";
+      const displayCount = tSec < 2.2
+        ? Math.round(totalRenderedPhrases * easeOutCubic(tSec / 2.2))
+        : totalRenderedPhrases;
+      reelCtx.font = '700 58px Georgia, "Times New Roman", serif';
+      reelCtx.fillStyle = "#ffe8f3";
+      reelCtx.fillText(displayCount.toLocaleString(), 34, 128);
+
+      reelCtx.font = '400 21px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      reelCtx.fillStyle = "rgba(253, 242, 248, 0.76)";
+      reelCtx.fillText('times “I love you”', 36, 160);
+      reelCtx.fillStyle = pal.uiAccent;
+      reelCtx.fillText(`120 languages · ${SPECIES_META[currentSpecies].name}`, 36, 188);
+
+      // 5. Top-right cycling language pill
+      const langIdx = Math.floor(tSec * 2.2) % LANGUAGES.length;
+      const [langName, langPhrase] = LANGUAGES[langIdx];
+      reelCtx.textAlign = "right";
+      reelCtx.font = '600 14px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+      reelCtx.fillStyle = pal.uiAccent;
+      reelCtx.fillText(langName.toUpperCase(), W - 36, 118);
+      reelCtx.font = '500 26px Georgia, "Times New Roman", serif';
+      reelCtx.fillStyle = "#ffffff";
+      reelCtx.fillText(langPhrase, W - 36, 148);
+
+      // 6. Iconic bottom Instagram Reel headline
+      reelCtx.textAlign = "center";
+      reelCtx.font = '700 40px Georgia, "Times New Roman", serif';
+      reelCtx.fillStyle = "#fff5fa";
+      reelCtx.fillText('i wrote “i love you” 22,000 times', W * 0.5, H * 0.745);
+      reelCtx.font = '400 28px Georgia, "Times New Roman", serif';
+      reelCtx.fillStyle = "rgba(255, 224, 240, 0.82)";
+      reelCtx.fillText("in 120 languages · pure three.js", W * 0.5, H * 0.785);
+
+      // 7. Sleek dark-glass index.html animated typing code card
+      const cardX = 34, cardY = H * 0.815, cardW = W - 68, cardH = 198;
+      reelCtx.fillStyle = "rgba(22, 6, 16, 0.82)";
+      reelCtx.strokeStyle = "rgba(255, 190, 220, 0.22)";
+      reelCtx.lineWidth = 1.5;
+      reelCtx.beginPath();
+      if (reelCtx.roundRect) {
+        reelCtx.roundRect(cardX, cardY, cardW, cardH, 16);
+      } else {
+        reelCtx.rect(cardX, cardY, cardW, cardH);
+      }
+      reelCtx.fill();
+      reelCtx.stroke();
+
+      reelCtx.textAlign = "left";
+      reelCtx.font = '600 15px ui-monospace, SFMono-Regular, Menlo, monospace';
+      reelCtx.fillStyle = pal.uiAccent;
+      reelCtx.fillText("index.html", cardX + 20, cardY + 28);
+
+      reelCtx.beginPath();
+      reelCtx.moveTo(cardX + 18, cardY + 38);
+      reelCtx.lineTo(cardX + cardW - 18, cardY + 38);
+      reelCtx.strokeStyle = "rgba(255, 190, 220, 0.14)";
+      reelCtx.stroke();
+
+      const totalChars = CODE_SNIPPET_LINES.reduce((acc, l) => acc + l[1].length, 0);
+      const visibleChars = Math.floor(((tSec * 22) % (totalChars + 28)));
+      let charCursor = 0;
+
+      reelCtx.font = '500 16px ui-monospace, SFMono-Regular, Menlo, monospace';
+      CODE_SNIPPET_LINES.forEach(([lineNo, codeText], i) => {
+        const y = cardY + 62 + i * 21;
+        reelCtx.fillStyle = "rgba(255, 200, 228, 0.35)";
+        reelCtx.fillText(lineNo, cardX + 20, y);
+
+        const remain = Math.max(0, visibleChars - charCursor);
+        const shown = codeText.slice(0, remain);
+        reelCtx.fillStyle = "#fbcfe8";
+        reelCtx.fillText(shown, cardX + 54, y);
+
+        if (remain > 0 && remain < codeText.length) {
+          const w = reelCtx.measureText(shown).width;
+          reelCtx.fillStyle = pal.uiAccent;
+          reelCtx.fillRect(cardX + 55 + w, y - 13, 2.5, 16);
+        }
+        charCursor += codeText.length;
+      });
+
+      // 8. Slim glowing progress bar at the very bottom
+      const prog = Math.min(1, tSec / REEL_DURATION);
+      reelCtx.fillStyle = "rgba(255, 255, 255, 0.12)";
+      reelCtx.fillRect(0, H - 6, W, 6);
+      reelCtx.fillStyle = pal.uiAccent;
+      reelCtx.fillRect(0, H - 6, W * prog, 6);
+    }
+
+    function openReelStudio() {
+      reelState.savedState = {
+        species: currentSpecies,
+        palette: currentPaletteKey,
+        bloom: camState.targetBloom,
+        autoRotate: camState.autoRotate,
+        closeUp: camState.closeUp
+      };
+      reelModal.classList.add("open");
+      startReelRun(false);
+    }
+
+    function closeReelStudio() {
+      if (reelState.recording && reelState.recorder && reelState.recorder.state === "recording") {
+        reelState.recorder.stop();
+      }
+      stopReelAudio();
+      reelState.active = false;
+      reelState.recording = false;
+      recBadge.classList.remove("active");
+      reelPlayback.pause();
+      reelModal.classList.remove("open");
+
+      if (reelState.savedState) {
+        const s = reelState.savedState;
+        paletteOverrideInBouquet = null;
+        buildFlower(s.species, s.palette);
+        setActiveSwatch(s.palette);
+        document.querySelectorAll(".species-btn").forEach((b) => {
+          const isMatch = b.getAttribute("data-species") === s.species;
+          b.classList.toggle("active", isMatch);
+          b.setAttribute("aria-selected", isMatch ? "true" : "false");
+        });
+        camState.targetBloom = s.bloom;
+        camState.autoRotate = s.autoRotate;
+        camState.closeUp = s.closeUp;
+        syncCameraForSpecies(s.species, true);
+      }
+    }
+
+    btnReel.addEventListener("click", openReelStudio);
+    btnCloseReel.addEventListener("click", closeReelStudio);
+    btnReelPreview.addEventListener("click", () => startReelRun(false));
+    btnReelRecord.addEventListener("click", () => startReelRun(true));
+    btnReelAudio.addEventListener("click", () => {
+      reelState.musicEnabled = !reelState.musicEnabled;
+      btnReelAudio.textContent = reelState.musicEnabled ? "Music: On" : "Music: Off";
+      btnReelAudio.classList.toggle("active", reelState.musicEnabled);
+      if (!reelState.musicEnabled) stopReelAudio();
+    });
+
+    animate();
+  </script>
+</body>
+</html>
