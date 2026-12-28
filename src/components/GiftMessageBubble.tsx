@@ -16,49 +16,49 @@ interface BalloonHeartSpec {
   readonly shade: 0 | 1 | 2;
 }
 
-// Launch-only swarm of 12 puffy big balloon hearts floating smoothly upward like helium balloons
+// Launch-only swarm of 12 puffy big balloon hearts floating slowly & gracefully like real helium balloons
 const STAGE_BIG_SWARM: readonly BalloonHeartSpec[] = [
-  { leftPct: 5, sizePx: 88, riseDurSec: 3.1, delaySec: 0.0, swayDurSec: 1.9, driftPx: 22, tiltDeg: 8, opacity: 0.9, shade: 0 },
-  { leftPct: 16, sizePx: 118, riseDurSec: 3.4, delaySec: 0.12, swayDurSec: 2.2, driftPx: -26, tiltDeg: -9, opacity: 0.92, shade: 1 },
-  { leftPct: 27, sizePx: 84, riseDurSec: 3.0, delaySec: 0.28, swayDurSec: 1.8, driftPx: 20, tiltDeg: 7, opacity: 0.88, shade: 2 },
-  { leftPct: 38, sizePx: 126, riseDurSec: 3.6, delaySec: 0.06, swayDurSec: 2.4, driftPx: -22, tiltDeg: -8, opacity: 0.94, shade: 0 },
-  { leftPct: 50, sizePx: 110, riseDurSec: 3.3, delaySec: 0.2, swayDurSec: 2.1, driftPx: 24, tiltDeg: 9, opacity: 0.92, shade: 1 },
-  { leftPct: 62, sizePx: 122, riseDurSec: 3.5, delaySec: 0.1, swayDurSec: 2.3, driftPx: -24, tiltDeg: -7, opacity: 0.92, shade: 2 },
-  { leftPct: 74, sizePx: 92, riseDurSec: 3.1, delaySec: 0.34, swayDurSec: 1.9, driftPx: 19, tiltDeg: 8, opacity: 0.88, shade: 0 },
-  { leftPct: 85, sizePx: 114, riseDurSec: 3.4, delaySec: 0.18, swayDurSec: 2.1, driftPx: -22, tiltDeg: -9, opacity: 0.9, shade: 1 },
-  { leftPct: 11, sizePx: 98, riseDurSec: 3.3, delaySec: 0.56, swayDurSec: 2.0, driftPx: 21, tiltDeg: 7, opacity: 0.86, shade: 2 },
-  { leftPct: 44, sizePx: 102, riseDurSec: 3.4, delaySec: 0.48, swayDurSec: 2.2, driftPx: -20, tiltDeg: -8, opacity: 0.88, shade: 0 },
-  { leftPct: 68, sizePx: 96, riseDurSec: 3.2, delaySec: 0.64, swayDurSec: 1.9, driftPx: 20, tiltDeg: 8, opacity: 0.86, shade: 1 },
-  { leftPct: 89, sizePx: 86, riseDurSec: 3.0, delaySec: 0.42, swayDurSec: 1.8, driftPx: -18, tiltDeg: -7, opacity: 0.85, shade: 2 }
+  { leftPct: 5, sizePx: 88, riseDurSec: 7.4, delaySec: 0.0, swayDurSec: 4.8, driftPx: 14, tiltDeg: 4.5, opacity: 0.9, shade: 0 },
+  { leftPct: 16, sizePx: 118, riseDurSec: 8.2, delaySec: 0.25, swayDurSec: 5.4, driftPx: -16, tiltDeg: -5, opacity: 0.92, shade: 1 },
+  { leftPct: 27, sizePx: 84, riseDurSec: 7.2, delaySec: 0.55, swayDurSec: 4.5, driftPx: 12, tiltDeg: 4, opacity: 0.88, shade: 2 },
+  { leftPct: 38, sizePx: 126, riseDurSec: 8.8, delaySec: 0.12, swayDurSec: 5.8, driftPx: -14, tiltDeg: -4.5, opacity: 0.94, shade: 0 },
+  { leftPct: 50, sizePx: 110, riseDurSec: 7.9, delaySec: 0.4, swayDurSec: 5.1, driftPx: 15, tiltDeg: 5, opacity: 0.92, shade: 1 },
+  { leftPct: 62, sizePx: 122, riseDurSec: 8.5, delaySec: 0.2, swayDurSec: 5.5, driftPx: -15, tiltDeg: -4, opacity: 0.92, shade: 2 },
+  { leftPct: 74, sizePx: 92, riseDurSec: 7.5, delaySec: 0.68, swayDurSec: 4.7, driftPx: 12, tiltDeg: 4.5, opacity: 0.88, shade: 0 },
+  { leftPct: 85, sizePx: 114, riseDurSec: 8.3, delaySec: 0.36, swayDurSec: 5.2, driftPx: -14, tiltDeg: -5, opacity: 0.9, shade: 1 },
+  { leftPct: 11, sizePx: 98, riseDurSec: 8.0, delaySec: 1.05, swayDurSec: 5.0, driftPx: 13, tiltDeg: 4, opacity: 0.86, shade: 2 },
+  { leftPct: 44, sizePx: 102, riseDurSec: 8.4, delaySec: 0.9, swayDurSec: 5.4, driftPx: -13, tiltDeg: -4.5, opacity: 0.88, shade: 0 },
+  { leftPct: 68, sizePx: 96, riseDurSec: 7.8, delaySec: 1.2, swayDurSec: 4.9, driftPx: 12, tiltDeg: 4.5, opacity: 0.86, shade: 1 },
+  { leftPct: 89, sizePx: 86, riseDurSec: 7.3, delaySec: 0.82, swayDurSec: 4.6, driftPx: -11, tiltDeg: -4, opacity: 0.85, shade: 2 }
 ];
 
 // Calm steady small balloon hearts floating gently after launch and on normal reopens
 const STAGE_CALM_HEARTS: readonly BalloonHeartSpec[] = Array.from({ length: 10 }, (_, i) => {
-  const riseDurSec = 7.2 + (i % 3) * 0.8;
+  const riseDurSec = 10.8 + (i % 3) * 1.4;
   return {
     leftPct: 8 + ((i * 9.2) % 84),
     sizePx: 14 + (i % 3) * 3,
     riseDurSec,
     delaySec: -((i / 10) * riseDurSec),
-    swayDurSec: 2.4 + (i % 3) * 0.5,
-    driftPx: i % 2 === 0 ? 12 : -12,
-    tiltDeg: i % 2 === 0 ? 7 : -7,
-    opacity: 0.56 + (i % 3) * 0.09,
+    swayDurSec: 4.8 + (i % 3) * 0.8,
+    driftPx: i % 2 === 0 ? 9 : -9,
+    tiltDeg: i % 2 === 0 ? 4 : -4,
+    opacity: 0.54 + (i % 3) * 0.09,
     shade: (i % 3) as 0 | 1 | 2
   };
 });
 
 const PREVIEW_CALM_HEARTS: readonly BalloonHeartSpec[] = Array.from({ length: 7 }, (_, i) => {
-  const riseDurSec = 5.4 + (i % 3) * 0.6;
+  const riseDurSec = 8.4 + (i % 3) * 1.0;
   return {
     leftPct: 10 + ((i * 12.8) % 80),
     sizePx: 12 + (i % 3) * 3,
     riseDurSec,
     delaySec: -((i / 7) * riseDurSec),
-    swayDurSec: 2.1 + (i % 3) * 0.4,
-    driftPx: i % 2 === 0 ? 9 : -9,
-    tiltDeg: i % 2 === 0 ? 6 : -6,
-    opacity: 0.52 + (i % 3) * 0.1,
+    swayDurSec: 4.2 + (i % 3) * 0.6,
+    driftPx: i % 2 === 0 ? 7 : -7,
+    tiltDeg: i % 2 === 0 ? 4 : -4,
+    opacity: 0.5 + (i % 3) * 0.1,
     shade: (i % 3) as 0 | 1 | 2
   };
 });
