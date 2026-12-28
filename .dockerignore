@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+.next
+out
+public/wasm
+.env*
+.vercel
+npm-debug.log*
+*.tsbuildinfo
+README.md
+assets
+22,000 Times _I Love You_ — 120 Languages 3D Flower Garden & Bouquet (4).html

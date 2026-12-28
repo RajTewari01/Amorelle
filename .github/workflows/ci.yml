@@ -1,0 +1,115 @@
+name: CI/CD — Build, Verify & Package
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: love-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-build:
+    name: Typecheck, Lint, WASM & Next.js Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Compile hardened WebAssembly kernel
+        run: |
+          npm run build:wasm
+          test -s public/wasm/flower_kernel.wasm
+          ls -lh public/wasm/flower_kernel.wasm
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Lint source code
+        run: npm run lint
+
+      - name: Run unit & WASM kernel tests
+        run: npm test
+
+      - name: Build Next.js production bundle
+        run: npm run build
+
+      - name: Verify no browser source maps in production output
+        run: |
+          if [ -d ".next/static" ] && [ -n "$(find .next/static -name '*.map')" ]; then
+            echo "Error: browser source maps found in .next/static"
+            exit 1
+          fi
+          echo "Verified: zero browser source maps emitted."
+
+  docker-build:
+    name: Build & Smoke-Test Docker Image
+    needs: quality-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build production Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: love-app:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke-test container endpoints
+        run: |
+          cid=$(docker run -d -p 3000:3000 love-app:ci)
+          trap "docker rm -f $cid >/dev/null 2>&1 || true" EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3000/ >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS -o /dev/null -w "GET / -> %{http_code}\n" http://127.0.0.1:3000/
+          curl -fsS -o /dev/null -w "GET /wasm/flower_kernel.wasm -> %{http_code}\n" http://127.0.0.1:3000/wasm/flower_kernel.wasm
+
+  deploy-vercel:
+    name: Deploy Production (Optional CD)
+    needs: docker-build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Vercel if configured
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "Skipping CI/CD Vercel deploy: VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID secrets are not set."
+            exit 0
+          fi
+          npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
