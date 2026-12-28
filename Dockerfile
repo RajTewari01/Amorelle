@@ -13,6 +13,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY package.json package-lock.json next.config.ts tsconfig.json eslint.config.mjs ./
 COPY wasm ./wasm
 COPY src ./src
+COPY public ./public
 RUN mkdir -p public \
  && npm run build:wasm \
  && test -s public/wasm/flower_kernel.wasm \
