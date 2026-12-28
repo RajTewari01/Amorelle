@@ -159,7 +159,8 @@ export function LoveGardenApp({ initialGift }: LoveGardenAppProps) {
             autoRotate: latestSettings.autoRotate,
             closeUp: latestSettings.closeUp,
             bloom: latestSettings.bloom,
-            atmosphere: latestSettings.atmosphere
+            atmosphere: latestSettings.atmosphere,
+            customBg: latestSettings.customBg
           }
         );
         viewportRef.current = vp;

@@ -1,31 +1,23 @@
 import type { Metadata } from "next";
-import { Pacifico } from "next/font/google";
 import { SettingsView } from "@/components/SettingsView";
-
-const pacifico = Pacifico({
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap"
-});
+import { settingsScriptFont } from "@/lib/settingsFont";
+import { extractGiftToken } from "@/lib/settingsPageHelpers";
 
 export const metadata: Metadata = {
   title: 'Settings — 22,000 Times "I Love You"',
-  description: "Configure Auto-Spin, Close-Up macro view, backdrop mood, and expanded flower colors."
+  description: "Configure Auto-Spin, Close-Up macro view, backdrop color, and flower themes."
 };
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
 interface SettingsPageProps {
-  readonly searchParams: SearchParams;
+  readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function SettingsPage({ searchParams }: SettingsPageProps) {
-  const params = await searchParams;
-  const gRaw = Array.isArray(params.g) ? params.g[0] : params.g;
+  const giftToken = await extractGiftToken(searchParams);
   return (
     <SettingsView
-      giftToken={typeof gRaw === "string" && gRaw.length > 0 ? gRaw : null}
-      scriptClassName={pacifico.className}
+      giftToken={giftToken}
+      scriptClassName={settingsScriptFont.className}
     />
   );
 }

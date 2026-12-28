@@ -39,6 +39,7 @@ export interface InitialViewportOptions {
   readonly closeUp?: boolean;
   readonly bloom?: number;
   readonly atmosphere?: AtmosphereKey;
+  readonly customBg?: string | null;
 }
 export interface ViewportCallbacks {
   onFlowerBuilt?: (phraseCount: number, species: SpeciesKey, palette: PaletteKey) => void;
@@ -104,6 +105,7 @@ export class GardenViewport {
 
   private gift: GiftPayload | null;
   private atmosphere: AtmosphereKey;
+  private customBg: string | null;
   private reelMode = false;
   private rafId: number | null = null;
   private isDragging = false;
@@ -124,6 +126,7 @@ export class GardenViewport {
     this.callbacks = callbacks;
     this.gift = initialGift;
     this.atmosphere = options.atmosphere ?? "obsidian";
+    this.customBg = options.customBg ?? null;
 
     if (typeof options.autoRotate === "boolean") {
       this.camState.autoRotate = options.autoRotate;
@@ -288,8 +291,8 @@ export class GardenViewport {
     this.fillLight.color.setHex(pal.fillLight);
     document.documentElement.style.setProperty("--accent", pal.uiAccent);
     document.documentElement.style.setProperty("--accent-glow", pal.uiGlow);
-    const customBg = ATMOSPHERE_BACKGROUNDS[this.atmosphere]?.bg;
-    this.callbacks.onBackgroundChange?.(customBg || pal.bg, pal.uiAccent, pal.uiGlow);
+    const atmoBg = ATMOSPHERE_BACKGROUNDS[this.atmosphere]?.bg;
+    this.callbacks.onBackgroundChange?.(this.customBg || atmoBg || pal.bg, pal.uiAccent, pal.uiGlow);
   }
 
   setGift(gift: GiftPayload | null): void {

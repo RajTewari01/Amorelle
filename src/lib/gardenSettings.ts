@@ -11,8 +11,12 @@ export const DEFAULT_GARDEN_SETTINGS: GardenSettings = {
   bloom: 1.0,
   palette: null,
   atmosphere: "obsidian",
+  customBg: null,
   featuredLanguage: null
 };
+
+const VALID_CUSTOM_BG_RE =
+  /^(?:#[0-9a-fA-F]{6}|(?:radial-gradient|linear-gradient)\([a-zA-Z0-9#%,.\s-]{4,140}\))$/;
 
 const VALID_LANGUAGES: ReadonlySet<string> = new Set(LANGUAGES.map(([lang]) => lang));
 
@@ -42,6 +46,11 @@ export function parseGardenSettings(raw: unknown): GardenSettings {
       ? (obj.atmosphere as AtmosphereKey)
       : "obsidian";
 
+  const customBg =
+    typeof obj.customBg === "string" && VALID_CUSTOM_BG_RE.test(obj.customBg.trim())
+      ? obj.customBg.trim()
+      : null;
+
   const featuredLanguage =
     typeof obj.featuredLanguage === "string" && VALID_LANGUAGES.has(obj.featuredLanguage)
       ? obj.featuredLanguage
@@ -55,6 +64,7 @@ export function parseGardenSettings(raw: unknown): GardenSettings {
     bloom: bloomNum,
     palette: paletteKey,
     atmosphere,
+    customBg,
     featuredLanguage
   };
 }

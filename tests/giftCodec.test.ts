@@ -81,6 +81,7 @@ describe("giftCodec, palettes & language catalog", () => {
       bloom: 2.5,
       palette: "peach",
       atmosphere: "botanicalMoss",
+      customBg: "linear-gradient(160deg, #1b0510 0%, #060208 100%)",
       featuredLanguage: "Japanese"
     });
     assert.deepEqual(parsed, {
@@ -89,14 +90,17 @@ describe("giftCodec, palettes & language catalog", () => {
       bloom: 1.0,
       palette: "peach",
       atmosphere: "botanicalMoss",
+      customBg: "linear-gradient(160deg, #1b0510 0%, #060208 100%)",
       featuredLanguage: "Japanese"
     });
     const fallback = parseGardenSettings({
       bloom: 0.01,
       palette: "invalid",
       atmosphere: "invalid",
+      customBg: "url(javascript:alert(1))",
       featuredLanguage: "Nonexistent"
     });
+    assert.equal(fallback.customBg, null);
     assert.equal(fallback.bloom, 0.18);
     assert.equal(fallback.palette, null);
     assert.equal(fallback.atmosphere, "obsidian");
