@@ -15,7 +15,7 @@ class AmorelleHomeScreen extends StatefulWidget {
     super.key,
     this.initialUrl = kAmorelleWebUrl,
     this.showSplash = true,
-    this.splashMinDuration = const Duration(milliseconds: 3600),
+    this.splashMinDuration = const Duration(milliseconds: 3750),
     this.splashMaxWait = const Duration(milliseconds: 9500),
     this.splashExitDuration = const Duration(milliseconds: 500),
     this.webControllerFactory,
@@ -41,7 +41,7 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
   bool _canGoBack = false;
   bool _dockExpanded = false;
 
-  bool _minSplashElapsed = false;
+  bool _splashSequenceComplete = false;
   bool _initialPageLoaded = false;
   bool _splashTimedOut = false;
   bool _splashExiting = false;
@@ -49,20 +49,8 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
   double _lastSafeTop = -1;
   double _lastSafeBottom = -1;
 
-  Timer? _minSplashTimer;
   Timer? _maxWaitTimer;
   Timer? _exitCleanupTimer;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final padding = MediaQuery.viewPaddingOf(context);
-    if (padding.top != _lastSafeTop || padding.bottom != _lastSafeBottom) {
-      _lastSafeTop = padding.top;
-      _lastSafeBottom = padding.bottom;
-      _web.updateSafeInsets(padding.top, padding.bottom);
-    }
-  }
 
   @override
   void initState() {
@@ -80,29 +68,32 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
     );
 
     if (widget.showSplash) {
-      _minSplashTimer = Timer(widget.splashMinDuration, () {
-        if (!mounted) return;
-        setState(() {
-          _minSplashElapsed = true;
-        });
-        _evaluateSplashDismiss();
-      });
-
       _maxWaitTimer = Timer(widget.splashMaxWait, () {
         if (!mounted) return;
         setState(() {
           _splashTimedOut = true;
+          _splashSequenceComplete = true;
         });
         _evaluateSplashDismiss();
       });
     } else {
-      _minSplashElapsed = true;
+      _splashSequenceComplete = true;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final padding = MediaQuery.viewPaddingOf(context);
+    if (padding.top != _lastSafeTop || padding.bottom != _lastSafeBottom) {
+      _lastSafeTop = padding.top;
+      _lastSafeBottom = padding.bottom;
+      _web.updateSafeInsets(padding.top, padding.bottom);
     }
   }
 
   @override
   void dispose() {
-    _minSplashTimer?.cancel();
     _maxWaitTimer?.cancel();
     _exitCleanupTimer?.cancel();
     _web.dispose();
@@ -154,10 +145,18 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
     _evaluateSplashDismiss();
   }
 
+  void _handleSplashSequenceComplete() {
+    if (!mounted || _splashSequenceComplete) return;
+    setState(() {
+      _splashSequenceComplete = true;
+    });
+    _evaluateSplashDismiss();
+  }
+
   void _evaluateSplashDismiss() {
     if (!_splashMounted || _splashExiting) return;
     final webDoneOrFallback = _initialPageLoaded || _hasError || _splashTimedOut;
-    if (_minSplashElapsed && webDoneOrFallback) {
+    if (_splashSequenceComplete && webDoneOrFallback) {
       setState(() {
         _splashExiting = true;
       });
@@ -301,11 +300,13 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
                   ),
                 ),
 
-              // Top layer: Floral splash screen overlay with Pacifico writing & 2.5x zoom-through
+              // Top layer: Floral splash overlay with deterministic Pacifico writing & 2.5x zoom-through
               if (_splashMounted)
                 LaunchSplashOverlay(
                   isExiting: _splashExiting,
-                  isWaitingForWeb: _minSplashElapsed && !_initialPageLoaded && !_splashExiting,
+                  isWaitingForWeb: _splashSequenceComplete && !_initialPageLoaded && !_splashExiting,
+                  onSequenceComplete: _handleSplashSequenceComplete,
+                  sequenceDuration: widget.splashMinDuration,
                   exitDuration: widget.splashExitDuration,
                 ),
             ],
