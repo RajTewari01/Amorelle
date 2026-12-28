@@ -15,9 +15,9 @@ describe("hardened WebAssembly botanical geometry kernel", () => {
     const kernel = await initFlowerWasm(wasmBytes);
 
     const cases: Array<{ kind: KernelKind; segU: number; segV: number; params: number[] }> = [
-      { kind: KernelKind.RosePetal, segU: 24, segV: 24, params: [1.2, 1.4, 0.25, 0.18, -0.1, 0.12, 0.1, 0.03, 2, 0.02, 0.5, 0.6] },
+      { kind: KernelKind.RosePetal, segU: 36, segV: 32, params: [1.2, 1.4, 0.25, 0.18, -0.1, 0.12, 0.1, 0.02, 1.8, 0.015, 0.5, 0.6] },
       { kind: KernelKind.LotusPetal, segU: 24, segV: 26, params: [0.96, 1.9, 0.26, 0.2, 0.6] },
-      { kind: KernelKind.SunflowerPetal, segU: 12, segV: 18, params: [0.43, 1.54, 0.26, 0.05, 1.2] },
+      { kind: KernelKind.SunflowerPetal, segU: 22, segV: 28, params: [0.4, 1.58, 0.22, 0.05, 1.2] },
       { kind: KernelKind.LilyPetal, segU: 22, segV: 26, params: [1.3, 2.6, 0.85, 0.085, 1.7] },
       { kind: KernelKind.SakuraPetal, segU: 24, segV: 22, params: [1.78, 2.04, 0.22, 1.4] },
       { kind: KernelKind.Sepal, segU: 12, segV: 18, params: [0.46, 1.12, 0.18, 0.52] },

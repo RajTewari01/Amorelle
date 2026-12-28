@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { LANGUAGES } from "../src/data/languages";
+import { PALETTES } from "../src/data/palettes";
+import {
+  DEFAULT_GARDEN_SETTINGS,
+  parseGardenSettings
+} from "../src/lib/gardenSettings";
 import {
   buildGiftShareUrl,
   decodeGiftPayload,
@@ -8,18 +13,19 @@ import {
   normalizeGiftPayload
 } from "../src/lib/giftCodec";
 
-describe("giftCodec & language catalog", () => {
-  it("contains all 120 world languages", () => {
+describe("giftCodec, palettes & language catalog", () => {
+  it("contains all 120 world languages and 9 palettes", () => {
     assert.equal(LANGUAGES.length, 120);
+    assert.equal(Object.keys(PALETTES).length, 9);
   });
 
-  it("round-trips Unicode lover names, notes, species, and palette cleanly", () => {
+  it("round-trips Unicode lover names, notes, species, and extended palettes cleanly", () => {
     const encoded = encodeGiftPayload({
       to: "Ananya ✨",
       from: "Raj",
       note: '22,000 times "I love you" across every language.',
       species: "bouquet",
-      palette: "crimson"
+      palette: "emerald"
     });
     const decoded = decodeGiftPayload(encoded);
     assert.deepEqual(decoded, {
@@ -27,7 +33,7 @@ describe("giftCodec & language catalog", () => {
       from: "Raj",
       note: '22,000 times "I love you" across every language.',
       species: "bouquet",
-      palette: "crimson"
+      palette: "emerald"
     });
   });
 
@@ -37,12 +43,13 @@ describe("giftCodec & language catalog", () => {
       from: "  Alex  ",
       note: "Always\t\ryours <>",
       species: "sakura",
-      palette: "blush"
+      palette: "ivory"
     });
     assert.ok(normalized);
     assert.equal(normalized.to, "scriptalert(1)/script Mia");
     assert.equal(normalized.from, "Alex");
     assert.equal(normalized.note, "Always yours");
+    assert.equal(normalized.palette, "ivory");
   });
 
   it("rejects empty recipient names or malformed/oversized tokens", () => {
@@ -57,11 +64,38 @@ describe("giftCodec & language catalog", () => {
       from: "Raj",
       note: "",
       species: "rose",
-      palette: "rose"
+      palette: "sapphire"
     });
     assert.ok(url.startsWith("https://love-app.example.com/?g="));
     assert.ok(!url.includes("Priya"));
     const token = new URL(url).searchParams.get("g");
     assert.equal(decodeGiftPayload(token)?.to, "Priya");
+    assert.equal(decodeGiftPayload(token)?.palette, "sapphire");
+  });
+
+  it("parses and clamps persistent garden settings safely", () => {
+    assert.deepEqual(parseGardenSettings(null), DEFAULT_GARDEN_SETTINGS);
+    const parsed = parseGardenSettings({
+      autoRotate: false,
+      closeUp: true,
+      bloom: 2.5,
+      palette: "peach",
+      atmosphere: "botanicalMoss"
+    });
+    assert.deepEqual(parsed, {
+      autoRotate: false,
+      closeUp: true,
+      bloom: 1.0,
+      palette: "peach",
+      atmosphere: "botanicalMoss"
+    });
+    const fallback = parseGardenSettings({
+      bloom: 0.01,
+      palette: "invalid",
+      atmosphere: "invalid"
+    });
+    assert.equal(fallback.bloom, 0.18);
+    assert.equal(fallback.palette, null);
+    assert.equal(fallback.atmosphere, "obsidian");
   });
 });

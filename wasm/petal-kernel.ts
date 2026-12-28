@@ -4,7 +4,7 @@
 // Output vertex buffer: VERTEX_BUF (interleaved [x, y, z, u, v, r, g, b] x f32)
 
 const MAX_PARAM_FLOATS: i32 = 16;
-const MAX_VERTICES: i32 = 2048;
+const MAX_VERTICES: i32 = 2560;
 const VERTEX_STRIDE: i32 = 8;
 
 const PARAM_BUF = new StaticArray<f64>(MAX_PARAM_FLOATS);
@@ -47,8 +47,8 @@ function writeVertex(
 }
 
 function buildRosePetal(): i32 {
-  const segU: i32 = 24;
-  const segV: i32 = 24;
+  const segU: i32 = 36;
+  const segV: i32 = 32;
   const width = p(0);
   const length = p(1);
   const cupDepth = p(2);
@@ -62,47 +62,61 @@ function buildRosePetal(): i32 {
   const seed = p(10);
   const innerFactor = p(11);
 
-  const baseHalfW = width * 0.11;
+  const baseHalfW = width * 0.13;
   let vi: i32 = 0;
 
   for (let iv: i32 = 0; iv <= segV; iv++) {
     const v = <f64>iv / <f64>segV;
-    const topWeight = Math.pow(v, 2.2);
-    const sideFlare = Math.pow(v, 0.74);
-    const cupProfile = Math.sin(v * Math.PI * 0.94);
-    const zArch = -archOut * Math.pow(v, 1.75);
-    const tipZone = Math.max(0.0, (v - 0.56) / 0.44);
-    const zTip = tipCurl * (tipZone * tipZone);
-    const lipZone = Math.max(0.0, (v - 0.76) / 0.24);
+    const smoothV = v * v * (3.0 - 2.0 * v);
+    const upperWeight = smoothV * smoothV;
+    // Silky teardrop/obovate swell peaking gracefully around 70% up and rounding smoothly at crown
+    const bodyWidth =
+      Math.pow(Math.max(0.0, Math.sin(v * Math.PI * 0.68)), 0.72) * (1.0 - 0.1 * v * v);
+    const cupProfile = Math.sin(v * Math.PI * 0.92);
+    const zArch = -archOut * Math.pow(v, 1.8);
+    const tipZone = Math.max(0.0, (v - 0.54) / 0.46);
+    const smoothTip = tipZone * tipZone * (3.0 - 2.0 * tipZone);
+    const zTip = tipCurl * smoothTip;
+    const lipZone = Math.max(0.0, (v - 0.72) / 0.28);
+    const smoothLip = lipZone * lipZone * (3.0 - 2.0 * lipZone);
     const vSin = Math.sin(v * Math.PI);
+    const vWave = Math.pow(v, 2.2);
+
+    const baseShade = 0.22 + 0.78 * Math.pow(v, 0.48);
+    const layerShade = 0.44 + 0.56 * Math.pow(innerFactor, 0.58);
+    const rimLift = 1.0 + 0.18 * Math.pow(v, 2.8) + 0.08 * smoothLip;
+    const lum = Math.min(1.2, baseShade * layerShade * rimLift);
 
     for (let iu: i32 = 0; iu <= segU; iu++) {
       const uNorm = <f64>iu / <f64>segU;
       const u = uNorm * 2.0 - 1.0;
       const phi = u * Math.PI * 0.5;
 
-      const quillPeak =
-        innerFactor > 0.28 && innerFactor < 0.82
-          ? 0.036 * Math.exp(-u * u * 18.0) * Math.pow(v, 3.2)
-          : -notchDepth * Math.exp(-u * u * 11.0) * topWeight;
-      const edgeScallop = 0.016 * Math.sin(u * Math.PI * 3.0 + seed) * topWeight;
+      // Smooth rounded margin with gentle soft heart dimple on outer petals (no sharp edge noise)
+      const softHeart = -notchDepth * Math.exp(-u * u * 7.5) * upperWeight;
+      const gentleQuill =
+        innerFactor > 0.25 && innerFactor < 0.78
+          ? 0.022 * Math.exp(-u * u * 12.0) * upperWeight
+          : 0.0;
 
       const xEdge = width * 0.5 * Math.sin(phi);
-      let x = u * baseHalfW * (1.0 - v) + xEdge * sideFlare;
+      let x = u * baseHalfW * (1.0 - v) + xEdge * bodyWidth;
 
-      const yDome = 0.5 * v + 0.5 * Math.pow(v, 1.08) * Math.cos(phi);
-      let y = length * (yDome + quillPeak + edgeScallop);
+      const yCrown = 0.38 * v + 0.62 * Math.pow(v, 0.94) * Math.cos(phi * 0.88);
+      let y = length * (yCrown + softHeart + gentleQuill);
 
-      const zCup = cupDepth * (u * u - 0.55) * cupProfile;
-      const zLip = -lipReflex * Math.pow(lipZone, 2.2) * (0.55 + 0.45 * Math.cos(phi));
-      y -= Math.abs(zLip) * 0.28;
+      // Deep velvety bowl spooning + rolled-back smooth hybrid-tea lip
+      const zCup = cupDepth * (u * u * (1.0 - 0.16 * u * u) - 0.5) * cupProfile;
+      const zLip = -lipReflex * smoothLip * (0.48 + 0.52 * Math.cos(phi * 0.85));
+      y -= Math.abs(zLip) * 0.24;
 
-      const ruffle = ruffleAmp * Math.sin(u * Math.PI * ruffleFreq + seed) * Math.pow(v, 2.1);
-      const vein = 0.007 * Math.sin(u * Math.PI * 12.0) * vSin;
+      // Low-frequency silky satin undulation + soft veins well below Nyquist
+      const ruffle = ruffleAmp * Math.sin(u * Math.PI * ruffleFreq + seed) * vWave * (1.0 - 0.15 * u * u);
+      const vein = 0.003 * Math.cos(u * Math.PI * 5.0) * vSin;
       let z = zCup + zArch + zTip + zLip + ruffle + vein;
 
       if (spiralTwist !== 0.0) {
-        const ang = spiralTwist * Math.pow(v, 1.25);
+        const ang = spiralTwist * Math.pow(v, 1.32);
         const ca = Math.cos(ang);
         const sa = Math.sin(ang);
         const rx = x * ca - z * sa;
@@ -110,11 +124,6 @@ function buildRosePetal(): i32 {
         x = rx;
         z = rz;
       }
-
-      const baseShade = 0.2 + 0.8 * Math.pow(v, 0.5);
-      const layerShade = 0.42 + 0.58 * Math.pow(innerFactor, 0.6);
-      const rimLift = 1.0 + 0.2 * Math.pow(v, 3.0) + 0.08 * lipZone;
-      const lum = Math.min(1.22, baseShade * layerShade * rimLift);
 
       writeVertex(vi++, x, y, z, uNorm, v, lum, lum * 0.95, lum * 0.99);
     }
@@ -163,8 +172,8 @@ function buildLotusPetal(): i32 {
 }
 
 function buildSunflowerPetal(): i32 {
-  const segU: i32 = 12;
-  const segV: i32 = 18;
+  const segU: i32 = 22;
+  const segV: i32 = 28;
   const width = p(0);
   const length = p(1);
   const archOut = p(2);
@@ -174,24 +183,31 @@ function buildSunflowerPetal(): i32 {
   let vi: i32 = 0;
   for (let iv: i32 = 0; iv <= segV; iv++) {
     const v = <f64>iv / <f64>segV;
-    const envelope = Math.pow(Math.max(0.0, Math.sin(Math.pow(v, 0.78) * Math.PI)), 0.82);
-    const halfW = width * 0.5 * (envelope + 0.14 * Math.pow(1.0 - v, 4.0));
-    const droop = -archOut * Math.pow(v, 2.1);
-    const wave = 0.025 * Math.sin(v * Math.PI * 2.0 + seed) * v;
-    const ang = twist * v;
+    // Authentic Helianthus lanceolate ray floret: tapered collar -> graceful blade widest near 44% -> smooth soft-acute tip
+    const body = Math.pow(Math.max(0.0, Math.sin(Math.pow(v, 0.72) * Math.PI)), 0.74);
+    const collar = 0.22 * Math.pow(1.0 - v, 4.0);
+    const smoothTip = 1.0 - 0.16 * Math.pow(Math.max(0.0, (v - 0.84) / 0.16), 2.0);
+    const halfW = width * 0.5 * (body * smoothTip + collar);
+
+    const vSin = Math.sin(v * Math.PI);
+    const liftThenDroop = 0.06 * Math.sin(v * Math.PI * 0.55) - archOut * Math.pow(v, 2.15);
+    const gentleSway = 0.018 * Math.sin(v * Math.PI * 1.4 + seed) * v;
+    const ang = twist * Math.sin(v * Math.PI * 0.6);
     const cosA = Math.cos(ang);
     const sinA = Math.sin(ang);
-    const vSin = Math.sin(v * Math.PI);
-    const lum = 0.42 + 0.68 * Math.pow(v, 0.48);
+    const lum = 0.44 + 0.66 * Math.pow(v, 0.46);
 
     for (let iu: i32 = 0; iu <= segU; iu++) {
       const uNorm = <f64>iu / <f64>segU;
       const u = uNorm * 2.0 - 1.0;
 
       const x = u * halfW;
-      const y = length * v;
-      const ridge = 0.032 * (1.0 - Math.abs(u)) * vSin;
-      const z = ridge + droop + wave;
+      // Soft rounded tip crown across width
+      const y = length * (v - 0.028 * (u * u) * Math.pow(v, 2.5));
+      // Characteristic twin shallow botanical pleats along real sunflower ray blades
+      const twinPleats = 0.022 * Math.cos(u * Math.PI * 2.0) * vSin * (1.0 - 0.25 * u * u);
+      const subtleCup = 0.02 * (u * u - 0.33) * vSin;
+      const z = twinPleats + subtleCup + liftThenDroop + gentleSway;
 
       writeVertex(
         vi++,
@@ -201,8 +217,8 @@ function buildSunflowerPetal(): i32 {
         uNorm,
         v,
         lum,
-        lum * 0.97,
-        lum * 0.88
+        lum * 0.96,
+        lum * 0.86
       );
     }
   }

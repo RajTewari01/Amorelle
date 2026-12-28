@@ -22,7 +22,8 @@
   <br/><br/>
   <img src="https://img.shields.io/badge/Next.js-16_App_Router-141413?style=flat&labelColor=f7f5f0" height="20"/>
   <img src="https://img.shields.io/badge/WebAssembly-Hardened_AS-c43225?style=flat&labelColor=f7f5f0" height="20"/>
-  <img src="https://img.shields.io/badge/Three.js-r188-ece8df?style=flat" height="20"/>
+  <img src="https://img.shields.io/badge/3D_Forms-6_Species-ece8df?style=flat" height="20"/>
+  <img src="https://img.shields.io/badge/Palettes-9_Themes-ece8df?style=flat" height="20"/>
   <img src="https://img.shields.io/badge/Languages-120_Phrases-ece8df?style=flat" height="20"/>
   <img src="https://img.shields.io/badge/Docker-Multi_Stage-ece8df?style=flat" height="20"/>
   <img src="https://img.shields.io/badge/CI%2FCD-GitHub_Actions-ece8df?style=flat" height="20"/>
@@ -55,11 +56,11 @@
 </td>
 <td width="50%" valign="top">
 
-<sub>`6 3D SPECIES · 5 PALETTES · VIEWPORT`</sub>
+<sub>`6 3D SPECIES · 9 PALETTES · DEDICATED /settings`</sub>
 
-- **Species Dock:** `Rose` (`21,709` phrases default), `Lotus`, `Sunflower`, `Lily`, `Sakura`, `Bouquet`
-- **Palette Swatches:** `Magenta Rose`, `Velvet Crimson`, `Blush Pearl`, `Golden Sun`, `Midnight Orchid`
-- **Toggles & Scrubbers:** `Auto-Spin`, `Close-Up`, `Bloom` (`18%–100%`), searchable `120 Languages` drawer, `9:16` `Reel Video` studio (`60s` / `1m` `.webm` cycling all `120` languages + synthesized `Fmaj7 → G6 → Em7 → Am9` soundtrack)
+- **Blooming Header & `/settings` Route (`src/app/settings/page.tsx`):** Clean floral crest top banner + top-right **Settings** button redirecting to `/settings` for **Auto-Spin**, **Close-Up Macro View**, **Backdrop Atmosphere**, and all **9 Botanical Color Themes** (`Magenta Rose`, `Velvet Crimson`, `Blush Pearl`, `Champagne Peach`, `Moonlight Ivory`, `Golden Sun`, `Celadon Jade`, `Blue Morpho`, `Midnight Orchid`).
+- **Species Dock:** `Rose` (silky `36×32` hybrid-tea petals), `Lotus`, `Sunflower` (`22×28` smooth ray florets + 140-bud Fibonacci center), `Lily`, `Sakura`, `Bouquet`.
+- **Toggles & Scrubbers:** `Bloom` (`18%–100%`), `9` color swatches, searchable `120 Languages` drawer, and `9:16` `Reel Video` studio (`60s` / `1m` `.webm` cycling all `120` languages + synthesized `Fmaj7 → G6 → Em7 → Am9` soundtrack).
 
 </td>
 </tr>

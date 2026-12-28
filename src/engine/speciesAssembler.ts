@@ -39,9 +39,9 @@ export function createMaterialsFor(
     const mat = new THREE.MeshStandardMaterial({
       map: set.map,
       bumpMap: set.bumpMap,
-      bumpScale: 0.022,
-      roughness: speciesKey === "sakura" ? 0.48 : 0.52,
-      metalness: 0.08,
+      bumpScale: speciesKey === "rose" || speciesKey === "sunflower" ? 0.013 : 0.02,
+      roughness: speciesKey === "rose" ? 0.6 : speciesKey === "sakura" ? 0.48 : 0.54,
+      metalness: speciesKey === "rose" || speciesKey === "sunflower" ? 0.03 : 0.07,
       vertexColors: true,
       side: THREE.DoubleSide
     });
@@ -140,20 +140,21 @@ export function mountSingleSpecies(
       targetGroup.add(stG);
     }
 
-    const PETAL_COUNT = Math.round(64 * petalScaleFactor);
+    // 5 harmonious velvet whorls transitioning seamlessly from spiral heart bud to lush rounded saucer
+    const PETAL_COUNT = Math.round(72 * petalScaleFactor);
     for (let i = 0; i < PETAL_COUNT; i++) {
       const t = i / (PETAL_COUNT - 1);
-      const whorl = t < 0.15 ? 0 : t < 0.34 ? 1 : t < 0.56 ? 2 : t < 0.78 ? 3 : 4;
+      const whorl = t < 0.16 ? 0 : t < 0.36 ? 1 : t < 0.58 ? 2 : t < 0.8 ? 3 : 4;
       const angle = i * GOLDEN_ANGLE;
 
-      const width = 0.42 + 1.48 * Math.pow(t, 0.74) + (rng() - 0.5) * 0.045;
-      const length = 0.54 + 1.38 * Math.pow(t, 0.68) + (rng() - 0.5) * 0.04;
+      const width = 0.44 + 1.54 * Math.pow(t, 0.72) + (rng() - 0.5) * 0.03;
+      const length = 0.58 + 1.38 * Math.pow(t, 0.66) + (rng() - 0.5) * 0.03;
       const cupDepth =
-        whorl === 0 ? 0.32 : whorl === 1 ? 0.27 : 0.24 * (1.0 - 0.55 * t) + 0.07;
-      const archOut = 0.08 + 0.32 * Math.pow(t, 1.18);
-      const tipCurl = whorl === 0 ? 0.22 : whorl === 1 ? 0.08 : -0.2 * Math.pow(t, 1.25);
-      const lipReflex = whorl >= 2 ? 0.12 + 0.16 * ((t - 0.34) / 0.66) : 0.0;
-      const spiralTwist = whorl === 0 ? 0.26 : whorl === 1 ? 0.11 : 0.0;
+        whorl === 0 ? 0.34 : whorl === 1 ? 0.28 : 0.22 * (1.0 - 0.5 * t) + 0.07;
+      const archOut = 0.08 + 0.3 * Math.pow(t, 1.18);
+      const tipCurl = whorl === 0 ? 0.22 : whorl === 1 ? 0.07 : -0.18 * Math.pow(t, 1.25);
+      const lipReflex = whorl >= 2 ? 0.14 + 0.18 * ((t - 0.36) / 0.64) : 0.0;
+      const spiralTwist = whorl === 0 ? 0.28 : whorl === 1 ? 0.12 : 0.0;
 
       const geom = createRoundedRosePetalGeometry({
         width,
@@ -163,9 +164,9 @@ export function mountSingleSpecies(
         tipCurl,
         lipReflex,
         spiralTwist,
-        ruffleAmp: 0.016 + 0.042 * t,
-        ruffleFreq: 1.5 + rng() * 1.1,
-        notchDepth: whorl >= 3 ? 0.024 + rng() * 0.024 : 0.008,
+        ruffleAmp: 0.008 + 0.02 * t,
+        ruffleFreq: 1.4 + rng() * 0.7,
+        notchDepth: whorl >= 3 ? 0.018 + rng() * 0.012 : 0.004,
         seed: rng() * Math.PI * 2,
         innerFactor: t
       });
@@ -411,47 +412,57 @@ export function mountSingleSpecies(
     tracker.materials.push(discMat);
 
     const discMesh = new THREE.Mesh(discGeo, discMat);
-    discMesh.scale.set(1, 0.34, 1);
+    discMesh.scale.set(1.02, 0.28, 1.02);
     discMesh.position.set(0, -0.02, 0);
     targetGroup.add(discMesh);
 
-    const floretGeo = new THREE.CylinderGeometry(0.022, 0.016, 0.15, 6);
-    const floretTipGeo = new THREE.SphereGeometry(0.028, 6, 6);
-    const floretMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b,
-      emissive: 0x78350f,
-      emissiveIntensity: 0.28,
-      roughness: 0.52
+    // Dense Vogel Fibonacci spiral of micro seed-florets cradling the sunlit perimeter of the disc
+    const seedBudGeo = new THREE.ConeGeometry(0.022, 0.085, 6);
+    const pollenCapGeo = new THREE.SphereGeometry(0.021, 6, 5);
+    const innerBudMat = new THREE.MeshStandardMaterial({
+      color: 0x92400e,
+      emissive: 0x451a03,
+      emissiveIntensity: 0.22,
+      roughness: 0.72
     });
-    const floretTipMat = new THREE.MeshStandardMaterial({
-      color: 0xfde047,
+    const outerPollenMat = new THREE.MeshStandardMaterial({
+      color: 0xfacc15,
       emissive: 0x854d0e,
       emissiveIntensity: 0.3,
-      roughness: 0.42
+      roughness: 0.5
     });
-    tracker.geometries.push(floretGeo, floretTipGeo);
-    tracker.materials.push(floretMat, floretTipMat);
+    tracker.geometries.push(seedBudGeo, pollenCapGeo);
+    tracker.materials.push(innerBudMat, outerPollenMat);
 
-    const floretCount = Math.round(48 * petalScaleFactor);
+    const floretCount = Math.round(140 * petalScaleFactor);
     for (let f = 0; f < floretCount; f++) {
-      const ring = f % 2;
-      const a = (f / floretCount) * Math.PI * 2;
-      const r = ring === 0 ? 0.86 : 0.94;
+      const frac = f / Math.max(1, floretCount - 1);
+      const r = 0.56 + 0.43 * Math.sqrt(frac);
+      const a = f * GOLDEN_ANGLE;
+      const yBase = 0.28 * Math.sqrt(Math.max(0.02, 1.0 - (r / 1.08) * (r / 1.08)));
+
       const fg = new THREE.Group();
       fg.rotation.y = a;
-      const tube = new THREE.Mesh(floretGeo, floretMat);
-      tube.position.set(0, 0.14 - ring * 0.03, -r);
-      tube.rotation.x = -(0.28 + ring * 0.22);
-      const tip = new THREE.Mesh(floretTipGeo, floretTipMat);
-      tip.position.set(0, 0.21 - ring * 0.03, -(r + 0.03 + ring * 0.02));
-      fg.add(tube, tip);
+      const isOuterPollen = frac > 0.42;
+
+      const bud = new THREE.Mesh(seedBudGeo, isOuterPollen ? outerPollenMat : innerBudMat);
+      bud.position.set(0, yBase + 0.02, -r);
+      bud.rotation.x = -(0.22 + frac * 0.42);
+
+      fg.add(bud);
+      if (isOuterPollen) {
+        const cap = new THREE.Mesh(pollenCapGeo, outerPollenMat);
+        cap.position.set(0, yBase + 0.055, -(r + 0.015));
+        fg.add(cap);
+      }
       targetGroup.add(fg);
     }
 
+    // 3 lush, smooth staggered Helianthus ray-petal whorls (72 silky ray blades on solo)
     const sunRings = [
-      { count: Math.max(12, Math.round(16 * petalScaleFactor)), rFull: 0.94, rBud: 0.88, y: 0.09, w: 0.36, l: 1.34, arch: 0.16, budT: -0.18, fullT: -1.24, t: 0.3, aOff: 0.0 },
-      { count: Math.max(14, Math.round(18 * petalScaleFactor)), rFull: 1.0, rBud: 0.94, y: 0.04, w: 0.43, l: 1.54, arch: 0.26, budT: -0.32, fullT: -1.44, t: 0.65, aOff: 0.17 },
-      { count: Math.max(14, Math.round(20 * petalScaleFactor)), rFull: 1.06, rBud: 0.99, y: -0.02, w: 0.46, l: 1.68, arch: 0.36, budT: -0.46, fullT: -1.62, t: 1.0, aOff: 0.08 }
+      { count: Math.max(14, Math.round(22 * petalScaleFactor)), rFull: 0.94, rBud: 0.88, y: 0.08, w: 0.34, l: 1.38, arch: 0.14, budT: -0.22, fullT: -1.24, t: 0.3, aOff: 0.0 },
+      { count: Math.max(16, Math.round(24 * petalScaleFactor)), rFull: 0.99, rBud: 0.94, y: 0.04, w: 0.4, l: 1.58, arch: 0.22, budT: -0.34, fullT: -1.44, t: 0.65, aOff: 0.14 },
+      { count: Math.max(16, Math.round(26 * petalScaleFactor)), rFull: 1.05, rBud: 0.99, y: -0.01, w: 0.42, l: 1.72, arch: 0.32, budT: -0.48, fullT: -1.6, t: 1.0, aOff: 0.27 }
     ];
     let sunCount = 0;
     for (const ring of sunRings) {

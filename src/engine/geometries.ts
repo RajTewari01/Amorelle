@@ -31,7 +31,7 @@ export function createRoundedRosePetalGeometry(opts: {
   seed: number;
   innerFactor: number;
 }): THREE.BufferGeometry {
-  return buildGeometryFromKernel(KernelKind.RosePetal, 24, 24, [
+  return buildGeometryFromKernel(KernelKind.RosePetal, 36, 32, [
     opts.width,
     opts.length,
     opts.cupDepth,
@@ -70,7 +70,7 @@ export function createSunflowerPetalGeometry(opts: {
   twist: number;
   seed: number;
 }): THREE.BufferGeometry {
-  return buildGeometryFromKernel(KernelKind.SunflowerPetal, 12, 18, [
+  return buildGeometryFromKernel(KernelKind.SunflowerPetal, 22, 28, [
     opts.width,
     opts.length,
     opts.archOut,

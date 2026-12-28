@@ -1,6 +1,17 @@
 export type SpeciesKey = "rose" | "lotus" | "sunflower" | "lily" | "sakura" | "bouquet";
 
-export type PaletteKey = "rose" | "crimson" | "blush" | "gold" | "violet";
+export type PaletteKey =
+  | "rose"
+  | "crimson"
+  | "blush"
+  | "peach"
+  | "ivory"
+  | "gold"
+  | "emerald"
+  | "sapphire"
+  | "violet";
+
+export type AtmosphereKey = "obsidian" | "velvetNight" | "botanicalMoss" | "roseMist";
 
 export type LanguageEntry = readonly [language: string, phrase: string];
 
@@ -40,6 +51,14 @@ export interface GiftPayload {
   species: SpeciesKey;
   /** Initial color palette */
   palette: PaletteKey;
+}
+
+export interface GardenSettings {
+  autoRotate: boolean;
+  closeUp: boolean;
+  bloom: number;
+  palette: PaletteKey | null;
+  atmosphere: AtmosphereKey;
 }
 
 export interface ReelSceneSegment {

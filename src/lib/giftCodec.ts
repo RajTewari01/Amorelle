@@ -13,7 +13,11 @@ const VALID_PALETTES: ReadonlySet<string> = new Set<PaletteKey>([
   "rose",
   "crimson",
   "blush",
+  "peach",
+  "ivory",
   "gold",
+  "emerald",
+  "sapphire",
   "violet"
 ]);
 

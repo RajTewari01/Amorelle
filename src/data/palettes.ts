@@ -1,4 +1,4 @@
-import type { PaletteConfig, PaletteKey } from "@/types/garden";
+import type { AtmosphereKey, PaletteConfig, PaletteKey } from "@/types/garden";
 
 export const PALETTES: Record<PaletteKey, PaletteConfig> = {
   rose: {
@@ -46,6 +46,36 @@ export const PALETTES: Record<PaletteKey, PaletteConfig> = {
     fillLight: 0xb85c82,
     bg: "radial-gradient(circle at 50% 45%, #1b0a12 0%, #090306 58%, #030102 100%)"
   },
+  peach: {
+    label: "Champagne Peach",
+    baseDark: "#33110c",
+    midTone: "#9c3b2c",
+    tipTone: "#e07a5f",
+    textMain: "#ffe8dc",
+    textBright: "#fff7f2",
+    edgeGlow: "#ffb59e",
+    uiAccent: "#fb923c",
+    uiGlow: "rgba(251, 146, 60, 0.52)",
+    keyLight: 0xffeedd,
+    rimLight: 0xff8c69,
+    fillLight: 0x9c3b2c,
+    bg: "radial-gradient(circle at 50% 45%, #1f0c09 0%, #0a0403 58%, #030101 100%)"
+  },
+  ivory: {
+    label: "Moonlight Ivory",
+    baseDark: "#29221d",
+    midTone: "#7a6f64",
+    tipTone: "#cfc5b7",
+    textMain: "#faf5ec",
+    textBright: "#ffffff",
+    edgeGlow: "#fff8ee",
+    uiAccent: "#e7dccb",
+    uiGlow: "rgba(231, 220, 203, 0.45)",
+    keyLight: 0xfffaf2,
+    rimLight: 0xf5ebd8,
+    fillLight: 0x8a7d6f,
+    bg: "radial-gradient(circle at 50% 45%, #171412 0%, #090807 58%, #020202 100%)"
+  },
   gold: {
     label: "Golden Sun",
     baseDark: "#3d1602",
@@ -60,6 +90,36 @@ export const PALETTES: Record<PaletteKey, PaletteConfig> = {
     rimLight: 0xfacc15,
     fillLight: 0xb45309,
     bg: "radial-gradient(circle at 50% 45%, #1a1003 0%, #080501 58%, #020100 100%)"
+  },
+  emerald: {
+    label: "Celadon Jade",
+    baseDark: "#03221c",
+    midTone: "#0c5c4c",
+    tipTone: "#14997e",
+    textMain: "#ccfbf1",
+    textBright: "#f0fdfa",
+    edgeGlow: "#5eead4",
+    uiAccent: "#2dd4bf",
+    uiGlow: "rgba(45, 212, 191, 0.52)",
+    keyLight: 0xe2fcf6,
+    rimLight: 0x2dd4bf,
+    fillLight: 0x0f766e,
+    bg: "radial-gradient(circle at 50% 45%, #041b17 0%, #020b09 58%, #010403 100%)"
+  },
+  sapphire: {
+    label: "Blue Morpho",
+    baseDark: "#061130",
+    midTone: "#1b3f8f",
+    tipTone: "#2b6be0",
+    textMain: "#dbeafe",
+    textBright: "#eff6ff",
+    edgeGlow: "#93c5fd",
+    uiAccent: "#60a5fa",
+    uiGlow: "rgba(96, 165, 250, 0.52)",
+    keyLight: 0xe6f0ff,
+    rimLight: 0x3b82f6,
+    fillLight: 0x1d4ed8,
+    bg: "radial-gradient(circle at 50% 45%, #071129 0%, #030714 58%, #010207 100%)"
   },
   violet: {
     label: "Midnight Orchid",
@@ -86,6 +146,32 @@ export const PALETTE_SWATCH_STYLES: ReadonlyArray<{
   { key: "rose", label: "Magenta Rose", gradient: "radial-gradient(circle at 30% 30%, #ff7ec3, #7a1647)" },
   { key: "crimson", label: "Velvet Crimson", gradient: "radial-gradient(circle at 30% 30%, #ff5e78, #6b0819)" },
   { key: "blush", label: "Blush Pearl", gradient: "radial-gradient(circle at 30% 30%, #fff0f7, #cf7499)" },
+  { key: "peach", label: "Champagne Peach", gradient: "radial-gradient(circle at 30% 30%, #ffc7b2, #9c3b2c)" },
+  { key: "ivory", label: "Moonlight Ivory", gradient: "radial-gradient(circle at 30% 30%, #ffffff, #a69989)" },
   { key: "gold", label: "Golden Sun", gradient: "radial-gradient(circle at 30% 30%, #fef08a, #b45309)" },
+  { key: "emerald", label: "Celadon Jade", gradient: "radial-gradient(circle at 30% 30%, #99f6e4, #0f766e)" },
+  { key: "sapphire", label: "Blue Morpho", gradient: "radial-gradient(circle at 30% 30%, #bfdbfe, #1d4ed8)" },
   { key: "violet", label: "Midnight Orchid", gradient: "radial-gradient(circle at 30% 30%, #e9d5ff, #581c87)" }
 ];
+
+export const ATMOSPHERE_BACKGROUNDS: Record<
+  AtmosphereKey,
+  { readonly label: string; readonly bg: string }
+> = {
+  obsidian: {
+    label: "Palette Match",
+    bg: ""
+  },
+  velvetNight: {
+    label: "Starlit Obsidian",
+    bg: "radial-gradient(circle at 50% 42%, #13111c 0%, #07060b 58%, #020204 100%)"
+  },
+  botanicalMoss: {
+    label: "Nocturnal Moss",
+    bg: "radial-gradient(circle at 50% 42%, #071912 0%, #030a07 58%, #010403 100%)"
+  },
+  roseMist: {
+    label: "Deep Rosewater",
+    bg: "radial-gradient(circle at 50% 42%, #240917 0%, #0d0308 58%, #040103 100%)"
+  }
+};

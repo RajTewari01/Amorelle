@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { PALETTES } from "@/data/palettes";
+import { ATMOSPHERE_BACKGROUNDS, PALETTES } from "@/data/palettes";
 import { SPECIES_META } from "@/data/speciesMeta";
 import {
   createLilyLeafGeometry,
@@ -16,7 +16,7 @@ import {
   type PetalAnimEntry
 } from "@/engine/stemsAndUnderside";
 import { createBarkTexture, createGreenTexture } from "@/engine/textures";
-import type { GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
+import type { AtmosphereKey, GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
 import { mulberry32 } from "@/utils/prng";
 
 export interface CameraState {
@@ -34,6 +34,12 @@ export interface CameraState {
   targetBloom: number;
 }
 
+export interface InitialViewportOptions {
+  readonly autoRotate?: boolean;
+  readonly closeUp?: boolean;
+  readonly bloom?: number;
+  readonly atmosphere?: AtmosphereKey;
+}
 export interface ViewportCallbacks {
   onFlowerBuilt?: (phraseCount: number, species: SpeciesKey, palette: PaletteKey) => void;
   onBackgroundChange?: (bgGradient: string, uiAccent: string, uiGlow: string) => void;
@@ -95,6 +101,7 @@ export class GardenViewport {
   private readonly clock = new THREE.Clock();
 
   private gift: GiftPayload | null;
+  private atmosphere: AtmosphereKey;
   private rafId: number | null = null;
   private isDragging = false;
   private lastX = 0;
@@ -107,11 +114,25 @@ export class GardenViewport {
     initialSpecies: SpeciesKey,
     initialPalette: PaletteKey,
     initialGift: GiftPayload | null,
-    callbacks: ViewportCallbacks = {}
+    callbacks: ViewportCallbacks = {},
+    options: InitialViewportOptions = {}
   ) {
     this.container = container;
     this.callbacks = callbacks;
     this.gift = initialGift;
+    this.atmosphere = options.atmosphere ?? "obsidian";
+
+    if (typeof options.autoRotate === "boolean") {
+      this.camState.autoRotate = options.autoRotate;
+    }
+    if (typeof options.closeUp === "boolean") {
+      this.camState.closeUp = options.closeUp;
+    }
+    if (typeof options.bloom === "number" && Number.isFinite(options.bloom)) {
+      const clamped = Math.max(0.18, Math.min(1.0, options.bloom));
+      this.camState.bloom = clamped;
+      this.camState.targetBloom = clamped;
+    }
 
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
@@ -238,8 +259,23 @@ export class GardenViewport {
 
     this.bindEvents();
     this.buildFlower(initialSpecies, initialPalette);
-    this.syncCameraForSpecies(initialSpecies, true);
+    if (this.camState.closeUp) {
+      this.applyCloseUpImmediate(initialSpecies);
+    } else {
+      this.syncCameraForSpecies(initialSpecies, true);
+    }
     this.startLoop();
+  }
+
+  private applyCloseUpImmediate(speciesKey: SpeciesKey): void {
+    const r = speciesKey === "bouquet" ? 4.8 : 3.2;
+    const y = speciesKey === "bouquet" ? 1.15 : 0.65;
+    this.camState.radius = r;
+    this.camState.targetRadius = r;
+    this.camState.phi = 1.38;
+    this.camState.targetPhi = 1.38;
+    this.camState.currentY = y;
+    this.camState.targetY = y;
   }
 
   applyPaletteTheme(paletteKey: PaletteKey): void {
@@ -249,7 +285,8 @@ export class GardenViewport {
     this.fillLight.color.setHex(pal.fillLight);
     document.documentElement.style.setProperty("--accent", pal.uiAccent);
     document.documentElement.style.setProperty("--accent-glow", pal.uiGlow);
-    this.callbacks.onBackgroundChange?.(pal.bg, pal.uiAccent, pal.uiGlow);
+    const customBg = ATMOSPHERE_BACKGROUNDS[this.atmosphere]?.bg;
+    this.callbacks.onBackgroundChange?.(customBg || pal.bg, pal.uiAccent, pal.uiGlow);
   }
 
   setGift(gift: GiftPayload | null): void {

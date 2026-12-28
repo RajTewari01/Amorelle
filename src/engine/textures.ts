@@ -132,12 +132,12 @@ export function createPetalTextureSet(
   }
 
   ctx.globalAlpha = 1.0;
-  const topRim = ctx.createLinearGradient(0, 0, 0, 52);
+  const topRim = ctx.createLinearGradient(0, 0, 0, 44);
   topRim.addColorStop(0.0, palette.edgeGlow);
-  topRim.addColorStop(0.26, "rgba(255, 220, 238, 0.28)");
-  topRim.addColorStop(1.0, "rgba(255, 220, 238, 0)");
+  topRim.addColorStop(0.28, "rgba(255, 225, 240, 0.22)");
+  topRim.addColorStop(1.0, "rgba(255, 225, 240, 0)");
   ctx.fillStyle = topRim;
-  ctx.fillRect(0, 0, size, 52);
+  ctx.fillRect(0, 0, size, 44);
 
   const baseAO = ctx.createLinearGradient(0, size, 0, size * 0.58);
   baseAO.addColorStop(0.0, "rgba(6, 0, 4, 0.90)");
@@ -170,11 +170,12 @@ export function createSunflowerDiscTexture(): TextureWithCount {
 
   const cx = size / 2;
   const cy = size / 2;
-  const radGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, size * 0.5);
-  radGrad.addColorStop(0.0, "#1c0b03");
-  radGrad.addColorStop(0.55, "#2f1406");
-  radGrad.addColorStop(0.84, "#522408");
-  radGrad.addColorStop(1.0, "#854d0e");
+  const radGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, size * 0.5);
+  radGrad.addColorStop(0.0, "#140602");
+  radGrad.addColorStop(0.42, "#240f04");
+  radGrad.addColorStop(0.76, "#4a1e06");
+  radGrad.addColorStop(0.92, "#78350f");
+  radGrad.addColorStop(1.0, "#b45309");
   ctx.fillStyle = radGrad;
   ctx.fillRect(0, 0, size, size);
 
