@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { PALETTES } from "@/data/palettes";
 import {
+  createBouquetConeGeo,
   createFlatRibbonGeometry,
-  createFoldedPaperSheetGeo,
   createLilyPetalGeometry,
   createLotusPetalGeometry,
   createRoundedRosePetalGeometry,
@@ -776,79 +776,46 @@ export function buildBouquet(
     bloomHead.add(new THREE.Mesh(sGeo, shared.greenMat));
   });
 
-  // Outer Intricate Couture Florist Paper + Translucent Blush-Silk Inner Liner
-  const paperTex = createFloristPaperTexture(maxAnisotropy);
+  // Seamless Sculpted Haute-Couture Black Bouquet Cone + Champagne Tissue Liner + Handle Cuff
+  const paperTexSet = createFloristPaperTexture(maxAnisotropy);
   const tissueTex = createInnerTissueTexture(maxAnisotropy);
-  tracker.textures.push(paperTex, tissueTex);
+  tracker.textures.push(paperTexSet.map, paperTexSet.bumpMap, tissueTex);
   const paperMat = new THREE.MeshStandardMaterial({
-    map: paperTex,
-    roughness: 0.82,
-    metalness: 0.12,
+    map: paperTexSet.map,
+    bumpMap: paperTexSet.bumpMap,
+    bumpScale: 0.013,
+    roughness: 0.7,
+    metalness: 0.14,
+    vertexColors: true,
     side: THREE.DoubleSide
   });
   const tissueMat = new THREE.MeshStandardMaterial({
     map: tissueTex,
-    roughness: 0.65,
+    roughness: 0.62,
     metalness: 0.04,
     transparent: true,
-    opacity: 0.86,
+    opacity: 0.88,
+    vertexColors: true,
     side: THREE.DoubleSide
   });
   tracker.materials.push(paperMat, tissueMat);
 
-  // 7 inner scalloped tissue-silk pleated liner sheets tucked softly behind blooms inside the outer wrap
-  const innerCount = 7;
-  for (let i = 0; i < innerCount; i++) {
-    const angle = (i / innerCount) * Math.PI * 2 + 0.42;
-    const isBack = Math.cos(angle) < -0.1;
-    const innerH = isBack ? 2.82 : 2.18;
-    const innerW = isBack ? 2.15 : 1.78;
-    const flare = isBack ? 1.24 : 1.06;
-    const tGeo = createFoldedPaperSheetGeo(innerW, 0.44, innerH, flare, 0.2, 1);
-    tracker.geometries.push(tGeo);
+  // 1. Sculpted 9-pleat obsidian-velvet outer chalice cone (low front dipping gently under blooms, sweeping tall in back)
+  const outerConeGeo = createBouquetConeGeo(0.42, 1.9, 1.98, 1.05, 0.095, 9, 1);
+  // 2. Taller 13-pleat ivory-blush ruffled inner silk tissue cone nested cleanly inside outer cone
+  const innerConeGeo = createBouquetConeGeo(0.38, 1.72, 2.08, 1.18, 0.11, 13, 1);
+  // 3. Matching seamless fluted handle cuff descending cleanly beneath the satin ribbon waist
+  const lowerCuffGeo = createBouquetConeGeo(0.42, 0.76, 0.94, 0.0, 0.04, 9, -1);
+  tracker.geometries.push(outerConeGeo, innerConeGeo, lowerCuffGeo);
 
-    const pivot = new THREE.Group();
-    pivot.rotation.y = angle;
-    const tMesh = new THREE.Mesh(tGeo, tissueMat);
-    tMesh.position.set(0, -1.26, 0.24 + (i % 2) * 0.02);
-    pivot.add(tMesh);
-    bloomHead.add(pivot);
-  }
+  const outerConeMesh = new THREE.Mesh(outerConeGeo, paperMat);
+  outerConeMesh.position.set(0, -1.3, 0);
+  const innerConeMesh = new THREE.Mesh(innerConeGeo, tissueMat);
+  innerConeMesh.position.set(0, -1.28, 0);
+  const lowerCuffMesh = new THREE.Mesh(lowerCuffGeo, paperMat);
+  lowerCuffMesh.position.set(0, -1.3, 0);
 
-  // 9 crisp overlapping couture outer kraft-filigree sheets flaring smoothly OUTSIDE the inner liner
-  const sheetCount = 9;
-  for (let s = 0; s < sheetCount; s++) {
-    const angle = (s / sheetCount) * Math.PI * 2 + 0.14;
-    const isBack = Math.cos(angle) < -0.15;
-    const isFront = Math.cos(angle) > 0.35;
-    const sheetH = isBack ? 2.66 : isFront ? 1.74 : 2.24;
-    const sheetW = isBack ? 2.48 : 2.08;
-    const flare = isBack ? 1.48 : isFront ? 1.32 : 1.4;
-    const sheetGeo = createFoldedPaperSheetGeo(sheetW, 0.56, sheetH, flare, 0.18, 1);
-    tracker.geometries.push(sheetGeo);
-
-    const pivot = new THREE.Group();
-    pivot.rotation.y = angle;
-    const sheetMesh = new THREE.Mesh(sheetGeo, paperMat);
-    const radialOffset = 0.35 + (s % 2) * 0.036;
-    sheetMesh.position.set(0, -1.32, radialOffset);
-    pivot.add(sheetMesh);
-    bloomHead.add(pivot);
-  }
-
-  // 7 layered handle skirt folds cleanly closing the lower wrap beneath the satin waist
-  for (let k = 0; k < 7; k++) {
-    const a = (k / 7) * Math.PI * 2 + 0.28;
-    const skirtGeo = createFoldedPaperSheetGeo(0.84, 0.46, 0.92, 0.26, 0.05, -1);
-    tracker.geometries.push(skirtGeo);
-
-    const pivot = new THREE.Group();
-    pivot.rotation.y = a;
-    const skirtMesh = new THREE.Mesh(skirtGeo, paperMat);
-    skirtMesh.position.set(0, -1.28, 0.36 + (k % 2) * 0.025);
-    pivot.add(skirtMesh);
-    bloomHead.add(pivot);
-  }
+  bloomHead.add(outerConeMesh, innerConeMesh, lowerCuffMesh);
 
   // Greenery strictly inside the upper inner paper cone (radius ~ 0.95..1.05, zero outward piercing!)
   const pockets: ReadonlyArray<readonly [number, number, number]> = [

@@ -304,132 +304,135 @@ export function createBarkTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-export function createFloristPaperTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
+export function createFloristPaperTexture(maxAnisotropy = 4): {
+  readonly map: THREE.CanvasTexture;
+  readonly bumpMap: THREE.CanvasTexture;
+} {
+  const width = 1024;
+  const height = 512;
   const c = document.createElement("canvas");
-  c.width = size;
-  c.height = size;
+  c.width = width;
+  c.height = height;
   const ctx = c.getContext("2d")!;
 
-  // Rich velvet noir-plum couture kraft stock
-  const bg = ctx.createLinearGradient(0, 0, 0, size);
-  bg.addColorStop(0.0, "#31242d");
-  bg.addColorStop(0.48, "#241a22");
-  bg.addColorStop(1.0, "#160e15");
+  const b = document.createElement("canvas");
+  b.width = width;
+  b.height = height;
+  const bctx = b.getContext("2d")!;
+
+  // Rich velvet matte obsidian-charcoal paper (luminous under lights, never flat #000)
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0.0, "#2b232a");
+  bg.addColorStop(0.45, "#1f1820");
+  bg.addColorStop(0.85, "#161017");
+  bg.addColorStop(1.0, "#100b11");
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, size, size);
+  ctx.fillRect(0, 0, width, height);
 
-  // Subtle diagonal herringbone woven linen grain
-  ctx.strokeStyle = "rgba(255, 236, 224, 0.036)";
+  bctx.fillStyle = "#808080";
+  bctx.fillRect(0, 0, width, height);
+
+  // Subtle woven linen cloth texture + vertical silk pleat sheen across seamless 360-deg UV
+  const rng = mulberry32(88421);
+  ctx.strokeStyle = "rgba(255, 240, 232, 0.025)";
+  bctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
   ctx.lineWidth = 1;
-  for (let i = -size; i < size * 2; i += 8) {
+  bctx.lineWidth = 1;
+  for (let y = 0; y < height; y += 4) {
     ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i + size * 0.5, size);
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(i, size);
-    ctx.lineTo(i + size * 0.5, 0);
-    ctx.stroke();
+
+    bctx.beginPath();
+    bctx.moveTo(0, y);
+    bctx.lineTo(width, y);
+    bctx.stroke();
   }
 
-  // Soft vertical origami pleat highlights & shadows
-  [0.2, 0.5, 0.8].forEach((px) => {
-    const g = ctx.createLinearGradient((px - 0.14) * size, 0, (px + 0.14) * size, 0);
-    g.addColorStop(0.0, "rgba(0,0,0,0)");
-    g.addColorStop(0.44, "rgba(0,0,0,0.24)");
-    g.addColorStop(0.5, "rgba(255,235,220,0.11)");
-    g.addColorStop(0.56, "rgba(0,0,0,0.18)");
-    g.addColorStop(1.0, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, size, size);
-  });
-
-  // Delicate champagne-gold botanical filigree scroll along upper border & diamond lattice
-  ctx.strokeStyle = "rgba(232, 196, 122, 0.24)";
-  ctx.lineWidth = 1.1;
-  for (let r = 0; r < 6; r++) {
-    for (let q = 0; q < 6; q++) {
-      const cx = 44 + q * 84;
-      const cy = 62 + r * 78;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 16);
-      ctx.lineTo(cx + 14, cy);
-      ctx.lineTo(cx, cy + 16);
-      ctx.lineTo(cx - 14, cy);
-      ctx.closePath();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+  for (let x = 0; x < width; x += 6) {
+    ctx.fillStyle = x % 12 === 0 ? "rgba(255,235,225,0.018)" : "rgba(0,0,0,0.06)";
+    ctx.fillRect(x, 0, 2, height);
+    bctx.fillStyle = "rgba(220, 220, 220, 0.10)";
+    bctx.fillRect(x, 0, 2, height);
   }
 
-  // Intricate scalloped lace / filigree arch trim at top rim
-  ctx.strokeStyle = "#e8c47a";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  for (let x = 18; x <= size - 18; x += 28) {
-    ctx.arc(x + 14, 24, 14, Math.PI, 0, false);
+  // Fine matte tactile paper grain
+  for (let i = 0; i < 900; i++) {
+    const gx = rng() * width;
+    const gy = rng() * height;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(255,245,238,0.028)" : "rgba(0,0,0,0.12)";
+    ctx.fillRect(gx, gy, 1.5, 1.5);
   }
-  ctx.stroke();
 
-  // Double metallic champagne-gold frame & ornate corner brackets
-  ctx.strokeStyle = "#e8c47a";
-  ctx.lineWidth = 6;
-  ctx.strokeRect(10, 10, size - 20, size - 20);
-  ctx.strokeStyle = "rgba(244, 217, 155, 0.65)";
-  ctx.lineWidth = 1.8;
-  ctx.strokeRect(22, 22, size - 44, size - 44);
+  // Seamless champagne-gold foil double border hugging the top rim smoothly (v near 0 -> top edge)
+  const foilGrad = ctx.createLinearGradient(0, 0, width, 0);
+  foilGrad.addColorStop(0.0, "#d4ae64");
+  foilGrad.addColorStop(0.25, "#f5dfa4");
+  foilGrad.addColorStop(0.5, "#caa155");
+  foilGrad.addColorStop(0.75, "#f5dfa4");
+  foilGrad.addColorStop(1.0, "#d4ae64");
 
-  const cornerSize = 26;
-  [
-    [22, 22, 1, 1],
-    [size - 22, 22, -1, 1],
-    [22, size - 22, 1, -1],
-    [size - 22, size - 22, -1, -1]
-  ].forEach(([cx, cy, sx, sy]) => {
+  ctx.fillStyle = foilGrad;
+  ctx.fillRect(0, 4, width, 7);
+  ctx.fillStyle = "rgba(232, 196, 122, 0.58)";
+  ctx.fillRect(0, 17, width, 2);
+
+  // Delicate repeating golden micro-beads just beneath the inner hairline
+  ctx.fillStyle = "rgba(244, 217, 155, 0.45)";
+  for (let x = 8; x < width; x += 24) {
     ctx.beginPath();
-    ctx.arc(cx + sx * cornerSize * 0.45, cy + sy * cornerSize * 0.45, 9, 0, Math.PI * 2);
-    ctx.stroke();
-  });
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.anisotropy = Math.min(8, maxAnisotropy);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-export function createInnerTissueTexture(maxAnisotropy = 4): THREE.CanvasTexture {
-  const size = 512;
-  const c = document.createElement("canvas");
-  c.width = size;
-  c.height = size;
-  const ctx = c.getContext("2d")!;
-
-  const grad = ctx.createLinearGradient(0, 0, 0, size);
-  grad.addColorStop(0.0, "#f9ecee");
-  grad.addColorStop(0.55, "#ebd4d8");
-  grad.addColorStop(1.0, "#c89ca8");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
-
-  // Subtle translucent silk pleats + stippled lace border
-  const rng = mulberry32(91573);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
-  for (let i = 0; i < 160; i++) {
-    ctx.beginPath();
-    ctx.arc(rng() * size, rng() * size, 1 + rng() * 1.8, 0, Math.PI * 2);
+    ctx.arc(x, 26, 1.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  ctx.strokeStyle = "rgba(212, 175, 99, 0.72)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(12, 12, size - 24, size - 24);
+  // Matching slight raised bump along foil trim
+  bctx.fillStyle = "#e6e6e6";
+  bctx.fillRect(0, 4, width, 8);
+
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = THREE.RepeatWrapping;
+  map.anisotropy = Math.min(8, maxAnisotropy);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.needsUpdate = true;
+
+  const bumpMap = new THREE.CanvasTexture(b);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.anisotropy = Math.min(4, maxAnisotropy);
+  bumpMap.needsUpdate = true;
+
+  return { map, bumpMap };
+}
+
+export function createInnerTissueTexture(maxAnisotropy = 4): THREE.CanvasTexture {
+  const width = 1024;
+  const height = 512;
+  const c = document.createElement("canvas");
+  c.width = width;
+  c.height = height;
+  const ctx = c.getContext("2d")!;
+
+  const grad = ctx.createLinearGradient(0, 0, 0, height);
+  grad.addColorStop(0.0, "#fff6f8");
+  grad.addColorStop(0.45, "#f3dde2");
+  grad.addColorStop(1.0, "#b88a96");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  const rng = mulberry32(91573);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+  for (let i = 0; i < 220; i++) {
+    ctx.beginPath();
+    ctx.arc(rng() * width, rng() * height, 1 + rng() * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Thin warm champagne trim along the upper tissue edge
+  ctx.fillStyle = "rgba(220, 184, 118, 0.65)";
+  ctx.fillRect(0, 5, width, 3);
 
   const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
   tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
