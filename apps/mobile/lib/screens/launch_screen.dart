@@ -4,23 +4,25 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Dedicated full-screen splash overlay driving the exact mobile_citadel_copy
-/// Pacifico calligraphy ink-wipe reveal (2000ms) -> hold (500ms) ->
-/// massive 2.5x easeInExpo zoom-through (1200ms) over the floral canvas.
+/// Full-screen splash overlay reproducing the exact calligraphy wipe reveal,
+/// velvet wine depth, and 50x easeInExpo zoom-through from mobile_client_v2
+/// over the floral backdrop while preloading the 3D garden underneath.
 class LaunchSplashOverlay extends StatefulWidget {
   const LaunchSplashOverlay({
     super.key,
     required this.isExiting,
     required this.isWaitingForWeb,
-    required this.onSequenceComplete,
-    this.sequenceDuration = const Duration(milliseconds: 3750),
+    required this.onReadyToReveal,
+    this.sequenceDuration = const Duration(milliseconds: 4200),
+    this.exitTriggerFraction = 0.86,
     this.exitDuration = const Duration(milliseconds: 500),
   });
 
   final bool isExiting;
   final bool isWaitingForWeb;
-  final VoidCallback onSequenceComplete;
+  final VoidCallback onReadyToReveal;
   final Duration sequenceDuration;
+  final double exitTriggerFraction;
   final Duration exitDuration;
 
   @override
@@ -33,21 +35,17 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
   late final AnimationController _exitController;
   late final Animation<double> _overlayOpacity;
 
-  // Background Ken Burns scale (1.0 -> 1.05 over full sequence)
   late final Animation<double> _bgScale;
-
-  // Calligraphy writing reveal + hold + 2.5x zoom-through
   late final Animation<Offset> _titleSlide;
   late final Animation<double> _titleWipe;
   late final Animation<double> _titleZoom;
   late final Animation<double> _titleFadeOut;
-
-  // Bottom studio mark ALYPION
   late final Animation<double> _studioFadeIn;
   late final Animation<double> _studioFadeOut;
 
   Timer? _fontTimeoutTimer;
   bool _sequenceStarted = false;
+  bool _notifiedReveal = false;
 
   @override
   void initState() {
@@ -58,9 +56,20 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
       duration: widget.sequenceDuration,
     );
 
+    // Notify right as the 50x easeInExpo zoom-through bursts open (~3600ms), matching mobile_client_v2
+    _sequenceController.addListener(() {
+      if (!_notifiedReveal &&
+          _sequenceController.value >= widget.exitTriggerFraction &&
+          mounted) {
+        _notifiedReveal = true;
+        widget.onReadyToReveal();
+      }
+    });
+
     _sequenceController.addStatusListener((status) {
-      if (status == AnimationStatus.completed && mounted) {
-        widget.onSequenceComplete();
+      if (status == AnimationStatus.completed && !_notifiedReveal && mounted) {
+        _notifiedReveal = true;
+        widget.onReadyToReveal();
       }
     });
 
@@ -76,10 +85,12 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
       ),
     );
 
-    // 3750ms timeline ratios matching mobile_citadel_copy down to millisecond feel:
-    // 0.000 -> 0.533 : 0..2000ms ink-wipe writing reveal & gentle left-to-center slide
-    // 0.533 -> 0.667 : 2000..2500ms glowing calligraphy hold (500ms)
-    // 0.667 -> 0.987 : 2500..3700ms easeInExpo 1.0 -> 2.5 zoom-through + fadeOut (1200ms)
+    // Matches mobile_client_v2 exact intervals on 4200ms span:
+    // 0.000 -> 0.476 (2000ms): slideX (-0.05 -> 0.0)
+    // 0.000 -> 0.595 (2500ms): razor-sharp ink pen ShaderMask wipe
+    // 0.595 -> 0.714 (500ms):  hold
+    // 0.714 -> 1.000 (1200ms): scale 1.0 -> 50.0 (easeInExpo) + fadeOut (1000ms, easeInQuad)
+    // 0.357 -> 0.595 (1500..2500ms): ALYPION fadeIn; 0.595 -> 0.738: fadeOut
     _bgScale = Tween<double>(begin: 1.0, end: 1.05).animate(
       CurvedAnimation(
         parent: _sequenceController,
@@ -93,42 +104,42 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
     ).animate(
       CurvedAnimation(
         parent: _sequenceController,
-        curve: const Interval(0.0, 0.533, curve: Curves.easeOutCubic),
+        curve: const Interval(0.0, 0.476, curve: Curves.easeOutCubic),
       ),
     );
 
     _titleWipe = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _sequenceController,
-        curve: const Interval(0.0, 0.533, curve: Curves.easeInOutCubic),
+        curve: const Interval(0.0, 0.595, curve: Curves.easeInOutCubic),
       ),
     );
 
-    _titleZoom = Tween<double>(begin: 1.0, end: 2.5).animate(
+    _titleZoom = Tween<double>(begin: 1.0, end: 50.0).animate(
       CurvedAnimation(
         parent: _sequenceController,
-        curve: const Interval(0.667, 0.987, curve: Curves.easeInExpo),
+        curve: const Interval(0.714, 1.0, curve: Curves.easeInExpo),
       ),
     );
 
     _titleFadeOut = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _sequenceController,
-        curve: const Interval(0.667, 0.933, curve: Curves.easeInQuad),
+        curve: const Interval(0.714, 0.952, curve: Curves.easeInQuad),
       ),
     );
 
     _studioFadeIn = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _sequenceController,
-        curve: const Interval(0.320, 0.587, curve: Curves.easeIn),
+        curve: const Interval(0.357, 0.595, curve: Curves.easeIn),
       ),
     );
 
     _studioFadeOut = Tween<double>(begin: 1.0, end: 0.0).animate(
       CurvedAnimation(
         parent: _sequenceController,
-        curve: const Interval(0.693, 0.853, curve: Curves.easeOut),
+        curve: const Interval(0.595, 0.738, curve: Curves.easeOut),
       ),
     );
 
@@ -145,7 +156,6 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
       return;
     }
 
-    // Cap wait so calligraphy starts cleanly in Pacifico without blocking offline cold start
     _fontTimeoutTimer = Timer(const Duration(milliseconds: 550), _beginSequence);
     try {
       await GoogleFonts.pendingFonts([
@@ -153,7 +163,7 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
         GoogleFonts.inter(),
       ]);
     } catch (_) {
-      // Fall through cleanly on offline start
+      // Proceed smoothly on offline launch
     }
     _beginSequence();
   }
@@ -191,11 +201,11 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
         child: FadeTransition(
           opacity: _overlayOpacity,
           child: Scaffold(
-            backgroundColor: Colors.black,
+            backgroundColor: const Color(0xFF070103),
             body: Stack(
               fit: StackFit.expand,
               children: [
-                // 1. Floral splash wallpaper with subtle creeping zoom-in scale
+                // 1. Floral splash canvas with gentle creeping zoom
                 AnimatedBuilder(
                   animation: _bgScale,
                   builder: (context, child) {
@@ -212,7 +222,7 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
                   ),
                 ),
 
-                // 2. High-contrast atmospheric gradient vignette for white neon calligraphy
+                // 2. Signature velvet wine scrim gradient matching mobile_client_v2 tones
                 Positioned.fill(
                   child: IgnorePointer(
                     child: DecoratedBox(
@@ -221,21 +231,19 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.transparent,
-                            Colors.black.withValues(alpha: 0.35),
-                            Colors.transparent,
-                            Colors.black.withValues(alpha: 0.85),
+                            const Color(0xFF0D0206).withValues(alpha: 0.42),
+                            const Color(0xFF781939).withValues(alpha: 0.48),
+                            const Color(0xFF070103).withValues(alpha: 0.72),
                           ],
-                          stops: const [0.0, 0.50, 0.75, 1.0],
+                          stops: const [0.0, 0.5, 1.0],
                         ),
                       ),
                     ),
                   ),
                 ),
 
-                // 3. Main Brand Title ("Amorelle") - Exact center Pacifico ink-wipe + 2.5x zoom-in
-                Align(
-                  alignment: Alignment.center,
+                // 3. Center Pacifico Calligraphy ("Amorelle") - mobile_client_v2 ink wipe + 50x zoom
+                Center(
                   child: AnimatedBuilder(
                     animation: _sequenceController,
                     builder: (context, child) {
@@ -252,16 +260,15 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
                             child: ShaderMask(
                               blendMode: BlendMode.dstIn,
                               shaderCallback: (bounds) {
-                                final travel = wipeProgress * 3.5;
                                 return LinearGradient(
                                   colors: const [
                                     Colors.black,
                                     Colors.black87,
                                     Colors.transparent,
                                   ],
-                                  stops: const [0.0, 0.4, 1.0],
-                                  begin: Alignment(-2.0 + travel, -0.2),
-                                  end: Alignment(-1.0 + travel, 0.2),
+                                  stops: const [0.0, 0.1, 1.0],
+                                  begin: Alignment(-1.5 + (wipeProgress * 2.5), 0.0),
+                                  end: Alignment(-1.4 + (wipeProgress * 2.5), 0.0),
                                 ).createShader(bounds);
                               },
                               child: child,
@@ -274,44 +281,21 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                       child: Text(
                         'Amorelle',
-                        textAlign: TextAlign.center,
                         style: GoogleFonts.pacifico(
                           fontSize: 56,
                           fontWeight: FontWeight.w400,
                           color: Colors.white,
                           letterSpacing: 2.0,
                           shadows: [
-                            const Shadow(
-                              color: Colors.black,
-                              offset: Offset(0, 3),
-                              blurRadius: 10,
-                            ),
-                            const Shadow(
-                              color: Colors.black,
-                              offset: Offset(0, -2),
-                              blurRadius: 6,
-                            ),
-                            const Shadow(
-                              color: Colors.black,
-                              offset: Offset(-2, 0),
-                              blurRadius: 6,
-                            ),
-                            const Shadow(
-                              color: Colors.black,
-                              offset: Offset(2, 0),
-                              blurRadius: 6,
+                            Shadow(
+                              color: const Color(0xFF090909).withValues(alpha: 0.6),
+                              blurRadius: 14,
+                              offset: const Offset(0, 3),
                             ),
                             Shadow(
-                              color: const Color(0xFFE9D5FF).withValues(alpha: 0.95),
-                              blurRadius: 20,
-                            ),
-                            Shadow(
-                              color: const Color(0xFFA855F7).withValues(alpha: 0.85),
-                              blurRadius: 40,
-                            ),
-                            Shadow(
-                              color: const Color(0xFF7E22CE).withValues(alpha: 0.70),
-                              blurRadius: 70,
+                              color: const Color(0xFF781939).withValues(alpha: 0.35),
+                              blurRadius: 28,
+                              offset: const Offset(0, 1),
                             ),
                           ],
                         ),
@@ -320,11 +304,11 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
                   ),
                 ),
 
-                // 4. Bottom Studio Branding ("ALYPION") - Crisp tracked typography
+                // 4. Bottom Studio Signature ("ALYPION") matching mobile_client_v2
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: Padding(
-                    padding: const EdgeInsets.only(bottom: 42),
+                    padding: const EdgeInsets.only(bottom: 40),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -343,19 +327,15 @@ class _LaunchSplashOverlayState extends State<LaunchSplashOverlay>
                           child: Text(
                             'ALYPION',
                             style: GoogleFonts.inter(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white.withValues(alpha: 0.85),
                               letterSpacing: 8.0,
                               shadows: [
-                                const Shadow(
-                                  color: Colors.black,
-                                  offset: Offset(0, 2),
-                                  blurRadius: 6,
-                                ),
                                 Shadow(
-                                  color: const Color(0xFFA855F7).withValues(alpha: 0.8),
-                                  blurRadius: 14,
+                                  color: const Color(0xFF090909).withValues(alpha: 0.7),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 1),
                                 ),
                               ],
                             ),

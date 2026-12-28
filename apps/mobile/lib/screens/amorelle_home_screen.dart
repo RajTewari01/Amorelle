@@ -15,7 +15,7 @@ class AmorelleHomeScreen extends StatefulWidget {
     super.key,
     this.initialUrl = kAmorelleWebUrl,
     this.showSplash = true,
-    this.splashMinDuration = const Duration(milliseconds: 3750),
+    this.splashMinDuration = const Duration(milliseconds: 4200),
     this.splashMaxWait = const Duration(milliseconds: 9500),
     this.splashExitDuration = const Duration(milliseconds: 500),
     this.webControllerFactory,
@@ -300,12 +300,12 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
                   ),
                 ),
 
-              // Top layer: Floral splash overlay with deterministic Pacifico writing & 2.5x zoom-through
+              // Top layer: Floral splash overlay with mobile_client_v2 calligraphy & 50x zoom
               if (_splashMounted)
                 LaunchSplashOverlay(
                   isExiting: _splashExiting,
                   isWaitingForWeb: _splashSequenceComplete && !_initialPageLoaded && !_splashExiting,
-                  onSequenceComplete: _handleSplashSequenceComplete,
+                  onReadyToReveal: _handleSplashSequenceComplete,
                   sequenceDuration: widget.splashMinDuration,
                   exitDuration: widget.splashExitDuration,
                 ),
