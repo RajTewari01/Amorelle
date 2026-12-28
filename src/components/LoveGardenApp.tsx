@@ -65,7 +65,7 @@ export function LoveGardenApp({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [giftModalOpen, setGiftModalOpen] = useState(false);
   const [giftBubbleVisible, setGiftBubbleVisible] = useState(Boolean(initialGift));
-  const [giftReplayKey, setGiftReplayKey] = useState(1);
+  const [giftLaunchBurst, setGiftLaunchBurst] = useState(Boolean(initialGift));
   const [toastIndex, setToastIndex] = useState(1);
   const [manualToast, setManualToast] = useState<{ lang: string; phrase: string } | null>(null);
 
@@ -325,7 +325,7 @@ export function LoveGardenApp({
     setActiveGift(gift);
     activeGiftRef.current = gift;
     setGiftBubbleVisible(true);
-    setGiftReplayKey((k) => k + 1);
+    setGiftLaunchBurst(true);
     const vp = viewportRef.current;
     if (vp) {
       vp.setGift(gift);
@@ -394,7 +394,7 @@ export function LoveGardenApp({
         </header>
       ) : null}
 
-      {/* Personalized Custom Message Bubble + Rising Hearts */}
+      {/* Personalized Custom Message Bubble + Balloon Hearts */}
       {activeGift && !giftModalOpen && !reelOpen ? (
         <GiftMessageBubble
           to={activeGift.to}
@@ -403,12 +403,14 @@ export function LoveGardenApp({
           bubbleTheme={activeGift.bubbleTheme}
           mode="stage"
           visible={giftBubbleVisible}
-          replayKey={giftReplayKey}
-          onDismiss={() => setGiftBubbleVisible(false)}
-          onReplay={() => setGiftReplayKey((k) => k + 1)}
+          animateLaunch={giftLaunchBurst}
+          onDismiss={() => {
+            setGiftBubbleVisible(false);
+            setGiftLaunchBurst(false);
+          }}
           onOpen={() => {
+            setGiftLaunchBurst(false);
             setGiftBubbleVisible(true);
-            setGiftReplayKey((k) => k + 1);
           }}
         />
       ) : null}

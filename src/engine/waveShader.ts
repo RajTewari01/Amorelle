@@ -34,7 +34,7 @@ export function attachBotanicalWaveShader(
   if (material.userData.botanicalWaveAttached) return;
   material.userData.botanicalWaveAttached = true;
 
-  material.customProgramCacheKey = () => "botanical-word-ascent-v3";
+  material.customProgramCacheKey = () => "botanical-word-ascent-v4";
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uAscentY = uniforms.uAscentY;
     shader.uniforms.uWaveRevealMix = uniforms.uWaveRevealMix;
@@ -82,15 +82,16 @@ float waveCorona = exp(-pow((vBotanicalPos.y - yEdge) * 1.18, 2.0)) * uWavePulse
 float waveCrest = exp(-pow((vBotanicalPos.y - yEdge) * 3.6, 2.0)) * uWavePulse;
 float waveShimm = 0.78 + 0.22 * sin(vBotanicalPos.x * 5.2 + vBotanicalPos.z * 5.2 + vBotanicalPos.y * 8.0 - uFlowTime * 11.0);
 
-vec3 blackBase = vec3(0.010, 0.009, 0.014);
 vec3 fullAlbedo = diffuseColor.rgb;
 float luma = dot(fullAlbedo, vec3(0.299, 0.587, 0.114));
-vec3 monochromeBlack = vec3(0.015, 0.015, 0.020) + vec3(0.044, 0.045, 0.052) * luma;
+vec3 monochromeBlack = vec3(0.018, 0.018, 0.024) + vec3(0.048, 0.050, 0.058) * luma;
+vec3 preWaveTint = fullAlbedo * 0.28 + vec3(0.028, 0.018, 0.032);
+vec3 unlitBase = mix(preWaveTint, monochromeBlack, uHideColor);
 vec3 targetAlbedo = mix(fullAlbedo, monochromeBlack, uHideColor);
-diffuseColor.rgb = mix(blackBase, targetAlbedo * (1.0 + 0.28 * waveCorona), awakeMix);
+diffuseColor.rgb = mix(unlitBase, targetAlbedo * (1.0 + 0.26 * waveCorona), awakeMix);
 
-// Silence innate stamen/anther glow while unrevealed or in monochrome black mode
-totalEmissiveRadiance *= awakeMix * (1.0 - uHideColor);
+// Gently mute innate stamen/anther glow until revealed (and stay silent in monochrome mode)
+totalEmissiveRadiance *= mix(0.22, 1.0, awakeMix) * (1.0 - uHideColor);
 
 vec3 colorBandTint = mix(uWaveGlowColor, max(fullAlbedo, vec3(0.16)) * 1.45 + uWaveGlowColor * 0.42, 0.48);
 vec3 silverBandTint = vec3(0.76, 0.82, 0.94);

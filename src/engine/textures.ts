@@ -27,7 +27,7 @@ export function createPetalTextureSet(
     PETAL_TEX_CACHE.set(cacheKey, cached);
     return cached;
   }
-  const size = 1024;
+  const size = 640;
   const colorCanvas = document.createElement("canvas");
   colorCanvas.width = size;
   colorCanvas.height = size;
@@ -91,10 +91,10 @@ export function createPetalTextureSet(
   let phraseCount = 0;
 
   if (showWords) {
-    const numCols =
-      speciesKey === "lily" ? 54 : speciesKey === "sakura" ? 56 : speciesKey === "sunflower" ? 30 : 42;
-    const fontSizeBase =
-      speciesKey === "lily" ? 13 : speciesKey === "sakura" ? 13 : speciesKey === "sunflower" ? 16 : 15;
+  const numCols =
+    speciesKey === "lily" ? 36 : speciesKey === "sakura" ? 38 : speciesKey === "sunflower" ? 22 : 28;
+  const fontSizeBase =
+    speciesKey === "lily" ? 10 : speciesKey === "sakura" ? 10 : speciesKey === "sunflower" ? 12 : 11;
     const colStep = size / numCols;
 
     ctx.textBaseline = "middle";
@@ -214,7 +214,7 @@ export function createSunflowerDiscTexture(showWords = true): TextureWithCount {
   const cacheKey = showWords ? "words" : "clean";
   const cached = DISC_TEX_CACHE.get(cacheKey);
   if (cached) return cached;
-  const size = 1024;
+  const size = 640;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -248,8 +248,8 @@ export function createSunflowerDiscTexture(showWords = true): TextureWithCount {
 
   if (showWords) {
     let langIdx = 0;
-    for (let r = 26; r < size * 0.485; r += 18) {
-      const fontSize = r < 140 ? 10 : 12;
+    for (let r = 20; r < size * 0.485; r += 15) {
+      const fontSize = r < 95 ? 8.5 : 10;
       ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
       bctx.font = ctx.font;
 

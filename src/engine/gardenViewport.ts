@@ -120,7 +120,7 @@ export class GardenViewport {
   private hideColor: boolean;
   private ascentActive = false;
   private ascentElapsed = 0;
-  private readonly ascentDuration = 4.4;
+  private readonly ascentDuration = 2.6;
   private entryBloomActive = false;
   private entryStartBloom = 0.24;
   private entrySavedTargetBloom = 1.0;
@@ -173,7 +173,7 @@ export class GardenViewport {
       preserveDrawingBuffer: true,
       powerPreference: "high-performance"
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.14;
@@ -358,12 +358,12 @@ export class GardenViewport {
   triggerWordAscent(animateBloom = false): void {
     this.ascentActive = true;
     this.ascentElapsed = 0;
-    this.waveUniforms.uAscentY.value = -4.6;
+    this.waveUniforms.uAscentY.value = -3.4;
     this.waveUniforms.uWaveRevealMix.value = 1.0;
     this.waveUniforms.uWavePulse.value = 1.0;
     if (animateBloom && !this.reelMode) {
       this.entrySavedTargetBloom = Math.max(0.24, this.camState.targetBloom);
-      this.entryStartBloom = Math.min(this.entrySavedTargetBloom, 0.26);
+      this.entryStartBloom = Math.min(this.entrySavedTargetBloom, 0.44);
       this.camState.bloom = this.entryStartBloom;
       this.entryBloomActive = true;
     } else {
@@ -542,7 +542,7 @@ export class GardenViewport {
       const h = this.container.clientHeight || window.innerHeight;
       this.camera.aspect = w / Math.max(1, h);
       this.camera.updateProjectionMatrix();
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       this.renderer.setSize(w, h);
     }
   }
@@ -641,18 +641,18 @@ export class GardenViewport {
         if (this.ascentActive) {
           this.ascentElapsed += dt;
           const p = Math.min(1.0, this.ascentElapsed / this.ascentDuration);
-          // Rise smoothly from pitch-black root stem (-4.6) -> leaves -> unfolding petals (+4.4)
+          // Smooth fast rise from stem (-3.4) -> leaves -> unfolding petals (+4.0)
           const easedY = p * p * (3.0 - 2.0 * p);
-          this.waveUniforms.uAscentY.value = -4.6 + 9.0 * easedY;
-          this.waveUniforms.uWaveRevealMix.value = p < 0.88 ? 1.0 : Math.max(0.0, 1.0 - (p - 0.88) / 0.12);
-          const fadeOut = p < 0.8 ? 1.0 : Math.max(0.0, 1.0 - (p - 0.8) / 0.2);
+          this.waveUniforms.uAscentY.value = -3.4 + 7.4 * easedY;
+          this.waveUniforms.uWaveRevealMix.value = p < 0.86 ? 1.0 : Math.max(0.0, 1.0 - (p - 0.86) / 0.14);
+          const fadeOut = p < 0.78 ? 1.0 : Math.max(0.0, 1.0 - (p - 0.78) / 0.22);
           this.waveUniforms.uWavePulse.value = fadeOut;
 
           if (this.entryBloomActive) {
-            if (p < 0.34) {
+            if (p < 0.18) {
               this.camState.bloom = this.entryStartBloom;
             } else {
-              const bloomT = Math.min(1.0, (p - 0.34) / 0.6);
+              const bloomT = Math.min(1.0, (p - 0.18) / 0.62);
               const smoothBloom = bloomT * bloomT * (3.0 - 2.0 * bloomT);
               this.camState.bloom =
                 this.entryStartBloom + (this.entrySavedTargetBloom - this.entryStartBloom) * smoothBloom;
