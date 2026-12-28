@@ -399,11 +399,11 @@ export class GardenViewport {
     this.reelMode = active;
     if (active) {
       this.dustPoints.visible = false;
-      this.ambientLight.color.setHex(0xfffaf6);
-      this.ambientLight.intensity = 0.92;
-      this.topGlow.color.setHex(0xfff8f2);
-      this.topGlow.intensity = 0.58;
-      this.fillLight.intensity = 0.85;
+      this.ambientLight.color.setHex(0xfff0f4);
+      this.ambientLight.intensity = 0.56;
+      this.topGlow.color.setHex(0xffe8ef);
+      this.topGlow.intensity = 0.68;
+      this.fillLight.intensity = 1.05;
       this.renderer.toneMappingExposure = 1.18;
       this.camera.aspect = 720 / 1280;
       this.camera.updateProjectionMatrix();

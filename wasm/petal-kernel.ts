@@ -534,22 +534,35 @@ function buildPaperSheet(): i32 {
   let vi: i32 = 0;
   for (let iy: i32 = 0; iy <= segY; iy++) {
     const v = <f64>iy / <f64>segY;
-    const topCrown = v > 0.72 ? 1.0 - Math.pow((v - 0.72) / 0.28, 1.5) * 0.46 : 1.0;
+    // C1-smooth crown taper at upper edge (avoids sharp diamond pinch kink)
+    const crownT = v > 0.65 ? (v - 0.65) / 0.35 : 0.0;
+    const topSoft = 1.0 - 0.24 * crownT * crownT;
     const widthAtV =
-      (bottomWidth + (topWidth - bottomWidth) * Math.pow(v, 0.85)) * topCrown;
+      (bottomWidth + (topWidth - bottomWidth) * Math.pow(v, 0.82)) * topSoft;
     const vSin = Math.sin(v * Math.PI);
+    // Graceful tulip-chalice S-flare curve instead of stiff flat lean
+    const radialFlare =
+      flareDepth * (0.52 * v + 0.48 * Math.sin(v * Math.PI * 0.5) * v);
 
     for (let ix: i32 = 0; ix <= segX; ix++) {
       const uNorm = <f64>ix / <f64>segX;
       const ux = uNorm * 2.0 - 1.0;
-      const absX = Math.abs(ux);
+      const edgeSq = ux * ux;
+      const spine = 1.0 - Math.abs(ux);
 
       const x = ux * widthAtV * 0.5;
-      const y = dirY * v * height;
-      const waistHug = -0.15 * ux * ux * (1.0 - 0.35 * v);
-      const crease = (1.0 - absX) * 0.1 * vSin;
-      const flare = Math.pow(v, 1.15) * flareDepth + Math.pow(v, 2.1) * curlBack * absX;
-      const z = flare + waistHug + crease;
+      // Soft rounded upper arch apex
+      const rimArch =
+        dirY > 0.0
+          ? 0.14 * (1.0 - edgeSq) * Math.pow(v, 2.3)
+          : 0.04 * (1.0 - edgeSq) * Math.pow(v, 1.8);
+      const y = dirY * (v * height + rimArch);
+
+      // Wrap waist cleanly and curve outer edges softly inward around the floral circle
+      const waistHug = -0.18 * edgeSq * (1.0 - 0.4 * v);
+      const cupWrap = -curlBack * edgeSq * Math.pow(v, 1.15);
+      const crease = 0.055 * spine * spine * vSin;
+      const z = radialFlare + waistHug + cupWrap + crease;
 
       writeVertex(vi++, x, y, z, uNorm, v, 1.0, 1.0, 1.0);
     }

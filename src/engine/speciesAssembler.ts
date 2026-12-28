@@ -786,37 +786,38 @@ export function buildBouquet(
   });
   tracker.materials.push(paperMat);
 
-  // 7 overlapping folded upper wrap sheets cradling the blooms (taller behind to frame, stepped lower in front)
-  const sheetCount = 7;
+  // 8 bilaterally symmetric upper wrap sheets with smooth height/flare progression (balanced left & right)
+  const sheetCount = 8;
   for (let s = 0; s < sheetCount; s++) {
-    const angle = (s / sheetCount) * Math.PI * 2 + 0.18;
-    const isBack = Math.cos(angle) < -0.15;
-    const isFront = Math.cos(angle) > 0.35;
-    const sheetH = isBack ? 2.55 : isFront ? 1.72 : 2.15;
-    const sheetW = isBack ? 2.4 : 2.12;
-    const flare = isBack ? 1.42 : isFront ? 1.24 : 1.34;
-    const sheetGeo = createFoldedPaperSheetGeo(sheetW, 0.54, sheetH, flare, 0.16, 1);
+    const angle = (s / sheetCount) * Math.PI * 2;
+    // Continuous smooth transition: 0 at front bow (+Z), 1 at tall back crown (-Z)
+    const backBlend = 0.5 * (1.0 - Math.cos(angle));
+    const sheetH = 1.64 + backBlend * 0.94;
+    const sheetW = 1.78 + backBlend * 0.42;
+    const flare = 1.18 + backBlend * 0.24;
+    const cupCurl = 0.26 + backBlend * 0.08;
+    const sheetGeo = createFoldedPaperSheetGeo(sheetW, 0.52, sheetH, flare, cupCurl, 1);
     tracker.geometries.push(sheetGeo);
 
     const pivot = new THREE.Group();
     pivot.rotation.y = angle;
     const sheetMesh = new THREE.Mesh(sheetGeo, paperMat);
-    const radialOffset = 0.28 + (s % 2) * 0.032;
+    const radialOffset = 0.28 + (s % 2) * 0.025;
     sheetMesh.position.set(0, -1.3, radialOffset);
     pivot.add(sheetMesh);
     bloomHead.add(pivot);
   }
 
-  // 5 overlapping pleated lower handle skirt folds wrapping snugly below the ribbon
-  for (let k = 0; k < 5; k++) {
-    const a = (k / 5) * Math.PI * 2 + 0.35;
-    const skirtGeo = createFoldedPaperSheetGeo(0.76, 0.44, 0.84, 0.22, 0.04, -1);
+  // 8 matching symmetric lower handle skirt folds cleanly below the ribbon
+  for (let k = 0; k < sheetCount; k++) {
+    const a = (k / sheetCount) * Math.PI * 2;
+    const skirtGeo = createFoldedPaperSheetGeo(0.74, 0.44, 0.84, 0.22, 0.08, -1);
     tracker.geometries.push(skirtGeo);
 
     const pivot = new THREE.Group();
     pivot.rotation.y = a;
     const skirtMesh = new THREE.Mesh(skirtGeo, paperMat);
-    skirtMesh.position.set(0, -1.26, 0.29 + (k % 2) * 0.022);
+    skirtMesh.position.set(0, -1.26, 0.285 + (k % 2) * 0.018);
     pivot.add(skirtMesh);
     bloomHead.add(pivot);
   }

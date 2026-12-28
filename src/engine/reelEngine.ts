@@ -88,11 +88,11 @@ export class ReelEngine {
     const ctx = c.getContext("2d");
     if (!ctx) return null;
 
-    // Flat unbleached Japanese Washi paper (zero radial/neon gradients)
-    ctx.fillStyle = "#FAF8F4";
+    // Flat matte Japanese Sumi-Black Washi paper (zero neon/radial gradients)
+    ctx.fillStyle = "#0B0B0D";
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle tactile kozo / mulberry paper fibers
+    // Subtle tactile mulberry / kozo paper fibers on black sumi surface
     const rng = mulberry32(7201280);
     ctx.lineWidth = 0.85;
     for (let i = 0; i < 420; i++) {
@@ -101,7 +101,7 @@ export class ReelEngine {
       const len = 8 + rng() * 24;
       const ang = rng() * Math.PI * 2;
       ctx.strokeStyle =
-        i % 3 === 0 ? "rgba(255, 255, 255, 0.48)" : "rgba(138, 126, 108, 0.055)";
+        i % 3 === 0 ? "rgba(245, 242, 235, 0.032)" : "rgba(0, 0, 0, 0.35)";
       ctx.beginPath();
       ctx.moveTo(fx, fy);
       ctx.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len);
@@ -109,7 +109,7 @@ export class ReelEngine {
     }
 
     // Whisper-thin editorial letterpress mat frame
-    ctx.strokeStyle = "rgba(20, 20, 19, 0.085)";
+    ctx.strokeStyle = "rgba(245, 242, 235, 0.11)";
     ctx.lineWidth = 1;
     ctx.strokeRect(24.5, 24.5, width - 49, height - 49);
 
@@ -145,7 +145,7 @@ export class ReelEngine {
 
     sctx.font = font;
     sctx.textBaseline = "middle";
-    sctx.fillStyle = "#6F6A61";
+    sctx.fillStyle = "#9C968B";
     sctx.fillText(fullLine, 0, stripH * 0.5);
 
     this.marqueeStrip = strip;
@@ -406,12 +406,12 @@ export class ReelEngine {
     const H = reelCanvas.height;
     const tSec = Math.min(REEL_DURATION, (performance.now() - this.startTime) / 1000);
 
-    // 1. Flat Warm Japanese Washi Paper Canvas (zero gradients)
+    // 1. Flat Matte Japanese Sumi-Black Washi Canvas (zero gradients)
     const paperLayer = this.ensurePaperLayer(W, H);
     if (paperLayer) {
       reelCtx.drawImage(paperLayer, 0, 0);
     } else {
-      reelCtx.fillStyle = "#FAF8F4";
+      reelCtx.fillStyle = "#0B0B0D";
       reelCtx.fillRect(0, 0, W, H);
     }
 
@@ -447,7 +447,7 @@ export class ReelEngine {
 
     const sealX = 48;
     const sealY = 52;
-    reelCtx.fillStyle = "#B83B2A";
+    reelCtx.fillStyle = "#C84331";
     reelCtx.beginPath();
     if (reelCtx.roundRect) reelCtx.roundRect(sealX, sealY, 30, 30, 4);
     else reelCtx.rect(sealX, sealY, 30, 30);
@@ -467,7 +467,7 @@ export class ReelEngine {
 
     reelCtx.textAlign = "left";
     reelCtx.font = '700 11px "SF Mono", Consolas, monospace';
-    reelCtx.fillStyle = "#B83B2A";
+    reelCtx.fillStyle = "#DF5D4A";
     reelCtx.fillText(
       `0${activeSceneIdx + 1} / 0${REEL_TIMELINE.length} · ${chapterTitle} · ${speciesKanji}`,
       sealX + 42,
@@ -475,26 +475,13 @@ export class ReelEngine {
     );
 
     reelCtx.font = '500 11px "SF Mono", Consolas, monospace';
-    reelCtx.fillStyle = "#78736A";
+    reelCtx.fillStyle = "#9C968B";
     reelCtx.fillText(
       gift?.to
         ? `${displayCount.toLocaleString()} TIMES · FOR ${gift.to.toUpperCase()}`
         : `${displayCount.toLocaleString()} PETAL PHRASES`,
       sealX + 42,
       sealY + 28
-    );
-
-    reelCtx.textAlign = "right";
-    reelCtx.font = '500 11px "SF Mono", Consolas, monospace';
-    reelCtx.fillStyle = "#8C867C";
-    reelCtx.fillText(formatReelTimer(tSec), W - 48, sealY + 12);
-
-    reelCtx.font = 'italic 13px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#5E5A52";
-    reelCtx.fillText(
-      gift?.from ? `from ${gift.from}` : "120 world languages",
-      W - 48,
-      sealY + 29
     );
 
     // 4. Centerpiece Editorial Typography Spotlighting All 120 Languages (001 -> 120 sequentially)
@@ -512,9 +499,9 @@ export class ReelEngine {
     reelCtx.save();
     reelCtx.textAlign = "center";
 
-    reelCtx.globalAlpha = 0.92;
+    reelCtx.globalAlpha = 0.94;
     reelCtx.font = '700 11.5px "SF Mono", Consolas, monospace';
-    reelCtx.fillStyle = "#B83B2A";
+    reelCtx.fillStyle = "#DF5D4A";
     reelCtx.fillText(
       `${String(langIdx + 1).padStart(3, "0")} / ${LANGUAGES.length}  ·  ${langName.toUpperCase()}`,
       W * 0.5,
@@ -530,12 +517,12 @@ export class ReelEngine {
       phrasePx = Math.max(24, Math.floor(phrasePx * ((W - 112) / measuredW)));
       reelCtx.font = `600 ${phrasePx}px Georgia, "Times New Roman", serif`;
     }
-    reelCtx.fillStyle = "#141413";
+    reelCtx.fillStyle = "#F5F2EB";
     reelCtx.fillText(langPhrase, W * 0.5, 1038 + glideOffset);
 
     reelCtx.globalAlpha = 0.88;
     reelCtx.font = 'italic 18px Georgia, "Times New Roman", serif';
-    reelCtx.fillStyle = "#5F5B53";
+    reelCtx.fillStyle = "#A39D92";
     const subLine = gift?.note
       ? `For ${gift.to} — “${gift.note.slice(0, 42)}”`
       : gift?.to
@@ -547,7 +534,7 @@ export class ReelEngine {
     // 5. Continuous Washi Archive Ticker Scrolling All 120 Languages
     const tickerTop = 1126;
     const marginX = 48;
-    reelCtx.strokeStyle = "#E4DED3";
+    reelCtx.strokeStyle = "#222125";
     reelCtx.lineWidth = 1;
     reelCtx.beginPath();
     reelCtx.moveTo(marginX, tickerTop);
@@ -587,7 +574,7 @@ export class ReelEngine {
           totalSegW * ((REEL_TIMELINE[j].end - REEL_TIMELINE[j].start) / REEL_DURATION) + gap;
       }
 
-      reelCtx.fillStyle = "#E4DED3";
+      reelCtx.fillStyle = "#242327";
       reelCtx.beginPath();
       if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW, 3, 1.5);
       else reelCtx.rect(segStartX, barY, segW, 3);
@@ -596,7 +583,7 @@ export class ReelEngine {
       const fillRatio =
         tSec >= seg.end ? 1 : tSec <= seg.start ? 0 : (tSec - seg.start) / (seg.end - seg.start);
       if (fillRatio > 0) {
-        reelCtx.fillStyle = "#B83B2A";
+        reelCtx.fillStyle = "#C84331";
         reelCtx.beginPath();
         if (reelCtx.roundRect) reelCtx.roundRect(segStartX, barY, segW * fillRatio, 3, 1.5);
         else reelCtx.rect(segStartX, barY, segW * fillRatio, 3);

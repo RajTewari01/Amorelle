@@ -628,12 +628,12 @@ input[type="range"].bloom-slider {
   transform: translateY(-1px);
 }
 
-/* Reel Studio Modal (Japanese Minimalist Washi Light) */
+/* Reel Studio Modal (Japanese Sumi-Black Washi) */
 .reel-modal {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: #faf8f4;
+  background: #0b0b0d;
   display: none;
   flex-direction: column;
   align-items: center;
@@ -658,22 +658,22 @@ input[type="range"].bloom-slider {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.05rem;
   font-weight: 600;
-  color: #141413;
+  color: #f5f2eb;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .reel-modal .drawer-close {
-  background: #ffffff;
-  border-color: #d8d2c6;
-  color: #141413;
+  background: #151518;
+  border-color: #2a292e;
+  color: #f5f2eb;
 }
 
 .reel-modal .drawer-close:hover {
-  background: #f2efe8;
-  border-color: #b83b2a;
-  color: #b83b2a;
+  background: #1f1e23;
+  border-color: #c84331;
+  color: #df5d4a;
 }
 
 .rec-badge {
@@ -683,9 +683,9 @@ input[type="range"].bloom-slider {
   font-family: "SF Mono", Consolas, monospace;
   font-size: 0.72rem;
   font-weight: 600;
-  color: #b83b2a;
-  background: rgba(184, 59, 42, 0.08);
-  border: 1px solid rgba(184, 59, 42, 0.4);
+  color: #fca5a5;
+  background: rgba(200, 67, 49, 0.2);
+  border: 1px solid rgba(200, 67, 49, 0.55);
   padding: 3px 9px;
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
@@ -699,7 +699,7 @@ input[type="range"].bloom-slider {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #b83b2a;
+  background: #c84331;
   animation: recPulse 1s infinite;
 }
 
@@ -720,9 +720,9 @@ input[type="range"].bloom-slider {
   max-width: 92vw;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid #d8d2c6;
-  box-shadow: 0 18px 42px rgba(20, 20, 19, 0.12);
-  background: #faf8f4;
+  border: 1px solid rgba(245, 242, 235, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  background: #0b0b0d;
 }
 
 .reel-stage-wrap canvas,
@@ -742,38 +742,38 @@ input[type="range"].bloom-slider {
 }
 
 .reel-modal .ctrl-btn {
-  background: #ffffff;
-  border: 1px solid #d8d2c6;
-  color: #141413;
+  background: #151518;
+  border: 1px solid #2a292e;
+  color: #f5f2eb;
 }
 
 .reel-modal .ctrl-btn:hover {
-  background: #f2efe8;
-  border-color: #141413;
+  background: #1f1e23;
+  border-color: #f5f2eb;
 }
 
 .reel-modal .ctrl-btn.active {
-  background: #141413;
-  border-color: #141413;
-  color: #faf8f4;
+  background: #f5f2eb;
+  border-color: #f5f2eb;
+  color: #0b0b0d;
 }
 
 .reel-modal .ctrl-btn.reel-btn {
-  background: #b83b2a;
-  border: 1px solid #b83b2a;
+  background: #c84331;
+  border: 1px solid #c84331;
   color: #faf8f4;
-  box-shadow: 0 4px 12px rgba(184, 59, 42, 0.22);
+  box-shadow: 0 4px 14px rgba(200, 67, 49, 0.28);
 }
 
 .reel-modal .ctrl-btn.reel-btn:hover {
-  background: #9f3021;
-  border-color: #9f3021;
+  background: #b13726;
+  border-color: #b13726;
   color: #faf8f4;
 }
 
 .reel-status {
   font-size: 0.76rem;
-  color: #5e5b55;
+  color: #9c968b;
   text-align: center;
 }
 
