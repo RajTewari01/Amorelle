@@ -46,10 +46,23 @@ class _AmorelleHomeScreenState extends State<AmorelleHomeScreen> {
   bool _splashTimedOut = false;
   bool _splashExiting = false;
   late bool _splashMounted;
+  double _lastSafeTop = -1;
+  double _lastSafeBottom = -1;
 
   Timer? _minSplashTimer;
   Timer? _maxWaitTimer;
   Timer? _exitCleanupTimer;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final padding = MediaQuery.viewPaddingOf(context);
+    if (padding.top != _lastSafeTop || padding.bottom != _lastSafeBottom) {
+      _lastSafeTop = padding.top;
+      _lastSafeBottom = padding.bottom;
+      _web.updateSafeInsets(padding.top, padding.bottom);
+    }
+  }
 
   @override
   void initState() {

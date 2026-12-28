@@ -1,4 +1,6 @@
 :root {
+  --app-safe-top: env(safe-area-inset-top, 0px);
+  --app-safe-bottom: env(safe-area-inset-bottom, 0px);
   --bg: #050104;
   --accent: #f472b6;
   --accent-2: #fb7185;
@@ -62,45 +64,45 @@ body {
   color: #fecdd3;
 }
 
-/* Top-Left: Settings SVG Icon Button Only */
+/* Top-Left: Settings SVG Icon Only (no circular pill background) */
 .top-left-settings {
   position: fixed;
-  top: 20px;
+  top: calc(var(--app-safe-top, 0px) + 22px);
   left: 22px;
   z-index: 25;
 }
 
 .settings-icon-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
-  background: rgba(24, 24, 28, 0.54);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.44);
+  border: none;
+  box-shadow: none;
   text-decoration: none;
-  transition: background 0.22s ease, transform 0.26s ease, border-color 0.22s ease;
+  transition: transform 0.26s ease, opacity 0.22s ease;
 }
 
 .settings-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: var(--accent);
-  transform: rotate(22deg) scale(1.06);
+  background: transparent;
+  transform: rotate(22deg) scale(1.08);
+  opacity: 0.9;
 }
 
 .settings-icon-btn svg {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
 }
 
 /* Top-Right: Small Transparent Glass Box (Language -> Number -> Phrase) */
 .top-right-stats {
   position: fixed;
-  top: 20px;
+  top: calc(var(--app-safe-top, 0px) + 22px);
   right: 22px;
   z-index: 20;
   display: flex;
@@ -178,7 +180,7 @@ body {
 
 .bottom-stack {
   position: fixed;
-  bottom: 16px;
+  bottom: calc(var(--app-safe-bottom, 0px) + 16px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 25;
@@ -1569,7 +1571,7 @@ input[type="range"].bloom-slider {
   position: fixed;
   inset: 0;
   overflow-y: auto;
-  padding: 18px 16px 46px;
+  padding: calc(var(--app-safe-top, 0px) + 18px) 16px calc(var(--app-safe-bottom, 0px) + 46px);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI",
     sans-serif;
   background:
@@ -2230,20 +2232,24 @@ input[type="range"].bloom-slider {
 
 @media (max-width: 600px) {
   .top-left-settings {
-    top: 14px;
-    left: 14px;
+    top: calc(var(--app-safe-top, 0px) + 20px);
+    left: 16px;
   }
   .settings-icon-btn {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
+  }
+  .settings-icon-btn svg {
+    width: 27px;
+    height: 27px;
   }
   .top-right-stats {
-    top: 14px;
-    right: 14px;
-    max-width: calc(100vw - 72px);
+    top: calc(var(--app-safe-top, 0px) + 18px);
+    right: 16px;
+    max-width: calc(100vw - 80px);
   }
   .bottom-stack {
-    bottom: 12px;
+    bottom: calc(var(--app-safe-bottom, 0px) + 14px);
     gap: 6px;
   }
   .species-dock,

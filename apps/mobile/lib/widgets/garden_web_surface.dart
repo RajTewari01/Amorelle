@@ -5,6 +5,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// Abstraction around the hosted garden WebView for preloading and widget testing.
 abstract class GardenWebController {
   Widget buildView();
+  Future<void> updateSafeInsets(double top, double bottom);
   Future<bool> canGoBack();
   Future<void> goBack();
   Future<void> loadHome(String url);
@@ -41,10 +42,13 @@ class RealGardenWebController implements GardenWebController {
           },
           onPageStarted: (_) => onPageStarted(),
           onPageFinished: (url) async {
-            await _injectMobileDockClearance();
+            await _injectViewportAdaptation();
             onPageFinished(url);
           },
-          onUrlChange: (change) => onUrlChanged(change.url),
+          onUrlChange: (change) async {
+            await _injectViewportAdaptation();
+            onUrlChanged(change.url);
+          },
           onWebResourceError: (error) {
             if (error.isForMainFrame == true) {
               onMainFrameError();
@@ -66,17 +70,34 @@ class RealGardenWebController implements GardenWebController {
   }
 
   late final WebViewController _controller;
+  double _safeTop = 0;
+  double _safeBottom = 0;
 
-  Future<void> _injectMobileDockClearance() async {
+  @override
+  Future<void> updateSafeInsets(double top, double bottom) async {
+    _safeTop = top;
+    _safeBottom = bottom;
+    await _injectViewportAdaptation();
+  }
+
+  Future<void> _injectViewportAdaptation() async {
+    final topPx = _safeTop.toStringAsFixed(1);
+    final bottomPx = _safeBottom.toStringAsFixed(1);
     try {
       await _controller.runJavaScript('''
         (function() {
+          var root = document.documentElement;
+          if (root && root.style) {
+            root.style.setProperty('--app-safe-top', '${topPx}px');
+            root.style.setProperty('--app-safe-bottom', '${bottomPx}px');
+          }
           var id = 'amorelle-mobile-dock-safe';
-          if (document.getElementById(id) || !document.head) return;
-          var style = document.createElement('style');
-          style.id = id;
-          style.textContent = '@media (max-width: 767px) { .bottom-stack { left: 10px !important; right: 78px !important; transform: none !important; max-width: none !important; width: auto !important; } }';
-          document.head.appendChild(style);
+          if (!document.getElementById(id) && document.head) {
+            var style = document.createElement('style');
+            style.id = id;
+            style.textContent = '@media (max-width: 767px) { .bottom-stack { left: 10px !important; right: 78px !important; transform: none !important; max-width: none !important; width: auto !important; } }';
+            document.head.appendChild(style);
+          }
         })();
       ''');
     } catch (_) {

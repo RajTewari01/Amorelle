@@ -29,10 +29,18 @@ class _FakeGardenWebController implements GardenWebController {
   int goBackCount = 0;
   int reloadCount = 0;
   bool backEnabled = false;
+  double lastSafeTop = 0;
+  double lastSafeBottom = 0;
 
   void emitLoaded() {
     onProgress(1.0);
     onPageFinished(initialUrl);
+  }
+
+  @override
+  Future<void> updateSafeInsets(double top, double bottom) async {
+    lastSafeTop = top;
+    lastSafeBottom = bottom;
   }
 
   @override
@@ -132,29 +140,39 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: AmorelleHomeScreen(
-            showSplash: false,
-            webControllerFactory: ({
-              required String initialUrl,
-              required ValueChanged<double> onProgress,
-              required VoidCallback onPageStarted,
-              required ValueChanged<String> onPageFinished,
-              required ValueChanged<String?> onUrlChanged,
-              required VoidCallback onMainFrameError,
-            }) {
-              fakeWeb = _FakeGardenWebController(
-                initialUrl: initialUrl,
-                onProgress: onProgress,
-                onPageStarted: onPageStarted,
-                onPageFinished: onPageFinished,
-                onUrlChanged: onUrlChanged,
-                onMainFrameError: onMainFrameError,
-              );
-              return fakeWeb;
-            },
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              viewPadding: EdgeInsets.only(top: 44, bottom: 24),
+              padding: EdgeInsets.only(top: 44, bottom: 24),
+            ),
+            child: AmorelleHomeScreen(
+              showSplash: false,
+              webControllerFactory: ({
+                required String initialUrl,
+                required ValueChanged<double> onProgress,
+                required VoidCallback onPageStarted,
+                required ValueChanged<String> onPageFinished,
+                required ValueChanged<String?> onUrlChanged,
+                required VoidCallback onMainFrameError,
+              }) {
+                fakeWeb = _FakeGardenWebController(
+                  initialUrl: initialUrl,
+                  onProgress: onProgress,
+                  onPageStarted: onPageStarted,
+                  onPageFinished: onPageFinished,
+                  onUrlChanged: onUrlChanged,
+                  onMainFrameError: onMainFrameError,
+                );
+                return fakeWeb;
+              },
+            ),
           ),
         ),
       );
+
+      expect(fakeWeb.lastSafeTop, 44);
+      expect(fakeWeb.lastSafeBottom, 24);
 
       fakeWeb.emitLoaded();
       await tester.pumpAndSettle();
