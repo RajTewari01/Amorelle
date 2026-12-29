@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LoveGardenApp } from "@/components/LoveGardenApp";
 import { decodeGiftPayload } from "@/lib/giftCodec";
-import { extractSpeciesParam } from "@/lib/settingsPageHelpers";
+import { extractSpeciesFromParams } from "@/lib/settingsPageHelpers";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -31,6 +31,6 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 export default async function HomePage({ searchParams }: PageProps) {
   const params = await searchParams;
   const initialGift = decodeGiftPayload(params.g);
-  const initialSpeciesParam = await extractSpeciesParam(searchParams);
+  const initialSpeciesParam = extractSpeciesFromParams(params);
   return <LoveGardenApp initialGift={initialGift} initialSpeciesParam={initialSpeciesParam} />;
 }

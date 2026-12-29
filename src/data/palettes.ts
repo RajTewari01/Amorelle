@@ -200,6 +200,11 @@ export const PALETTE_SWATCH_STYLES: ReadonlyArray<{
   }
 ];
 
+export const PALETTE_SWATCH_BY_KEY: ReadonlyMap<
+  PaletteKey,
+  (typeof PALETTE_SWATCH_STYLES)[number]
+> = new Map(PALETTE_SWATCH_STYLES.map((item) => [item.key, item]));
+
 export const ATMOSPHERE_BACKGROUNDS: Record<
   AtmosphereKey,
   { readonly label: string; readonly bg: string }

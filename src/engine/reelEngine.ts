@@ -1,5 +1,6 @@
 import { LANGUAGES } from "@/data/languages";
 import type { GardenViewport } from "@/engine/gardenViewport";
+import { computeTimelineBarLayout, findIntervalIndex } from "@/lib/searchIndex";
 import type { GiftPayload, PaletteKey, ReelSceneSegment, SpeciesKey } from "@/types/garden";
 import { easeOutCubic, mulberry32 } from "@/utils/prng";
 
@@ -70,6 +71,8 @@ export class ReelEngine {
   private paperCanvas: HTMLCanvasElement | null = null;
   private marqueeStrip: HTMLCanvasElement | null = null;
   private marqueeWidth = 0;
+  private timelineBarLayout: ReturnType<typeof computeTimelineBarLayout> | null = null;
+  private timelineBarWidth = 0;
 
   private ensurePaperLayer(width: number, height: number): HTMLCanvasElement | null {
     if (
@@ -326,6 +329,8 @@ export class ReelEngine {
     this.paperCanvas = null;
     this.marqueeStrip = null;
     this.marqueeWidth = 0;
+    this.timelineBarLayout = null;
+    this.timelineBarWidth = 0;
     if (this.blobUrl) {
       URL.revokeObjectURL(this.blobUrl);
       this.blobUrl = null;
@@ -350,13 +355,7 @@ export class ReelEngine {
       callbacks.onRecordingChange(true, formatReelTimer(tSec));
     }
 
-    let idx = REEL_TIMELINE.length - 1;
-    for (let i = 0; i < REEL_TIMELINE.length; i++) {
-      if (tSec >= REEL_TIMELINE[i].start && tSec < REEL_TIMELINE[i].end) {
-        idx = i;
-        break;
-      }
-    }
+    const idx = findIntervalIndex(REEL_TIMELINE, tSec);
 
     const seg = REEL_TIMELINE[idx];
     const localT = (tSec - seg.start) / Math.max(0.01, seg.end - seg.start);
@@ -560,21 +559,25 @@ export class ReelEngine {
       reelCtx.restore();
     }
 
-    // 6. Clean 7-Chapter Instagram Washi Progress Hairline
+    // 6. Clean 7-Chapter Instagram Washi Progress Hairline (precomputed O(n) layout, zero O(n^2) loops)
     const barY = H - 46;
     const barLeft = marginX;
     const barRight = W - marginX;
-    const gap = 6;
-    const totalSegW = barRight - barLeft - gap * (REEL_TIMELINE.length - 1);
+    if (!this.timelineBarLayout || this.timelineBarWidth !== W) {
+      this.timelineBarLayout = computeTimelineBarLayout(
+        REEL_TIMELINE,
+        REEL_DURATION,
+        barLeft,
+        barRight,
+        6
+      );
+      this.timelineBarWidth = W;
+    }
 
-    REEL_TIMELINE.forEach((seg, idx) => {
-      const durFrac = (seg.end - seg.start) / REEL_DURATION;
-      const segW = totalSegW * durFrac;
-      let segStartX = barLeft;
-      for (let j = 0; j < idx; j++) {
-        segStartX +=
-          totalSegW * ((REEL_TIMELINE[j].end - REEL_TIMELINE[j].start) / REEL_DURATION) + gap;
-      }
+    for (let idx = 0; idx < this.timelineBarLayout.length; idx++) {
+      const seg = this.timelineBarLayout[idx];
+      const segW = seg.width;
+      const segStartX = seg.startX;
 
       reelCtx.fillStyle = "#242327";
       reelCtx.beginPath();
@@ -591,6 +594,6 @@ export class ReelEngine {
         else reelCtx.rect(segStartX, barY, segW * fillRatio, 3);
         reelCtx.fill();
       }
-    });
+    }
   }
 }

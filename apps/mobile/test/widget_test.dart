@@ -138,6 +138,11 @@ void main() {
     (WidgetTester tester) async {
       late _FakeGardenWebController fakeWeb;
 
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.pumpWidget(
         MaterialApp(
           home: MediaQuery(
@@ -179,7 +184,7 @@ void main() {
 
       // Simulate Next.js SPA route transition via onUrlChanged
       fakeWeb.backEnabled = true;
-      fakeWeb.onUrlChanged('https://loveapp-weld.vercel.app/settings');
+      fakeWeb.onUrlChanged('https://amorelle-app.vercel.app/settings');
       await tester.pump();
 
       // Collapsed rounded square initially (52x52) above bottom HUD

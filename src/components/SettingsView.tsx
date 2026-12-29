@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { SettingsShell } from "@/components/settings/SettingsShell";
-import { ATMOSPHERE_BACKGROUNDS, PALETTE_SWATCH_STYLES } from "@/data/palettes";
+import { ATMOSPHERE_BACKGROUNDS, PALETTE_SWATCH_BY_KEY } from "@/data/palettes";
 import {
   DEFAULT_GARDEN_SETTINGS,
   getServerSettingsSnapshot,
@@ -38,7 +38,7 @@ export function SettingsView({
   const languagesHref = buildSettingsHref("/settings/languages", giftToken, species ?? settings.species);
 
   const activeThemeLabel = settings.palette
-    ? PALETTE_SWATCH_STYLES.find((s) => s.key === settings.palette)?.label ?? "Rose"
+    ? PALETTE_SWATCH_BY_KEY.get(settings.palette)?.label ?? "Rose"
     : "Auto";
   const bgDisplayLabel = settings.customBg
     ? "Custom"

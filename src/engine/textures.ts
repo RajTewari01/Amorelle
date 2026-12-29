@@ -12,7 +12,28 @@ export interface TextureWithCount {
 
 const PETAL_TEX_CACHE = new Map<string, TextureWithCount>();
 const DISC_TEX_CACHE = new Map<string, TextureWithCount>();
+const PHRASE_WIDTH_CACHE = new Map<string, Float64Array>();
 const MAX_PETAL_TEX_CACHE = 42;
+
+function getPhraseWidthTable(
+  ctx: CanvasRenderingContext2D,
+  fontStr: string,
+  suffix: string
+): Float64Array {
+  const key = `${fontStr}|${suffix}`;
+  const cached = PHRASE_WIDTH_CACHE.get(key);
+  if (cached) return cached;
+
+  const widths = new Float64Array(LANGUAGES.length);
+  ctx.save();
+  ctx.font = fontStr;
+  for (let i = 0; i < LANGUAGES.length; i++) {
+    widths[i] = ctx.measureText(`${LANGUAGES[i][1]}${suffix}`).width;
+  }
+  ctx.restore();
+  PHRASE_WIDTH_CACHE.set(key, widths);
+  return widths;
+}
 
 export function createPetalTextureSet(
   palette: PaletteConfig,
@@ -101,11 +122,16 @@ export function createPetalTextureSet(
     bctx.textBaseline = "middle";
 
     let langCursor = (variantIndex * 23) % LANGUAGES.length;
+    const baseFontStr = `600 ${fontSizeBase}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif`;
+    const altFontStr = `600 ${fontSizeBase + 1.5}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif`;
+    const baseWidths = getPhraseWidthTable(ctx, baseFontStr, "  ·  ");
+    const altWidths = getPhraseWidthTable(ctx, altFontStr, "  ·  ");
 
     for (let c = 0; c < numCols; c++) {
       const x = (c + 0.5) * colStep;
-      const fontSize = fontSizeBase + (c % 3 === 0 ? 1.5 : 0);
-      const fontStr = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif`;
+      const isAlt = c % 3 === 0;
+      const fontStr = isAlt ? altFontStr : baseFontStr;
+      const widthTable = isAlt ? altWidths : baseWidths;
 
       ctx.save();
       ctx.translate(x, size - 8);
@@ -122,9 +148,9 @@ export function createPetalTextureSet(
 
       while (cursorY < size - 14) {
         const phrase = LANGUAGES[langCursor][1];
-        langCursor = (langCursor + 1) % LANGUAGES.length;
         const token = `${phrase}  ·  `;
-        const w = ctx.measureText(token).width;
+        const w = widthTable[langCursor];
+        langCursor = (langCursor + 1) % LANGUAGES.length;
 
         const t = Math.max(0, Math.min(1, cursorY / size));
         const alpha = 0.34 + 0.64 * Math.pow(t, 0.52);
@@ -248,17 +274,24 @@ export function createSunflowerDiscTexture(showWords = true): TextureWithCount {
 
   if (showWords) {
     let langIdx = 0;
+    const innerDiscFont = '600 8.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const outerDiscFont = '600 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const innerWidths = getPhraseWidthTable(ctx, innerDiscFont, " · ");
+    const outerWidths = getPhraseWidthTable(ctx, outerDiscFont, " · ");
+
     for (let r = 20; r < size * 0.485; r += 15) {
-      const fontSize = r < 95 ? 8.5 : 10;
-      ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      const isInner = r < 95;
+      ctx.font = isInner ? innerDiscFont : outerDiscFont;
       bctx.font = ctx.font;
+      const widthTable = isInner ? innerWidths : outerWidths;
 
       let angle = (r * 0.13) % (Math.PI * 2);
       const startAngle = angle;
       while (angle - startAngle < Math.PI * 2 - 0.12) {
-        const phrase = LANGUAGES[langIdx % LANGUAGES.length][1];
+        const entryIdx = langIdx % LANGUAGES.length;
+        const phrase = LANGUAGES[entryIdx][1];
         langIdx++;
-        const w = ctx.measureText(`${phrase} · `).width;
+        const w = widthTable[entryIdx];
         const dAngle = w / r;
         if (angle - startAngle + dAngle > Math.PI * 2) break;
 
@@ -353,6 +386,7 @@ export function createGreenTexture(showWords = true): TextureWithCount {
     bctx.textBaseline = "middle";
 
     let idx = 0;
+    const stemWidths = getPhraseWidthTable(ctx, fontStr, " · ");
     for (let c = 0; c < cols; c++) {
       const x = (c + 0.5) * step;
       ctx.save();
@@ -365,9 +399,10 @@ export function createGreenTexture(showWords = true): TextureWithCount {
 
       let y = 0;
       while (y < size) {
-        const token = `${LANGUAGES[idx % LANGUAGES.length][1]} · `;
+        const entryIdx = idx % LANGUAGES.length;
+        const token = `${LANGUAGES[entryIdx][1]} · `;
         idx++;
-        const w = ctx.measureText(token).width;
+        const w = stemWidths[entryIdx];
 
         ctx.fillStyle = c % 2 === 0 ? "#4ade80" : "#86efac";
         ctx.globalAlpha = 0.76;

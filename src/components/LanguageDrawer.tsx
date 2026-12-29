@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { LANGUAGES } from "@/data/languages";
+import { LANGUAGE_SEARCH_INDEX } from "@/data/languages";
 
 interface LanguageDrawerProps {
   readonly open: boolean;
@@ -12,14 +12,7 @@ interface LanguageDrawerProps {
 export function LanguageDrawer({ open, onClose, onSelectLanguage }: LanguageDrawerProps) {
   const [query, setQuery] = useState("");
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return LANGUAGES;
-    return LANGUAGES.filter(
-      ([lang, phrase]) =>
-        lang.toLowerCase().includes(q) || phrase.toLowerCase().includes(q)
-    );
-  }, [query]);
+  const filtered = useMemo(() => LANGUAGE_SEARCH_INDEX.query(query), [query]);
 
   return (
     <aside className={`lang-drawer${open ? " open" : ""}`} aria-hidden={!open}>

@@ -8,7 +8,7 @@ import '../widgets/apple_floating_dock.dart';
 import '../widgets/garden_web_surface.dart';
 import 'launch_screen.dart';
 
-const String kAmorelleWebUrl = 'https://loveapp-weld.vercel.app/';
+const String kAmorelleWebUrl = 'https://amorelle-app.vercel.app/';
 
 class AmorelleHomeScreen extends StatefulWidget {
   const AmorelleHomeScreen({

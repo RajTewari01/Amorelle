@@ -1,4 +1,4 @@
-import { LANGUAGES } from "@/data/languages";
+import { LANGUAGE_BY_NAME } from "@/data/languages";
 import { PALETTES } from "@/data/palettes";
 import type { AtmosphereKey, GardenSettings, PaletteKey, SpeciesKey } from "@/types/garden";
 
@@ -20,8 +20,6 @@ export const DEFAULT_GARDEN_SETTINGS: GardenSettings = {
 
 const VALID_CUSTOM_BG_RE =
   /^(?:#[0-9a-fA-F]{6}|(?:radial-gradient|linear-gradient)\([a-zA-Z0-9#%,.\s-]{4,140}\))$/;
-
-const VALID_LANGUAGES: ReadonlySet<string> = new Set(LANGUAGES.map(([lang]) => lang));
 
 const VALID_ATMOSPHERES: ReadonlySet<string> = new Set<AtmosphereKey>([
   "obsidian",
@@ -69,7 +67,7 @@ export function parseGardenSettings(raw: unknown): GardenSettings {
       : null;
 
   const featuredLanguage =
-    typeof obj.featuredLanguage === "string" && VALID_LANGUAGES.has(obj.featuredLanguage)
+    typeof obj.featuredLanguage === "string" && LANGUAGE_BY_NAME.has(obj.featuredLanguage)
       ? obj.featuredLanguage
       : null;
 

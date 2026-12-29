@@ -1,3 +1,4 @@
+import { SortedSearchIndex } from "@/lib/searchIndex";
 import type { LanguageEntry } from "@/types/garden";
 
 export const LANGUAGES: readonly LanguageEntry[] = [
@@ -122,3 +123,13 @@ export const LANGUAGES: readonly LanguageEntry[] = [
   ["Inuktitut", "Nagligivagit"],
   ["Haitian Creole", "Mwen renmen ou"]
 ] as const;
+
+export const LANGUAGE_BY_NAME: ReadonlyMap<string, LanguageEntry> = new Map(
+  LANGUAGES.map((entry) => [entry[0], entry])
+);
+
+export const LANGUAGE_SEARCH_INDEX = new SortedSearchIndex<LanguageEntry>(
+  LANGUAGES,
+  ([lang]) => lang,
+  ([, phrase]) => phrase
+);

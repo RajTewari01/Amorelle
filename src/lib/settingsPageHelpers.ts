@@ -29,12 +29,17 @@ export async function extractGiftToken(
   return typeof gRaw === "string" && gRaw.length > 0 ? gRaw : null;
 }
 
-export async function extractSpeciesParam(
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-): Promise<SpeciesKey | null> {
-  const params = await searchParams;
+export function extractSpeciesFromParams(
+  params: Record<string, string | string[] | undefined>
+): SpeciesKey | null {
   const spRaw = Array.isArray(params.sp) ? params.sp[0] : params.sp;
   return typeof spRaw === "string" && VALID_SPECIES.has(spRaw)
     ? (spRaw as SpeciesKey)
     : null;
+}
+
+export async function extractSpeciesParam(
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+): Promise<SpeciesKey | null> {
+  return extractSpeciesFromParams(await searchParams);
 }

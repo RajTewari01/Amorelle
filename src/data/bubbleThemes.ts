@@ -40,6 +40,10 @@ export const BUBBLE_THEMES: readonly BubbleThemeMeta[] = [
   }
 ];
 
+export const BUBBLE_THEME_BY_KEY: ReadonlyMap<BubbleThemeKey, BubbleThemeMeta> = new Map(
+  BUBBLE_THEMES.map((item) => [item.key, item])
+);
+
 export function getBubbleThemeMeta(key: BubbleThemeKey | undefined): BubbleThemeMeta {
-  return BUBBLE_THEMES.find((item) => item.key === key) ?? BUBBLE_THEMES[0];
+  return (key ? BUBBLE_THEME_BY_KEY.get(key) : undefined) ?? BUBBLE_THEMES[0];
 }

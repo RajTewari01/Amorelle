@@ -6,7 +6,7 @@ import { GiftMessageBubble } from "@/components/GiftMessageBubble";
 import { GiftModal } from "@/components/GiftModal";
 import { LanguageDrawer } from "@/components/LanguageDrawer";
 import { ReelStudioModal } from "@/components/ReelStudioModal";
-import { LANGUAGES } from "@/data/languages";
+import { LANGUAGES, LANGUAGE_BY_NAME } from "@/data/languages";
 import { PALETTES } from "@/data/palettes";
 import { SPECIES_META, SPECIES_ORDER } from "@/data/speciesMeta";
 import { GardenViewport } from "@/engine/gardenViewport";
@@ -19,6 +19,7 @@ import {
   saveGardenSettings,
   subscribeGardenSettings
 } from "@/lib/gardenSettings";
+import { findNearestCenterSegment } from "@/lib/searchIndex";
 import { buildSettingsHref } from "@/lib/settingsPageHelpers";
 import type { GiftPayload, PaletteKey, SpeciesKey } from "@/types/garden";
 
@@ -57,6 +58,12 @@ export function LoveGardenApp({
   const holdTimerRef = useRef<number | null>(null);
   const dragLastSpeciesRef = useRef<SpeciesKey>(initialSpecies);
   const suppressClickRef = useRef(false);
+  const slideMetricsRef = useRef<{
+    dockLeft: number;
+    scrollLeft: number;
+    tabs: Array<{ sp: SpeciesKey; left: number; width: number; center: number }>;
+    centers: number[];
+  } | null>(null);
 
   const [speciesSliding, setSpeciesSliding] = useState(false);
 
@@ -266,51 +273,56 @@ export function LoveGardenApp({
     [moveSpeciesIndicator]
   );
 
+  const captureSlideMetrics = useCallback(() => {
+    const dock = speciesDockRef.current;
+    if (!dock) return;
+    const dockRect = dock.getBoundingClientRect();
+    const tabs: Array<{ sp: SpeciesKey; left: number; width: number; center: number }> = [];
+    const centers: number[] = [];
+    for (const sp of SPECIES_ORDER) {
+      const btn = speciesBtnsRef.current[sp];
+      if (!btn) continue;
+      const center = btn.offsetLeft + btn.offsetWidth * 0.5;
+      tabs.push({ sp, left: btn.offsetLeft, width: btn.offsetWidth, center });
+      centers.push(center);
+    }
+    slideMetricsRef.current = {
+      dockLeft: dockRect.left,
+      scrollLeft: dock.scrollLeft,
+      tabs,
+      centers
+    };
+  }, []);
+
   const trackSpeciesSlideAtX = useCallback(
     (clientX: number) => {
-      const dock = speciesDockRef.current;
       const ind = indicatorRef.current;
-      if (!dock || !ind) return;
-
-      const dockRect = dock.getBoundingClientRect();
-      const buttons = SPECIES_ORDER.map((sp) => ({
-        sp,
-        btn: speciesBtnsRef.current[sp]
-      })).filter((entry): entry is { sp: SpeciesKey; btn: HTMLButtonElement } => Boolean(entry.btn));
-      if (buttons.length === 0) return;
-
-      const relX = clientX - dockRect.left + dock.scrollLeft;
-
-      // Find closest hovered tab center & interpolate lens between adjacent tabs
-      const centers = buttons.map(({ btn }) => btn.offsetLeft + btn.offsetWidth * 0.5);
-      const clampedX = Math.max(centers[0], Math.min(centers[centers.length - 1], relX));
-
-      let segIndex = 0;
-      for (let i = 0; i < centers.length - 1; i++) {
-        if (clampedX >= centers[i]) {
-          segIndex = i;
-        }
+      if (!slideMetricsRef.current) {
+        captureSlideMetrics();
       }
-      const nextIndex = Math.min(buttons.length - 1, segIndex + 1);
-      const span = centers[nextIndex] - centers[segIndex];
-      const t = span > 0 ? Math.max(0, Math.min(1, (clampedX - centers[segIndex]) / span)) : 0;
+      const metrics = slideMetricsRef.current;
+      if (!ind || !metrics || metrics.tabs.length === 0) return;
 
-      const b0 = buttons[segIndex].btn;
-      const b1 = buttons[nextIndex].btn;
-      const interpLeft = b0.offsetLeft + (b1.offsetLeft - b0.offsetLeft) * t;
-      const interpWidth = b0.offsetWidth + (b1.offsetWidth - b0.offsetWidth) * t;
+      const relX = clientX - metrics.dockLeft + metrics.scrollLeft;
+      const clampedX = Math.max(
+        metrics.centers[0],
+        Math.min(metrics.centers[metrics.centers.length - 1], relX)
+      );
+
+      // O(log n) binary search across cached tab centers (zero DOM reflow per frame)
+      const { segIndex, nextIndex, t } = findNearestCenterSegment(metrics.centers, clampedX);
+      const b0 = metrics.tabs[segIndex];
+      const b1 = metrics.tabs[nextIndex];
+      const interpLeft = b0.left + (b1.left - b0.left) * t;
+      const interpWidth = b0.width + (b1.width - b0.width) * t;
 
       ind.classList.add("no-anim");
       ind.style.width = `${interpWidth}px`;
       ind.style.transform = `translate3d(${interpLeft}px, 0, 0)`;
 
-      const hoveredEntry =
-        buttons.find(
-          ({ btn }) => clampedX >= btn.offsetLeft && clampedX <= btn.offsetLeft + btn.offsetWidth
-        ) ?? buttons[t >= 0.5 ? nextIndex : segIndex];
-
-      if (hoveredEntry.sp !== dragLastSpeciesRef.current) {
-        dragLastSpeciesRef.current = hoveredEntry.sp;
+      const activeTab = t >= 0.5 ? b1 : b0;
+      if (activeTab.sp !== dragLastSpeciesRef.current) {
+        dragLastSpeciesRef.current = activeTab.sp;
         if (typeof navigator !== "undefined" && "vibrate" in navigator) {
           try {
             navigator.vibrate(6);
@@ -318,10 +330,10 @@ export function LoveGardenApp({
             // Ignore unsupported haptic environments.
           }
         }
-        handleSelectSpecies(hoveredEntry.sp, true);
+        handleSelectSpecies(activeTab.sp, true);
       }
     },
-    [handleSelectSpecies]
+    [captureSlideMetrics, handleSelectSpecies]
   );
 
   const handleDockPointerDown = (e: React.PointerEvent<HTMLElement>) => {
@@ -329,6 +341,7 @@ export function LoveGardenApp({
     suppressClickRef.current = false;
     slideStartXRef.current = e.clientX;
     dragLastSpeciesRef.current = speciesRef.current;
+    captureSlideMetrics();
 
     if (holdTimerRef.current !== null) {
       window.clearTimeout(holdTimerRef.current);
@@ -483,7 +496,7 @@ export function LoveGardenApp({
   };
 
   const pinnedEntry = settings.featuredLanguage
-    ? LANGUAGES.find(([l]) => l === settings.featuredLanguage) ?? null
+    ? LANGUAGE_BY_NAME.get(settings.featuredLanguage) ?? null
     : null;
   const currentLang = manualToast ??
     (pinnedEntry

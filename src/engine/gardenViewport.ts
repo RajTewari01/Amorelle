@@ -403,12 +403,8 @@ export class GardenViewport {
   }
 
   buildFlower(speciesKey: SpeciesKey, paletteKey: PaletteKey): void {
-    while (this.bloomHead.children.length > 0) {
-      this.bloomHead.remove(this.bloomHead.children[0]);
-    }
-    while (this.soloStemGroup.children.length > 0) {
-      this.soloStemGroup.remove(this.soloStemGroup.children[0]);
-    }
+    this.bloomHead.clear();
+    this.soloStemGroup.clear();
     this.tracker.disposeFlower();
 
     this.currentSpecies = speciesKey;

@@ -56,9 +56,13 @@ class RealGardenWebController implements GardenWebController {
           },
           onNavigationRequest: (request) {
             final uri = Uri.tryParse(request.url);
+            const allowedHosts = {
+              'amorelle-app.vercel.app',
+              'loveapp-weld.vercel.app',
+            };
             if (uri != null &&
                 (uri.scheme == 'http' || uri.scheme == 'https') &&
-                uri.host != 'loveapp-weld.vercel.app') {
+                !allowedHosts.contains(uri.host)) {
               launchUrl(uri, mode: LaunchMode.externalApplication);
               return NavigationDecision.prevent;
             }

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { SettingsShell } from "@/components/settings/SettingsShell";
-import { LANGUAGES } from "@/data/languages";
+import { LANGUAGE_SEARCH_INDEX, LANGUAGES } from "@/data/languages";
 import {
   getServerSettingsSnapshot,
   getSettingsSnapshot,
@@ -30,14 +30,7 @@ export function LanguagesSettingsView({
   );
 
   const [query, setQuery] = useState("");
-  const filteredLanguages = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return LANGUAGES;
-    return LANGUAGES.filter(
-      ([lang, phrase]) =>
-        lang.toLowerCase().includes(q) || phrase.toLowerCase().includes(q)
-    );
-  }, [query]);
+  const filteredLanguages = useMemo(() => LANGUAGE_SEARCH_INDEX.query(query), [query]);
 
   const backHref = buildSettingsHref("/settings", giftToken, species);
 
