@@ -51,10 +51,10 @@
     <text x="22" y="100" font-family="'SF Mono', Consolas, monospace" font-size="10" fill="#141413">Hold-to-Slide Liquid Pill</text>
 
     <rect x="12" y="118" width="194" height="28" rx="4" fill="#FAF8F4" stroke="#E2DDD3" />
-    <text x="22" y="136" font-family="'SF Mono', Consolas, monospace" font-size="10" fill="#141413">/settings Cupertino Atelier</text>
+    <text x="22" y="136" font-family="'SF Mono', Consolas, monospace" font-size="10" fill="#141413">/settings · APK + Portfolio</text>
 
     <rect x="12" y="154" width="194" height="24" rx="4" fill="#F7F5F0" stroke="#E2DDD3" />
-    <text x="109" y="170" text-anchor="middle" font-family="'SF Mono', Consolas, monospace" font-size="9.5" fill="#5E5B55">No-BG SVG · Edge-to-Edge CSS</text>
+    <text x="109" y="170" text-anchor="middle" font-family="'SF Mono', Consolas, monospace" font-size="9.5" fill="#5E5B55">/owner-description · Raw APK</text>
 
     <text x="14" y="196" font-family="'SF Mono', Consolas, monospace" font-size="9.5" fill="#78736A">amorelle-app.vercel.app</text>
   </g>

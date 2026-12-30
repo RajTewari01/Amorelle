@@ -8,6 +8,8 @@ interface SettingsShellProps {
   readonly backHref: string;
   readonly backLabel: string;
   readonly scriptClassName?: string;
+  readonly pageClassName?: string;
+  readonly shellClassName?: string;
   readonly showFooter?: boolean;
   readonly children: ReactNode;
 }
@@ -17,12 +19,14 @@ export function SettingsShell({
   backHref,
   backLabel,
   scriptClassName = "",
+  pageClassName = "",
+  shellClassName = "",
   showFooter = false,
   children
 }: SettingsShellProps) {
   return (
-    <main className="cu-settings-page">
-      <div className="cu-shell">
+    <main className={`cu-settings-page ${pageClassName}`.trim()}>
+      <div className={`cu-shell ${shellClassName}`.trim()}>
         <header className="cu-topbar">
           <Link href={backHref} className="cu-back-btn" aria-label={backLabel}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">

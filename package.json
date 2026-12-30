@@ -10,7 +10,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
-    "test": "npm run build:wasm && tsx --test tests/giftCodec.test.ts tests/wasmKernel.test.ts tests/reelConfig.test.ts tests/searchIndex.test.ts"
+    "test": "npm run build:wasm && tsx --test tests/giftCodec.test.ts tests/wasmKernel.test.ts tests/reelConfig.test.ts tests/searchIndex.test.ts tests/ownerPortfolio.test.ts"
   },
   "dependencies": {
     "next": "^16.5.3",

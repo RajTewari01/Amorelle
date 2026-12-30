@@ -1678,10 +1678,11 @@ input[type="range"].bloom-slider {
   margin: 0;
   text-align: center;
   font-family: var(--font-pacifico), "Brush Script MT", cursive;
-  font-size: 1.72rem;
+  font-size: clamp(1.36rem, 4.8vw, 1.72rem);
   font-weight: 400;
   color: #141a17;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .cu-topbar-spacer {
@@ -2276,6 +2277,714 @@ input[type="range"].bloom-slider {
   font-weight: 500;
   letter-spacing: 0.01em;
   box-shadow: 0 8px 22px rgba(25, 16, 20, 0.16);
+}
+
+/* App APK Badge & Authentic Japanese Washi Portfolio (/settings/owner-description) */
+.cu-icon-tile-emerald {
+  background: #eaf6ef;
+  color: #126b42;
+}
+
+.cu-apk-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #141413;
+  color: #faf8f4;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 0 3px 10px rgba(20, 20, 19, 0.22);
+}
+
+.cu-washi-owner-page {
+  background-color: #f6f1e7;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(184, 59, 42, 0.06), transparent 44%),
+    radial-gradient(circle at 88% 82%, rgba(44, 62, 53, 0.06), transparent 46%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 108, 92, 0.035) 0 1px,
+      transparent 1px 28px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(120, 108, 92, 0.035) 0 1px,
+      transparent 1px 28px
+    );
+  color: #161412;
+}
+
+.cu-washi-shell {
+  width: min(500px, 100%);
+  gap: 13px;
+}
+
+.cu-washi-owner-page .cu-script-title {
+  color: #181512;
+}
+
+.cu-washi-owner-page .cu-back-btn {
+  color: #181512;
+}
+
+/* Ma (間) Architectural Hairline Divider */
+.cu-washi-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 2px 2px;
+}
+
+.cu-washi-kanji-idx {
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #b83b2a;
+}
+
+.cu-washi-divider-text {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #4f4940;
+  white-space: nowrap;
+}
+
+.cu-washi-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #d7cec0 0%, rgba(215, 206, 192, 0.25) 100%);
+}
+
+.cu-washi-diamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: #b83b2a;
+  flex-shrink: 0;
+}
+
+/* Tokonoma Kakejiku Scroll Hero */
+.cu-washi-scroll {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  padding: 22px 18px 18px;
+  background:
+    radial-gradient(circle at 86% 14%, rgba(184, 59, 42, 0.22), transparent 52%),
+    linear-gradient(155deg, #161412 0%, #1d1815 62%, #131110 100%);
+  border: 1px solid #3c342d;
+  color: #f7f3ea;
+  box-shadow: 0 18px 40px rgba(22, 18, 14, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cu-washi-scroll-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cu-washi-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: rgba(218, 186, 134, 0.52);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.cu-washi-corner-tl {
+  top: 8px;
+  left: 8px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.cu-washi-corner-tr {
+  top: 8px;
+  right: 8px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.cu-washi-corner-bl {
+  bottom: 8px;
+  left: 8px;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.cu-washi-corner-br {
+  bottom: 8px;
+  right: 8px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.cu-washi-scroll-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cu-washi-scroll-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cu-washi-eyebrow {
+  margin: 0 0 6px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #e89b8e;
+}
+
+.cu-washi-name {
+  margin: 0;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 1.62rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #faf7f0;
+  line-height: 1.15;
+}
+
+.cu-washi-jp-sub {
+  margin: 4px 0 0;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: #d6cbb9;
+}
+
+.cu-washi-tagline {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba(247, 243, 234, 0.88);
+}
+
+.cu-washi-edu {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(214, 203, 185, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #dfd6c7;
+}
+
+.cu-washi-edu-meta {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.67rem;
+  color: #cbbba4;
+}
+
+.cu-washi-tategaki-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(214, 203, 185, 0.16);
+  flex-shrink: 0;
+}
+
+.cu-washi-hanko {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background: #b83b2a;
+  color: #faf7f0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 16px rgba(184, 59, 42, 0.42);
+}
+
+.cu-washi-tategaki {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: rgba(232, 222, 204, 0.78);
+}
+
+.cu-washi-scroll-links {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cu-washi-ink-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: rgba(250, 247, 240, 0.08);
+  border: 1px solid rgba(214, 203, 185, 0.24);
+  color: #faf7f0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.cu-washi-ink-pill:hover {
+  background: rgba(184, 59, 42, 0.34);
+  border-color: #e27464;
+  transform: translateY(-1px);
+}
+
+.cu-washi-pill-jp {
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.66rem;
+  color: #e89b8e;
+}
+
+/* Shoji & Kozo Paper Cards */
+.cu-washi-card {
+  background: rgba(252, 250, 245, 0.96);
+  border: 1px solid #dcd3c4;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(42, 34, 24, 0.055);
+}
+
+.cu-washi-apk-panel {
+  overflow: hidden;
+  border-left: 3px solid #b83b2a;
+}
+
+.cu-washi-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  text-decoration: none;
+  color: #181512;
+  transition: background 0.15s ease;
+}
+
+.cu-washi-row + .cu-washi-row {
+  border-top: 1px solid #ece5d8;
+}
+
+.cu-washi-row:hover {
+  background: #f4eee2;
+}
+
+.cu-washi-tile {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: #efe9dc;
+  border: 1px solid #ddd3c2;
+  color: #29241f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.cu-washi-tile svg {
+  width: 17px;
+  height: 17px;
+}
+
+.cu-washi-tile-vermilion {
+  background: #b83b2a;
+  border-color: #9e2d1e;
+  color: #faf7f0;
+}
+
+.cu-washi-row-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cu-washi-row-copy strong {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #181512;
+}
+
+.cu-washi-row-copy small {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  color: #696054;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cu-washi-seal-btn {
+  padding: 5px 11px;
+  border-radius: 4px;
+  background: #b83b2a;
+  color: #faf7f0;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.cu-washi-meta-arrow {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #877d6e;
+  flex-shrink: 0;
+}
+
+/* Shoji Links Grid */
+.cu-washi-link-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cu-washi-link-tile {
+  padding: 10px 11px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: #181512;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.cu-washi-link-tile:hover {
+  transform: translateY(-1px);
+  border-color: #b83b2a;
+  background: #faf6ee;
+}
+
+.cu-washi-link-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cu-washi-link-jp {
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.62rem;
+  color: #b83b2a;
+  letter-spacing: 0.08em;
+}
+
+.cu-washi-link-copy strong {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #181512;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cu-washi-link-copy small {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.64rem;
+  color: #6d6458;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Selected Washi Portfolio Cards */
+.cu-washi-portfolio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cu-washi-project {
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 2.5px solid #2c2723;
+  transition: border-color 0.16s ease;
+}
+
+.cu-washi-project:hover {
+  border-left-color: #b83b2a;
+}
+
+.cu-washi-project-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cu-washi-project-idwrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cu-washi-num-stamp {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  border: 1.5px solid #b83b2a;
+  color: #b83b2a;
+  background: rgba(184, 59, 42, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.cu-washi-project-idx {
+  display: block;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #847a6c;
+}
+
+.cu-washi-project-title {
+  margin: 0;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: #181512;
+  line-height: 1.2;
+}
+
+.cu-washi-period-tag {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #f1ebe0;
+  border: 1px solid #dfd6c7;
+  color: #5b5246;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cu-washi-project-role {
+  margin: 0;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #b83b2a;
+}
+
+.cu-washi-metric-strip {
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: #f5f0e5;
+  border: 1px solid #e3dacb;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #2f2a24;
+}
+
+.cu-washi-project-desc {
+  margin: 0;
+  font-size: 0.77rem;
+  line-height: 1.5;
+  color: #3f3932;
+}
+
+.cu-washi-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cu-washi-chip {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #f3ede2;
+  border: 1px solid #e1d8c7;
+  color: #2b2620;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.cu-washi-project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.cu-washi-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 4px;
+  background: #181512;
+  color: #faf7f0;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.cu-washi-action-btn:hover {
+  background: #b83b2a;
+  transform: translateY(-1px);
+}
+
+.cu-washi-action-btn.is-vermilion {
+  background: #b83b2a;
+}
+
+.cu-washi-action-btn.is-vermilion:hover {
+  background: #922c1f;
+}
+
+.cu-washi-action-btn.is-subtle {
+  background: #f2ece0;
+  color: #26211c;
+  border: 1px solid #d9cfbf;
+}
+
+.cu-washi-action-btn.is-subtle:hover {
+  background: #181512;
+  color: #faf7f0;
+  border-color: #181512;
+}
+
+.cu-washi-archive-strip {
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cu-washi-archive-title {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #5c5347;
+}
+
+/* Technical Stack & Credentials */
+.cu-washi-stack-panel {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.cu-washi-skill-block + .cu-washi-skill-block {
+  padding-top: 10px;
+  border-top: 1px dashed #dfd6c7;
+}
+
+.cu-washi-skill-label {
+  margin-bottom: 6px;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #181512;
+}
+
+.cu-washi-cred-panel {
+  overflow: hidden;
+}
+
+.cu-washi-cred-item {
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cu-washi-cred-item + .cu-washi-cred-item {
+  border-top: 1px solid #ece5d8;
+}
+
+.cu-washi-cred-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cu-washi-cred-top strong {
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: #181512;
+  line-height: 1.35;
+}
+
+.cu-washi-cred-desc {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: #504940;
+}
+
+.cu-washi-cred-verify {
+  margin-top: 3px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #b83b2a;
+  text-decoration: none;
+}
+
+.cu-washi-cred-verify:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 440px) {
+  .cu-washi-link-grid {
+    grid-template-columns: 1fr;
+  }
+  .cu-washi-tategaki-col {
+    padding-left: 8px;
+  }
 }
 
 @media (max-width: 420px) {

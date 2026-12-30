@@ -90,6 +90,9 @@ jobs:
           done
           curl -fsS -o /dev/null -w "GET / -> %{http_code}\n" http://127.0.0.1:3000/
           curl -fsS -o /dev/null -w "GET /wasm/flower_kernel.wasm -> %{http_code}\n" http://127.0.0.1:3000/wasm/flower_kernel.wasm
+          curl -fsS -o /dev/null -w "GET /downloads/amorelle.apk -> %{http_code}\n" http://127.0.0.1:3000/downloads/amorelle.apk
+          curl -fsS -o /dev/null -w "GET /settings/owner-description -> %{http_code}\n" http://127.0.0.1:3000/settings/owner-description
+          curl -fsS -o /dev/null -w "GET /owner-description -> %{http_code}\n" http://127.0.0.1:3000/owner-description
 
   flutter-verify:
     name: Flutter Analyze & Test (apps/mobile)

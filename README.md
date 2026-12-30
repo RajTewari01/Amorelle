@@ -26,6 +26,8 @@
 <div align="center">
   <strong>Primary Deployment:</strong> <a href="https://amorelle-app.vercel.app"><code>amorelle-app.vercel.app</code></a> &nbsp;·&nbsp;
   <strong>Atelier Settings:</strong> <a href="https://amorelle-app.vercel.app/settings"><code>/settings</code></a> &nbsp;·&nbsp;
+  <strong>Owner Portfolio:</strong> <a href="https://amorelle-app.vercel.app/settings/owner-description"><code>/owner-description</code></a> &nbsp;·&nbsp;
+  <strong>Raw Android APK:</strong> <a href="https://amorelle-app.vercel.app/downloads/amorelle.apk"><code>amorelle.apk (44.8 MB)</code></a> &nbsp;·&nbsp;
   <strong>Mirror:</strong> <a href="https://loveapp-weld.vercel.app"><code>loveapp-weld.vercel.app</code></a>
 </div>
 
@@ -102,7 +104,11 @@
           </tr>
           <tr>
             <td><strong>Cupertino Atelier</strong><br/><a href="./src/components/SettingsView.tsx"><code>/settings</code></a></td>
-            <td>Persistent controls for <strong>Hide Color</strong>, <strong>Hide Languages</strong>, <strong>Auto-Spin</strong>, <strong>Close-Up</strong>, <code>120</code>-language explorer, custom gradient composer, and <code>9</code> botanical color palettes.</td>
+            <td>Persistent controls for <strong>Hide Color</strong>, <strong>Hide Languages</strong>, <strong>Auto-Spin</strong>, <strong>Close-Up</strong>, <code>120</code>-language explorer, custom gradient composer, <code>9</code> botanical palettes, direct <strong>Download APK</strong>, and <strong>Owner Description</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Raw APK &amp; Portfolio</strong><br/><a href="./src/components/settings/OwnerDescriptionView.tsx"><code>/owner-description</code></a></td>
+            <td>Serves the signed release Android binary at <a href="./public/downloads/amorelle.apk"><code>/downloads/amorelle.apk</code></a> (<code>44.8 MB</code>) alongside a stylish Cupertino-Washi portfolio of Biswadeep Tewari featuring verified project links, credentials, and live demos.</td>
           </tr>
         </tbody>
       </table>
@@ -153,7 +159,8 @@
 <br/>
 
 - **Calligraphic Portal Splash ([`launch_screen.dart`](./apps/mobile/lib/screens/launch_screen.dart)):** Pre-fetches `GoogleFonts.pacifico()` and runs an isolated `60fps` `AnimationController` (`2500ms` razor-sharp horizontal `ShaderMask` nib-wipe `-1.5 → -1.4`, velvet wine `#781939` scrim over [`amorelle_splash.jpg`](./apps/mobile/assets/images/amorelle_splash.jpg), `500ms` pause, and `50×` `easeInExpo` portal zoom) while [`amorelle_home_screen.dart`](./apps/mobile/lib/screens/amorelle_home_screen.dart) preloads `https://amorelle-app.vercel.app/` concurrently from `t = 0ms`.
-- **Smoked-Black Morphing Dock ([`apple_floating_dock.dart`](./apps/mobile/lib/widgets/apple_floating_dock.dart)):** Floats cleanly above the bottom HUD as a translucent smoked-black rounded square (`52 × 52`) that expands upward (`52 → 182`) into **Reload**, **Back** (supporting Next.js App Router transitions via `onUrlChange` + `window.history.back()`), and **Home** at the bottom.
+- **Smoked-Black Morphing Dock & APK Handoff ([`apple_floating_dock.dart`](./apps/mobile/lib/widgets/apple_floating_dock.dart)):** Floats cleanly above the bottom HUD as a translucent smoked-black rounded square (`52 × 52`) that expands upward (`52 → 182`) into **Reload**, **Back** (supporting Next.js App Router transitions via `onUrlChange` + `window.history.back()`), and **Home**, while [`garden_web_surface.dart`](./apps/mobile/lib/widgets/garden_web_surface.dart) delegates `.apk` downloads, `mailto:`, and external portfolio links natively.
+- **Creator Description & Direct Android Release ([`ownerPortfolio.ts`](./src/data/ownerPortfolio.ts)):** Download [`amorelle.apk`](./public/downloads/amorelle.apk) (`44.8 MB`) directly from [Vercel](https://amorelle-app.vercel.app/downloads/amorelle.apk) or [GitHub Raw](https://github.com/RajTewari01/Amorelle/raw/main/public/downloads/amorelle.apk), or open [`/settings/owner-description`](https://amorelle-app.vercel.app/settings/owner-description) (`Alias: /owner-description`) for Biswadeep Tewari's full link hub ([Portfolio](https://biswadeep.vercel.app) · [Linktree](https://link-tree-by-raj.vercel.app) · [GitHub](https://github.com/RajTewari01) · [LinkedIn](https://www.linkedin.com/in/biswadeep-tewari-9a93212a3) · [Zenodo DOI](https://doi.org/10.5281/zenodo.19187986) · [`biswadeeptewari.23@nshm.edu.in`](mailto:biswadeeptewari.23@nshm.edu.in)).
 
 <br/>
 
@@ -210,15 +217,18 @@ Amorelle/
 ├── wasm/
 │   ├── tsconfig.json
 │   └── petal-kernel.ts                      # Hardened AssemblyScript -> flower_kernel.wasm
+├── public/
+│   ├── downloads/amorelle.apk               # Signed Android release APK (44.8 MB raw binary)
+│   └── images/                              # Settings watercolor canvas & 4 Washi gift bubbles
 ├── src/
-│   ├── app/                                 # page.tsx (?g= SSR), icon.png, apple-icon.png, settings/*
-│   ├── components/                          # LoveGardenApp, SettingsView, GiftModal, LanguageDrawer
-│   ├── data/                                # O(n log n) language index, 9 palettes, 5 bubble themes
+│   ├── app/                                 # page.tsx (?g= SSR), owner-description, settings/*
+│   ├── components/                          # LoveGardenApp, SettingsView, OwnerDescriptionView, GiftModal
+│   ├── data/                                # O(n log n) language index, 9 palettes, ownerPortfolio
 │   ├── engine/                              # wasmBridge, memoized textures, geometries, reelEngine
 │   ├── lib/                                 # searchIndex (O(log n)), giftCodec, gardenSettings
 │   ├── types/                               # TypeScript interfaces & unions
 │   └── utils/                               # mulberry32 PRNG & easing
-├── tests/                                   # giftCodec, wasmKernel, reelConfig & searchIndex suites
+├── tests/                                   # giftCodec, wasmKernel, reelConfig, searchIndex & ownerPortfolio suites
 ├── assets/
 │   ├── amorelle-washi-poster.png            # Washi Light Exhibition Poster of live app screens
 │   ├── amorelle-demo.gif                    # Inline walkthrough reel preview

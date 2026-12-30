@@ -2,6 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+const Set<String> kAllowedGardenHosts = {
+  'amorelle-app.vercel.app',
+  'loveapp-weld.vercel.app',
+};
+
+/// Returns true when WebView navigation should hand off to Android/iOS external apps
+/// (external portfolio links, mailto links, or direct .apk package downloads).
+bool shouldLaunchNavigationExternally(String rawUrl) {
+  final uri = Uri.tryParse(rawUrl);
+  if (uri == null) return false;
+  if (uri.scheme == 'mailto' || uri.scheme == 'tel') {
+    return true;
+  }
+  if (uri.scheme == 'http' || uri.scheme == 'https') {
+    if (!kAllowedGardenHosts.contains(uri.host)) {
+      return true;
+    }
+    return uri.path.toLowerCase().endsWith('.apk');
+  }
+  return false;
+}
+
 /// Abstraction around the hosted garden WebView for preloading and widget testing.
 abstract class GardenWebController {
   Widget buildView();
@@ -56,13 +78,7 @@ class RealGardenWebController implements GardenWebController {
           },
           onNavigationRequest: (request) {
             final uri = Uri.tryParse(request.url);
-            const allowedHosts = {
-              'amorelle-app.vercel.app',
-              'loveapp-weld.vercel.app',
-            };
-            if (uri != null &&
-                (uri.scheme == 'http' || uri.scheme == 'https') &&
-                !allowedHosts.contains(uri.host)) {
+            if (uri != null && shouldLaunchNavigationExternally(request.url)) {
               launchUrl(uri, mode: LaunchMode.externalApplication);
               return NavigationDecision.prevent;
             }

@@ -238,4 +238,34 @@ void main() {
       expect(fakeWeb.loadCalls.last, kAmorelleWebUrl);
     },
   );
+
+  test(
+    'Routes external portfolio links, mailto, and raw .apk downloads outside WebView',
+    () {
+      expect(
+        shouldLaunchNavigationExternally('https://amorelle-app.vercel.app/'),
+        isFalse,
+      );
+      expect(
+        shouldLaunchNavigationExternally(
+          'https://amorelle-app.vercel.app/settings/owner-description',
+        ),
+        isFalse,
+      );
+      expect(
+        shouldLaunchNavigationExternally(
+          'https://amorelle-app.vercel.app/downloads/amorelle.apk',
+        ),
+        isTrue,
+      );
+      expect(
+        shouldLaunchNavigationExternally('mailto:biswadeeptewari.23@nshm.edu.in'),
+        isTrue,
+      );
+      expect(
+        shouldLaunchNavigationExternally('https://biswadeep.vercel.app'),
+        isTrue,
+      );
+    },
+  );
 }

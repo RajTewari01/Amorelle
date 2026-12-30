@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { SettingsShell } from "@/components/settings/SettingsShell";
+import {
+  AMORELLE_APK_DOWNLOAD_PATH,
+  AMORELLE_APK_FILENAME
+} from "@/data/ownerPortfolio";
 import { ATMOSPHERE_BACKGROUNDS, PALETTE_SWATCH_BY_KEY } from "@/data/palettes";
 import {
   DEFAULT_GARDEN_SETTINGS,
@@ -36,6 +40,7 @@ export function SettingsView({
   const themesHref = buildSettingsHref("/settings/themes", giftToken, species ?? settings.species);
   const backgroundHref = buildSettingsHref("/settings/background", giftToken, species ?? settings.species);
   const languagesHref = buildSettingsHref("/settings/languages", giftToken, species ?? settings.species);
+  const ownerHref = buildSettingsHref("/settings/owner-description", giftToken, species ?? settings.species);
 
   const activeThemeLabel = settings.palette
     ? PALETTE_SWATCH_BY_KEY.get(settings.palette)?.label ?? "Rose"
@@ -354,6 +359,42 @@ export function SettingsView({
             <span className="cu-chev" aria-hidden="true">›</span>
           </span>
         </button>
+      </section>
+
+      {/* Section 3: Android APK Download & Owner Portfolio */}
+      <div className="cu-section-label">APP &amp; CREATOR</div>
+      <section className="cu-card cu-list-card" aria-label="Android APK download and owner description">
+        <a
+          href={AMORELLE_APK_DOWNLOAD_PATH}
+          download={AMORELLE_APK_FILENAME}
+          className="cu-list-row"
+        >
+          <span className="cu-icon-tile cu-icon-tile-emerald" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4" />
+              <path strokeLinecap="round" d="M5 17v1.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V17" />
+            </svg>
+          </span>
+          <span className="cu-row-title">Download APK</span>
+          <span className="cu-row-meta">
+            <span className="cu-apk-pill">APK</span>
+            <span className="cu-chev" aria-hidden="true">›</span>
+          </span>
+        </a>
+
+        <Link href={ownerHref} className="cu-list-row">
+          <span className="cu-icon-tile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="12" cy="8.5" r="3.5" />
+              <path strokeLinecap="round" d="M5 19.5c.8-3.4 3.5-5 7-5s6.2 1.6 7 5" />
+            </svg>
+          </span>
+          <span className="cu-row-title">Owner Description</span>
+          <span className="cu-row-meta">
+            <span>Portfolio &amp; Links</span>
+            <span className="cu-chev" aria-hidden="true">›</span>
+          </span>
+        </Link>
       </section>
     </SettingsShell>
   );

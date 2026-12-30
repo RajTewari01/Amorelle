@@ -39,6 +39,14 @@ const nextConfig: NextConfig = {
           { key: "Content-Type", value: "application/wasm" },
           { key: "Cache-Control", value: "public, max-age=0, must-revalidate" }
         ]
+      },
+      {
+        source: "/downloads/:path*.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="amorelle.apk"' },
+          { key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }
+        ]
       }
     ];
   }
