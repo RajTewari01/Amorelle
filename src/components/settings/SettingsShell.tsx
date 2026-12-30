@@ -10,6 +10,7 @@ interface SettingsShellProps {
   readonly scriptClassName?: string;
   readonly pageClassName?: string;
   readonly shellClassName?: string;
+  readonly backdrop?: ReactNode;
   readonly showFooter?: boolean;
   readonly children: ReactNode;
 }
@@ -21,11 +22,13 @@ export function SettingsShell({
   scriptClassName = "",
   pageClassName = "",
   shellClassName = "",
+  backdrop,
   showFooter = false,
   children
 }: SettingsShellProps) {
   return (
     <main className={`cu-settings-page ${pageClassName}`.trim()}>
+      {backdrop}
       <div className={`cu-shell ${shellClassName}`.trim()}>
         <header className="cu-topbar">
           <Link href={backHref} className="cu-back-btn" aria-label={backLabel}>

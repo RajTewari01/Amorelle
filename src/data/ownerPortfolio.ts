@@ -134,12 +134,7 @@ export const OWNER_PROJECTS: readonly PortfolioProjectItem[] = [
     stack: ["Next.js 16", "TypeScript", "Three.js", "WASM", "Flutter", "Docker"],
     links: [
       { label: "Live Studio", href: "https://amorelle-app.vercel.app" },
-      { label: "GitHub", href: "https://github.com/RajTewari01/Amorelle" },
-      {
-        label: "Raw APK",
-        href: AMORELLE_APK_DOWNLOAD_PATH,
-        download: AMORELLE_APK_FILENAME
-      }
+      { label: "GitHub", href: "https://github.com/RajTewari01/Amorelle" }
     ]
   },
   {
@@ -242,3 +237,13 @@ export const OWNER_CREDENTIALS: readonly CredentialItem[] = [
     href: "https://www.credly.com/badges/7d6403f4-515c-431c-a270-5c8ae8b256dd"
   }
 ];
+
+export const MCLAREN_MODEL_ATTRIBUTION = {
+  modelTitle: "McLaren P1 GTR 2015",
+  authorName: "LC Design",
+  authorUrl: "https://sketchfab.com/h.e.l.l.o_",
+  modelUrl: "https://sketchfab.com/3d-models/mclaren-p1-gtr-2015-187bdc110d16417e8a02e71af4ebd8d8",
+  licenseLabel: "CC-BY-4.0",
+  licenseUrl: "http://creativecommons.org/licenses/by/4.0/",
+  gltfPath: "/models/mclaren-p1-gtr/scene.gltf"
+} as const;

@@ -47,6 +47,20 @@ const nextConfig: NextConfig = {
           { key: "Content-Disposition", value: 'attachment; filename="amorelle.apk"' },
           { key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }
         ]
+      },
+      {
+        source: "/models/:path*.gltf",
+        headers: [
+          { key: "Content-Type", value: "model/gltf+json" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" }
+        ]
+      },
+      {
+        source: "/models/:path*.bin",
+        headers: [
+          { key: "Content-Type", value: "application/octet-stream" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" }
+        ]
       }
     ];
   }

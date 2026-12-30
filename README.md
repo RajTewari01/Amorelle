@@ -107,8 +107,8 @@
             <td>Persistent controls for <strong>Hide Color</strong>, <strong>Hide Languages</strong>, <strong>Auto-Spin</strong>, <strong>Close-Up</strong>, <code>120</code>-language explorer, custom gradient composer, <code>9</code> botanical palettes, direct <strong>Download APK</strong>, and <strong>Owner Description</strong>.</td>
           </tr>
           <tr>
-            <td><strong>Raw APK &amp; Portfolio</strong><br/><a href="./src/components/settings/OwnerDescriptionView.tsx"><code>/owner-description</code></a></td>
-            <td>Serves the signed release Android binary at <a href="./public/downloads/amorelle.apk"><code>/downloads/amorelle.apk</code></a> (<code>44.8 MB</code>) alongside a stylish Cupertino-Washi portfolio of Biswadeep Tewari featuring verified project links, credentials, and live demos.</td>
+            <td><strong>3D Car Washi Portfolio</strong><br/><a href="./src/components/settings/OwnerDescriptionView.tsx"><code>/owner-description</code></a></td>
+            <td>Interactive <a href="./public/models/mclaren-p1-gtr/scene.gltf"><strong>Three.js McLaren P1 GTR 2015 GLTF</strong></a> stage backed by Kyoto Shoji screens, Vermilion Torii lintel, basalt Enso turntable, floating sakura petals, and Biswadeep Tewari's frosted Washi portfolio &amp; link hub (with <strong>Download APK</strong> kept strictly in <a href="./src/components/SettingsView.tsx"><code>/settings</code></a>).</td>
           </tr>
         </tbody>
       </table>
@@ -160,7 +160,7 @@
 
 - **Calligraphic Portal Splash ([`launch_screen.dart`](./apps/mobile/lib/screens/launch_screen.dart)):** Pre-fetches `GoogleFonts.pacifico()` and runs an isolated `60fps` `AnimationController` (`2500ms` razor-sharp horizontal `ShaderMask` nib-wipe `-1.5 → -1.4`, velvet wine `#781939` scrim over [`amorelle_splash.jpg`](./apps/mobile/assets/images/amorelle_splash.jpg), `500ms` pause, and `50×` `easeInExpo` portal zoom) while [`amorelle_home_screen.dart`](./apps/mobile/lib/screens/amorelle_home_screen.dart) preloads `https://amorelle-app.vercel.app/` concurrently from `t = 0ms`.
 - **Smoked-Black Morphing Dock & APK Handoff ([`apple_floating_dock.dart`](./apps/mobile/lib/widgets/apple_floating_dock.dart)):** Floats cleanly above the bottom HUD as a translucent smoked-black rounded square (`52 × 52`) that expands upward (`52 → 182`) into **Reload**, **Back** (supporting Next.js App Router transitions via `onUrlChange` + `window.history.back()`), and **Home**, while [`garden_web_surface.dart`](./apps/mobile/lib/widgets/garden_web_surface.dart) delegates `.apk` downloads, `mailto:`, and external portfolio links natively.
-- **Creator Description & Direct Android Release ([`ownerPortfolio.ts`](./src/data/ownerPortfolio.ts)):** Download [`amorelle.apk`](./public/downloads/amorelle.apk) (`44.8 MB`) directly from [Vercel](https://amorelle-app.vercel.app/downloads/amorelle.apk) or [GitHub Raw](https://github.com/RajTewari01/Amorelle/raw/main/public/downloads/amorelle.apk), or open [`/settings/owner-description`](https://amorelle-app.vercel.app/settings/owner-description) (`Alias: /owner-description`) for Biswadeep Tewari's full link hub ([Portfolio](https://biswadeep.vercel.app) · [Linktree](https://link-tree-by-raj.vercel.app) · [GitHub](https://github.com/RajTewari01) · [LinkedIn](https://www.linkedin.com/in/biswadeep-tewari-9a93212a3) · [Zenodo DOI](https://doi.org/10.5281/zenodo.19187986) · [`biswadeeptewari.23@nshm.edu.in`](mailto:biswadeeptewari.23@nshm.edu.in)).
+- **Creator Washi × McLaren P1 GTR Portfolio & APK Split ([`MclarenWashiStage.tsx`](./src/components/settings/MclarenWashiStage.tsx)):** [`/settings`](./src/components/SettingsView.tsx) provides direct access to [`amorelle.apk`](./public/downloads/amorelle.apk) (`44.8 MB`) via [`/downloads/amorelle.apk`](https://amorelle-app.vercel.app/downloads/amorelle.apk) ([GitHub Raw](https://github.com/RajTewari01/Amorelle/raw/main/public/downloads/amorelle.apk)), while [`/settings/owner-description`](https://amorelle-app.vercel.app/settings/owner-description) (`Alias: /owner-description`) showcases the 3D **McLaren P1 GTR 2015** (`LC Design`, CC-BY-4.0) inside a Kyoto Shoji Washi studio stage with Biswadeep Tewari's verified links ([Portfolio](https://biswadeep.vercel.app) · [Linktree](https://link-tree-by-raj.vercel.app) · [GitHub](https://github.com/RajTewari01) · [LinkedIn](https://www.linkedin.com/in/biswadeep-tewari-9a93212a3) · [Zenodo DOI](https://doi.org/10.5281/zenodo.19187986) · [`biswadeeptewari.23@nshm.edu.in`](mailto:biswadeeptewari.23@nshm.edu.in)).
 
 <br/>
 
@@ -219,10 +219,11 @@ Amorelle/
 │   └── petal-kernel.ts                      # Hardened AssemblyScript -> flower_kernel.wasm
 ├── public/
 │   ├── downloads/amorelle.apk               # Signed Android release APK (44.8 MB raw binary)
+│   ├── models/mclaren-p1-gtr/               # McLaren P1 GTR 2015 GLTF + PBR textures (CC-BY-4.0)
 │   └── images/                              # Settings watercolor canvas & 4 Washi gift bubbles
 ├── src/
 │   ├── app/                                 # page.tsx (?g= SSR), owner-description, settings/*
-│   ├── components/                          # LoveGardenApp, SettingsView, OwnerDescriptionView, GiftModal
+│   ├── components/                          # LoveGardenApp, SettingsView, OwnerDescriptionView, MclarenWashiStage
 │   ├── data/                                # O(n log n) language index, 9 palettes, ownerPortfolio
 │   ├── engine/                              # wasmBridge, memoized textures, geometries, reelEngine
 │   ├── lib/                                 # searchIndex (O(log n)), giftCodec, gardenSettings

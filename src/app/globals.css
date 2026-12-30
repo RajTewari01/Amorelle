@@ -2301,26 +2301,245 @@ input[type="range"].bloom-slider {
 }
 
 .cu-washi-owner-page {
-  background-color: #f6f1e7;
+  background: #f4efe3;
+  color: #161412;
+}
+
+.cu-washi-stage-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #fbf7ec 0%, #ede4d1 70%, #e1d5c0 100%);
+}
+
+.cu-washi-stage-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cu-washi-paper-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(184, 59, 42, 0.06), transparent 44%),
-    radial-gradient(circle at 88% 82%, rgba(44, 62, 53, 0.06), transparent 46%),
     repeating-linear-gradient(
       0deg,
-      rgba(120, 108, 92, 0.035) 0 1px,
+      rgba(90, 74, 54, 0.025) 0 1px,
       transparent 1px 28px
     ),
     repeating-linear-gradient(
       90deg,
-      rgba(120, 108, 92, 0.035) 0 1px,
+      rgba(90, 74, 54, 0.022) 0 1px,
       transparent 1px 28px
     );
-  color: #161412;
+  box-shadow: inset 0 0 90px rgba(42, 30, 20, 0.14);
 }
 
 .cu-washi-shell {
+  position: relative;
+  z-index: 2;
   width: min(500px, 100%);
   gap: 13px;
+}
+
+.cu-washi-owner-page.is-solo-inspect .cu-topbar {
+  position: relative;
+  z-index: 20;
+}
+
+.cu-washi-car-window {
+  position: relative;
+  height: clamp(238px, 34vh, 330px);
+  border-radius: 10px;
+  border: 1px solid rgba(56, 46, 36, 0.24);
+  background: linear-gradient(
+    180deg,
+    rgba(250, 246, 236, 0.08) 0%,
+    rgba(250, 246, 236, 0.02) 70%,
+    rgba(24, 21, 18, 0.12) 100%
+  );
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 11px;
+  overflow: hidden;
+}
+
+.cu-washi-car-window:active {
+  cursor: grabbing;
+}
+
+.cu-washi-frame-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: rgba(184, 59, 42, 0.72);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.cu-washi-frame-corner.is-tl {
+  top: 7px;
+  left: 7px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.cu-washi-frame-corner.is-tr {
+  top: 7px;
+  right: 7px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.cu-washi-frame-corner.is-bl {
+  bottom: 7px;
+  left: 7px;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.cu-washi-frame-corner.is-br {
+  bottom: 7px;
+  right: 7px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.cu-washi-car-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cu-washi-car-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(24, 21, 18, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #faf7f0;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.cu-washi-loading-pill,
+.cu-washi-drag-hint {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(251, 248, 241, 0.84);
+  border: 1px solid rgba(208, 198, 182, 0.85);
+  color: #4f463b;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.cu-washi-car-tategaki {
+  position: absolute;
+  right: 12px;
+  top: 44px;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: rgba(24, 21, 18, 0.56);
+  pointer-events: none;
+}
+
+.cu-washi-car-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.cu-washi-ctrl-pill {
+  appearance: none;
+  border: 1px solid rgba(212, 202, 185, 0.9);
+  background: rgba(251, 248, 241, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #181512;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.cu-washi-ctrl-pill:hover,
+.cu-washi-ctrl-pill.is-active {
+  background: #181512;
+  border-color: #181512;
+  color: #faf7f0;
+}
+
+.cu-washi-ctrl-pill.is-vermilion {
+  background: #b83b2a;
+  border-color: #9e2d1e;
+  color: #faf7f0;
+}
+
+.cu-washi-ctrl-pill.is-vermilion:hover {
+  background: #922c1f;
+}
+
+.cu-washi-solo-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--app-safe-top, 0px) + 66px) 16px calc(var(--app-safe-bottom, 0px) + 22px);
+  cursor: grab;
+  touch-action: none;
+}
+
+.cu-washi-solo-layer:active {
+  cursor: grabbing;
+}
+
+.cu-washi-solo-tophint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cu-washi-attribution {
+  margin: 4px 0 2px;
+  text-align: center;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.63rem;
+  line-height: 1.45;
+  color: #4f463b;
+  background: rgba(251, 248, 241, 0.78);
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(215, 206, 192, 0.7);
+}
+
+.cu-washi-attribution a {
+  color: #b83b2a;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cu-washi-attribution a:hover {
+  text-decoration: underline;
 }
 
 .cu-washi-owner-page .cu-script-title {
@@ -2337,7 +2556,12 @@ input[type="range"].bloom-slider {
   align-items: center;
   gap: 8px;
   margin-top: 6px;
-  padding: 2px 2px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(248, 244, 235, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 202, 185, 0.75);
 }
 
 .cu-washi-kanji-idx {
@@ -2375,13 +2599,15 @@ input[type="range"].bloom-slider {
   position: relative;
   overflow: hidden;
   border-radius: 10px;
-  padding: 22px 18px 18px;
+  padding: 20px 18px 18px;
   background:
-    radial-gradient(circle at 86% 14%, rgba(184, 59, 42, 0.22), transparent 52%),
-    linear-gradient(155deg, #161412 0%, #1d1815 62%, #131110 100%);
-  border: 1px solid #3c342d;
+    radial-gradient(circle at 86% 14%, rgba(184, 59, 42, 0.24), transparent 52%),
+    linear-gradient(155deg, rgba(22, 20, 18, 0.9) 0%, rgba(29, 24, 21, 0.88) 62%, rgba(19, 17, 16, 0.92) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #493f36;
   color: #f7f3ea;
-  box-shadow: 0 18px 40px rgba(22, 18, 14, 0.22);
+  box-shadow: 0 18px 40px rgba(22, 18, 14, 0.24);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -2567,10 +2793,12 @@ input[type="range"].bloom-slider {
 
 /* Shoji & Kozo Paper Cards */
 .cu-washi-card {
-  background: rgba(252, 250, 245, 0.96);
-  border: 1px solid #dcd3c4;
+  background: rgba(252, 249, 242, 0.84);
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  border: 1px solid rgba(212, 202, 185, 0.88);
   border-radius: 8px;
-  box-shadow: 0 6px 20px rgba(42, 34, 24, 0.055);
+  box-shadow: 0 8px 24px rgba(42, 34, 24, 0.08);
 }
 
 .cu-washi-apk-panel {

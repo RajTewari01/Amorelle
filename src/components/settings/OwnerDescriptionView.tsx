@@ -1,10 +1,14 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  MclarenWashiStage,
+  type CameraPresetKey,
+  type MclarenStageBridge
+} from "@/components/settings/MclarenWashiStage";
 import { SettingsShell } from "@/components/settings/SettingsShell";
 import {
-  AMORELLE_APK_DOWNLOAD_PATH,
-  AMORELLE_APK_FILENAME,
-  AMORELLE_APK_GITHUB_RAW_URL,
+  MCLAREN_MODEL_ATTRIBUTION,
   OWNER_CREDENTIALS,
   OWNER_MORE_REPOS,
   OWNER_PRIMARY_LINKS,
@@ -22,6 +26,15 @@ interface OwnerDescriptionViewProps {
   readonly scriptClassName?: string;
   readonly backPath?: "/settings" | "/";
 }
+
+const CAMERA_PRESETS: Record<
+  CameraPresetKey,
+  { readonly theta: number; readonly phi: number; readonly radius: number; readonly label: string }
+> = {
+  hero: { theta: 0.68, phi: 1.28, radius: 6.3, label: "Front 3/4" },
+  profile: { theta: Math.PI / 2 - 0.08, phi: 1.36, radius: 6.6, label: "Side" },
+  rear: { theta: -2.42, phi: 1.24, radius: 6.35, label: "Rear Aero" }
+};
 
 function LinkCategoryIcon({ kind }: { readonly kind: OwnerLinkItem["kind"] }) {
   switch (kind) {
@@ -105,264 +118,431 @@ export function OwnerDescriptionView({
   const backHref = buildSettingsHref(backPath, giftToken, species);
   const backLabel = backPath === "/" ? "Back to 3D Garden" : "Back to Settings";
 
+  const stageBridgeRef = useRef<MclarenStageBridge>({
+    targetTheta: CAMERA_PRESETS.hero.theta,
+    targetPhi: CAMERA_PRESETS.hero.phi,
+    targetRadius: CAMERA_PRESETS.hero.radius,
+    scrollProgress: 0,
+    autoSpin: true,
+    soloInspect: false
+  });
+
+  const dragRef = useRef<{ active: boolean; x: number; y: number }>({
+    active: false,
+    x: 0,
+    y: 0
+  });
+
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [modelReady, setModelReady] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [activePreset, setActivePreset] = useState<CameraPresetKey>("hero");
+  const [autoSpin, setAutoSpin] = useState(true);
+  const [soloInspect, setSoloInspect] = useState(false);
+
+  // Sync page vertical scroll position into smooth 3D camera parallax
+  useEffect(() => {
+    const pageEl = document.querySelector(".cu-washi-owner-page");
+    if (!pageEl) return;
+
+    const handleScroll = () => {
+      const maxScroll = Math.max(1, pageEl.scrollHeight - pageEl.clientHeight);
+      stageBridgeRef.current.scrollProgress = Math.min(
+        1,
+        Math.max(0, pageEl.scrollTop / maxScroll)
+      );
+    };
+
+    pageEl.addEventListener("scroll", handleScroll, { passive: true });
+    return () => pageEl.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const selectPreset = useCallback((presetKey: CameraPresetKey) => {
+    const preset = CAMERA_PRESETS[presetKey];
+    setActivePreset(presetKey);
+    stageBridgeRef.current.targetTheta = preset.theta;
+    stageBridgeRef.current.targetPhi = preset.phi;
+    stageBridgeRef.current.targetRadius = preset.radius;
+  }, []);
+
+  const toggleSpin = useCallback(() => {
+    setAutoSpin((prev) => {
+      const next = !prev;
+      stageBridgeRef.current.autoSpin = next;
+      return next;
+    });
+  }, []);
+
+  const toggleSoloInspect = useCallback(() => {
+    setSoloInspect((prev) => {
+      const next = !prev;
+      stageBridgeRef.current.soloInspect = next;
+      return next;
+    });
+  }, []);
+
+  const onStagePointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }, []);
+
+  const onStagePointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    if (!dragRef.current.active) return;
+    const dx = e.clientX - dragRef.current.x;
+    const dy = e.clientY - dragRef.current.y;
+    dragRef.current.x = e.clientX;
+    dragRef.current.y = e.clientY;
+    stageBridgeRef.current.targetTheta -= dx * 0.0085;
+    stageBridgeRef.current.targetPhi = Math.max(
+      0.55,
+      Math.min(1.48, stageBridgeRef.current.targetPhi - dy * 0.0045)
+    );
+  }, []);
+
+  const onStagePointerUp = useCallback((e: React.PointerEvent<HTMLElement>) => {
+    dragRef.current.active = false;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore if capture already released
+    }
+  }, []);
+
+  const onStageWheel = useCallback((e: React.WheelEvent<HTMLElement>) => {
+    if (!stageBridgeRef.current.soloInspect) return;
+    stageBridgeRef.current.targetRadius = Math.max(
+      4.4,
+      Math.min(9.2, stageBridgeRef.current.targetRadius + e.deltaY * 0.0035)
+    );
+  }, []);
+
   return (
     <SettingsShell
       title="Owner Description"
       backHref={backHref}
       backLabel={backLabel}
       scriptClassName={scriptClassName}
-      pageClassName="cu-washi-owner-page"
+      pageClassName={`cu-washi-owner-page${soloInspect ? " is-solo-inspect" : ""}`}
       shellClassName="cu-washi-shell"
-      showFooter
+      showFooter={!soloInspect}
+      backdrop={
+        <MclarenWashiStage
+          stageBridgeRef={stageBridgeRef}
+          onLoadProgress={setLoadProgress}
+          onModelReady={() => setModelReady(true)}
+          onLoadError={() => setLoadFailed(true)}
+        />
+      }
     >
-      {/* ── Tokonoma Kakejiku Scroll Identity Hero Card ── */}
-      <section className="cu-washi-scroll" aria-label="Creator Washi Scroll Portfolio Summary">
-        {/* Decorative architectural Shoji / Kumiko subtle grid + Enso motif SVG */}
-        <svg
-          className="cu-washi-scroll-art"
-          viewBox="0 0 420 220"
-          preserveAspectRatio="none"
-          aria-hidden="true"
+      {/* Fullscreen Stage Solo Interaction Layer when inspecting McLaren */}
+      {soloInspect ? (
+        <section
+          className="cu-washi-solo-layer"
+          aria-label="Full-screen McLaren P1 GTR 3D Washi Inspector"
+          onPointerDown={onStagePointerDown}
+          onPointerMove={onStagePointerMove}
+          onPointerUp={onStagePointerUp}
+          onPointerCancel={onStagePointerUp}
+          onWheel={onStageWheel}
         >
-          <path
-            d="M350,152 A56,56 0 1,1 350,40 A54,54 0 1,0 350,152 Z"
-            fill="none"
-            stroke="rgba(216, 198, 174, 0.14)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M0,188 Q105,158 210,180 T420,172 L420,220 L0,220 Z"
-            fill="rgba(184, 59, 42, 0.09)"
-          />
-          <path
-            d="M0,198 Q120,174 250,194 T420,186 L420,220 L0,220 Z"
-            fill="rgba(250, 248, 242, 0.04)"
-          />
-        </svg>
+          <div className="cu-washi-solo-tophint">
+            <span className="cu-washi-car-badge">和紙名車 · McLAREN P1 GTR 2015 · DRAG 360°</span>
+            <button
+              type="button"
+              className="cu-washi-ctrl-pill is-vermilion"
+              onClick={toggleSoloInspect}
+            >
+              作品に戻る · Portfolio ✕
+            </button>
+          </div>
+          <div className="cu-washi-car-controls">
+            {(Object.keys(CAMERA_PRESETS) as CameraPresetKey[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className={`cu-washi-ctrl-pill${activePreset === key ? " is-active" : ""}`}
+                onClick={() => selectPreset(key)}
+              >
+                {CAMERA_PRESETS[key].label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className={`cu-washi-ctrl-pill${autoSpin ? " is-active" : ""}`}
+              onClick={toggleSpin}
+            >
+              {autoSpin ? "Spin On" : "Paused"}
+            </button>
+          </div>
+        </section>
+      ) : null}
 
-        <span className="cu-washi-corner cu-washi-corner-tl" aria-hidden="true" />
-        <span className="cu-washi-corner cu-washi-corner-tr" aria-hidden="true" />
-        <span className="cu-washi-corner cu-washi-corner-bl" aria-hidden="true" />
-        <span className="cu-washi-corner cu-washi-corner-br" aria-hidden="true" />
+      {/* ── Unobstructed Interactive 3D McLaren P1 GTR × Japanese Washi Window ── */}
+      {!soloInspect ? (
+        <section
+          className="cu-washi-car-window"
+          aria-label="Interactive 3D McLaren P1 GTR Japanese Washi Stage"
+          onPointerDown={onStagePointerDown}
+          onPointerMove={onStagePointerMove}
+          onPointerUp={onStagePointerUp}
+          onPointerCancel={onStagePointerUp}
+        >
+          <span className="cu-washi-frame-corner is-tl" aria-hidden="true" />
+          <span className="cu-washi-frame-corner is-tr" aria-hidden="true" />
+          <span className="cu-washi-frame-corner is-bl" aria-hidden="true" />
+          <span className="cu-washi-frame-corner is-br" aria-hidden="true" />
 
-        <div className="cu-washi-scroll-inner">
-          <div className="cu-washi-scroll-main">
-            <p className="cu-washi-eyebrow">
-              {OWNER_PROFILE.alias.toUpperCase()} · {OWNER_PROFILE.handle} · KYOTO WASHI EDITION
-            </p>
-            <h2 className="cu-washi-name">{OWNER_PROFILE.name}</h2>
-            <p className="cu-washi-jp-sub">ビスワディープ・テワリ — 建築とAIの職人</p>
-            <p className="cu-washi-tagline">{OWNER_PROFILE.tagline}</p>
-
-            <div className="cu-washi-edu">
-              <span>{OWNER_PROFILE.education}</span>
-              <span className="cu-washi-edu-meta">
-                {OWNER_PROFILE.graduation} · {OWNER_PROFILE.location}
+          <div className="cu-washi-car-top">
+            <span className="cu-washi-car-badge">
+              和紙×名車 · McLAREN P1 GTR 2015
+            </span>
+            {!modelReady && !loadFailed ? (
+              <span className="cu-washi-loading-pill">
+                3D 読込中 {loadProgress}%
               </span>
-            </div>
+            ) : (
+              <span className="cu-washi-drag-hint">Drag 360°</span>
+            )}
           </div>
 
-          {/* Right Vertical Tategaki Calligraphic Inscription + Vermilion Hanko Seal */}
-          <aside className="cu-washi-tategaki-col" aria-hidden="true">
-            <span className="cu-washi-hanko">作印</span>
-            <span className="cu-washi-tategaki">花言葉・二万二千回</span>
+          <aside className="cu-washi-car-tategaki" aria-hidden="true">
+            京都和紙庭園・名車展示
           </aside>
-        </div>
 
-        <div className="cu-washi-scroll-links" role="list" aria-label="Quick profile links">
-          {OWNER_PRIMARY_LINKS.map((link) => {
-            const isMailto = link.href.startsWith("mailto:");
-            return (
-              <a
-                key={link.id}
-                href={link.href}
-                target={isMailto ? undefined : "_blank"}
-                rel={isMailto ? undefined : "noopener noreferrer"}
-                className="cu-washi-ink-pill"
-                role="listitem"
+          <div className="cu-washi-car-controls">
+            {(Object.keys(CAMERA_PRESETS) as CameraPresetKey[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className={`cu-washi-ctrl-pill${activePreset === key ? " is-active" : ""}`}
+                onClick={() => selectPreset(key)}
               >
-                <span className="cu-washi-pill-jp">{link.jpTag}</span>
-                <span>{link.label}</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ── 〇一 · Native Android APK Release ── */}
-      <WashiMaDivider kanji="〇一" label="版・配布 · ANDROID RAW APK" />
-      <section className="cu-washi-card cu-washi-apk-panel" aria-label="Download raw Android APK">
-        <a
-          href={AMORELLE_APK_DOWNLOAD_PATH}
-          download={AMORELLE_APK_FILENAME}
-          className="cu-washi-row"
-        >
-          <span className="cu-washi-tile cu-washi-tile-vermilion" aria-hidden="true">
-            版
-          </span>
-          <span className="cu-washi-row-copy">
-            <strong>Download Amorelle Raw APK</strong>
-            <small>Android v1.0 · 44.8 MB Signed Release Binary</small>
-          </span>
-          <span className="cu-washi-seal-btn">APK ↓</span>
-        </a>
-
-        <a
-          href={AMORELLE_APK_GITHUB_RAW_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="cu-washi-row"
-        >
-          <span className="cu-washi-tile" aria-hidden="true">
-            <LinkCategoryIcon kind="github" />
-          </span>
-          <span className="cu-washi-row-copy">
-            <strong>GitHub Raw Release Mirror</strong>
-            <small>github.com/RajTewari01/Amorelle/raw/.../amorelle.apk</small>
-          </span>
-          <span className="cu-washi-meta-arrow" aria-hidden="true">
-            Raw ↗
-          </span>
-        </a>
-      </section>
-
-      {/* ── 〇二 · All Verified Links & Channels (Shoji Grid) ── */}
-      <WashiMaDivider kanji="〇二" label="導線 · ALL VERIFIED LINKS" />
-      <section className="cu-washi-link-grid" aria-label="Creator links directory">
-        {OWNER_PRIMARY_LINKS.map((link) => {
-          const isMailto = link.href.startsWith("mailto:");
-          return (
-            <a
-              key={link.id}
-              href={link.href}
-              target={isMailto ? undefined : "_blank"}
-              rel={isMailto ? undefined : "noopener noreferrer"}
-              className="cu-washi-card cu-washi-link-tile"
+                {CAMERA_PRESETS[key].label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className={`cu-washi-ctrl-pill${autoSpin ? " is-active" : ""}`}
+              onClick={toggleSpin}
             >
-              <span className="cu-washi-tile" aria-hidden="true">
-                <LinkCategoryIcon kind={link.kind} />
-              </span>
-              <span className="cu-washi-link-copy">
-                <span className="cu-washi-link-jp">{link.jpTag}</span>
-                <strong>{link.label}</strong>
-                <small>{link.sublabel}</small>
-              </span>
-              <span className="cu-washi-meta-arrow" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          );
-        })}
-      </section>
+              {autoSpin ? "回 Spin" : "Paused"}
+            </button>
+            <button
+              type="button"
+              className="cu-washi-ctrl-pill is-vermilion"
+              onClick={toggleSoloInspect}
+            >
+              鑑賞 View 3D
+            </button>
+          </div>
+        </section>
+      ) : null}
 
-      {/* ── 〇三 · Stylish Washi Portfolio (Selected Engineering Works) ── */}
-      <WashiMaDivider kanji="〇三" label="作品集 · SELECTED PORTFOLIO" />
-      <section className="cu-washi-portfolio" aria-label="Featured engineering projects">
-        {OWNER_PROJECTS.map((project) => (
-          <article key={project.id} className="cu-washi-card cu-washi-project">
-            <div className="cu-washi-project-top">
-              <div className="cu-washi-project-idwrap">
-                <span className="cu-washi-num-stamp" aria-hidden="true">
-                  {project.kanjiNumeral}
-                </span>
-                <div>
-                  <span className="cu-washi-project-idx">{project.indexLabel}</span>
-                  <h3 className="cu-washi-project-title">{project.title}</h3>
+      {/* ── Portfolio Content Stack Floating in Frosted Kozo Washi Over 3D Car ── */}
+      {!soloInspect ? (
+        <>
+          {/* Tokonoma Kakejiku Scroll Identity Hero Card */}
+          <section className="cu-washi-scroll" aria-label="Creator Washi Scroll Portfolio Summary">
+            <span className="cu-washi-corner cu-washi-corner-tl" aria-hidden="true" />
+            <span className="cu-washi-corner cu-washi-corner-tr" aria-hidden="true" />
+            <span className="cu-washi-corner cu-washi-corner-bl" aria-hidden="true" />
+            <span className="cu-washi-corner cu-washi-corner-br" aria-hidden="true" />
+
+            <div className="cu-washi-scroll-inner">
+              <div className="cu-washi-scroll-main">
+                <p className="cu-washi-eyebrow">
+                  {OWNER_PROFILE.alias.toUpperCase()} · {OWNER_PROFILE.handle} · KYOTO WASHI × P1 GTR
+                </p>
+                <h2 className="cu-washi-name">{OWNER_PROFILE.name}</h2>
+                <p className="cu-washi-jp-sub">ビスワディープ・テワリ — 建築とAIの職人</p>
+                <p className="cu-washi-tagline">{OWNER_PROFILE.tagline}</p>
+
+                <div className="cu-washi-edu">
+                  <span>{OWNER_PROFILE.education}</span>
+                  <span className="cu-washi-edu-meta">
+                    {OWNER_PROFILE.graduation} · {OWNER_PROFILE.location}
+                  </span>
                 </div>
               </div>
-              <span className="cu-washi-period-tag">{project.period}</span>
+
+              <aside className="cu-washi-tategaki-col" aria-hidden="true">
+                <span className="cu-washi-hanko">作印</span>
+                <span className="cu-washi-tategaki">花言葉・二万二千回</span>
+              </aside>
             </div>
 
-            <p className="cu-washi-project-role">{project.role}</p>
-            <p className="cu-washi-metric-strip">{project.highlightMetric}</p>
-            <p className="cu-washi-project-desc">{project.summary}</p>
-
-            <div className="cu-washi-chips" aria-label={`${project.title} technology stack`}>
-              {project.stack.map((tech) => (
-                <span key={tech} className="cu-washi-chip">
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            <div className="cu-washi-project-actions">
-              {project.links.map((item) => {
-                const isDownload = Boolean(item.download);
+            <div className="cu-washi-scroll-links" role="list" aria-label="Quick profile links">
+              {OWNER_PRIMARY_LINKS.map((link) => {
+                const isMailto = link.href.startsWith("mailto:");
                 return (
                   <a
-                    key={item.href + item.label}
-                    href={item.href}
-                    download={item.download}
-                    target={isDownload ? undefined : "_blank"}
-                    rel={isDownload ? undefined : "noopener noreferrer"}
-                    className={`cu-washi-action-btn${isDownload ? " is-vermilion" : ""}`}
+                    key={link.id}
+                    href={link.href}
+                    target={isMailto ? undefined : "_blank"}
+                    rel={isMailto ? undefined : "noopener noreferrer"}
+                    className="cu-washi-ink-pill"
+                    role="listitem"
                   >
-                    {item.label} {isDownload ? "↓" : "↗"}
+                    <span className="cu-washi-pill-jp">{link.jpTag}</span>
+                    <span>{link.label}</span>
+                    <span aria-hidden="true">↗</span>
                   </a>
                 );
               })}
             </div>
-          </article>
-        ))}
+          </section>
 
-        <div className="cu-washi-card cu-washi-archive-strip">
-          <div className="cu-washi-archive-title">蔵書 · ADDITIONAL REPOSITORIES</div>
-          <div className="cu-washi-project-actions">
-            {OWNER_MORE_REPOS.map((repo) => (
-              <a
-                key={repo.href}
-                href={repo.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cu-washi-action-btn is-subtle"
-              >
-                {repo.label} ↗
-              </a>
+          {/* ── 〇一 · All Verified Links & Channels (Frosted Shoji Grid) ── */}
+          <WashiMaDivider kanji="〇一" label="導線 · ALL VERIFIED LINKS" />
+          <section className="cu-washi-link-grid" aria-label="Creator links directory">
+            {OWNER_PRIMARY_LINKS.map((link) => {
+              const isMailto = link.href.startsWith("mailto:");
+              return (
+                <a
+                  key={link.id}
+                  href={link.href}
+                  target={isMailto ? undefined : "_blank"}
+                  rel={isMailto ? undefined : "noopener noreferrer"}
+                  className="cu-washi-card cu-washi-link-tile"
+                >
+                  <span className="cu-washi-tile" aria-hidden="true">
+                    <LinkCategoryIcon kind={link.kind} />
+                  </span>
+                  <span className="cu-washi-link-copy">
+                    <span className="cu-washi-link-jp">{link.jpTag}</span>
+                    <strong>{link.label}</strong>
+                    <small>{link.sublabel}</small>
+                  </span>
+                  <span className="cu-washi-meta-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              );
+            })}
+          </section>
+
+          {/* ── 〇二 · Stylish Washi Portfolio (Selected Engineering Works) ── */}
+          <WashiMaDivider kanji="〇二" label="作品集 · SELECTED PORTFOLIO" />
+          <section className="cu-washi-portfolio" aria-label="Featured engineering projects">
+            {OWNER_PROJECTS.map((project) => (
+              <article key={project.id} className="cu-washi-card cu-washi-project">
+                <div className="cu-washi-project-top">
+                  <div className="cu-washi-project-idwrap">
+                    <span className="cu-washi-num-stamp" aria-hidden="true">
+                      {project.kanjiNumeral}
+                    </span>
+                    <div>
+                      <span className="cu-washi-project-idx">{project.indexLabel}</span>
+                      <h3 className="cu-washi-project-title">{project.title}</h3>
+                    </div>
+                  </div>
+                  <span className="cu-washi-period-tag">{project.period}</span>
+                </div>
+
+                <p className="cu-washi-project-role">{project.role}</p>
+                <p className="cu-washi-metric-strip">{project.highlightMetric}</p>
+                <p className="cu-washi-project-desc">{project.summary}</p>
+
+                <div className="cu-washi-chips" aria-label={`${project.title} technology stack`}>
+                  {project.stack.map((tech) => (
+                    <span key={tech} className="cu-washi-chip">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="cu-washi-project-actions">
+                  {project.links.map((item) => (
+                    <a
+                      key={item.href + item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cu-washi-action-btn"
+                    >
+                      {item.label} ↗
+                    </a>
+                  ))}
+                </div>
+              </article>
             ))}
-          </div>
-        </div>
-      </section>
 
-      {/* ── 〇四 · Technical Stack & Credentials ── */}
-      <WashiMaDivider kanji="〇四" label="体系 · STACK & CREDENTIALS" />
-      <section className="cu-washi-card cu-washi-stack-panel" aria-label="Technical skills overview">
-        {OWNER_SKILL_GROUPS.map((group) => (
-          <div key={group.category} className="cu-washi-skill-block">
-            <div className="cu-washi-skill-label">{group.category}</div>
-            <div className="cu-washi-chips">
-              {group.items.map((skill) => (
-                <span key={skill} className="cu-washi-chip">
-                  {skill}
-                </span>
-              ))}
+            <div className="cu-washi-card cu-washi-archive-strip">
+              <div className="cu-washi-archive-title">蔵書 · ADDITIONAL REPOSITORIES</div>
+              <div className="cu-washi-project-actions">
+                {OWNER_MORE_REPOS.map((repo) => (
+                  <a
+                    key={repo.href}
+                    href={repo.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cu-washi-action-btn is-subtle"
+                  >
+                    {repo.label} ↗
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
-      </section>
+          </section>
 
-      <section className="cu-washi-card cu-washi-cred-panel" aria-label="Experience and certifications">
-        {OWNER_CREDENTIALS.map((cred) => (
-          <div key={cred.title} className="cu-washi-cred-item">
-            <div className="cu-washi-cred-top">
-              <strong>{cred.title}</strong>
-              <span className="cu-washi-period-tag">{cred.period}</span>
-            </div>
-            <p className="cu-washi-cred-desc">{cred.detail}</p>
-            {cred.href ? (
-              <a
-                href={cred.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cu-washi-cred-verify"
-              >
-                Verify IBM SkillsBuild Credly Badge ↗
-              </a>
-            ) : null}
-          </div>
-        ))}
-      </section>
+          {/* ── 〇三 · Technical Stack & Credentials ── */}
+          <WashiMaDivider kanji="〇三" label="体系 · STACK & CREDENTIALS" />
+          <section className="cu-washi-card cu-washi-stack-panel" aria-label="Technical skills overview">
+            {OWNER_SKILL_GROUPS.map((group) => (
+              <div key={group.category} className="cu-washi-skill-block">
+                <div className="cu-washi-skill-label">{group.category}</div>
+                <div className="cu-washi-chips">
+                  {group.items.map((skill) => (
+                    <span key={skill} className="cu-washi-chip">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+
+          <section className="cu-washi-card cu-washi-cred-panel" aria-label="Experience and certifications">
+            {OWNER_CREDENTIALS.map((cred) => (
+              <div key={cred.title} className="cu-washi-cred-item">
+                <div className="cu-washi-cred-top">
+                  <strong>{cred.title}</strong>
+                  <span className="cu-washi-period-tag">{cred.period}</span>
+                </div>
+                <p className="cu-washi-cred-desc">{cred.detail}</p>
+                {cred.href ? (
+                  <a
+                    href={cred.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cu-washi-cred-verify"
+                  >
+                    Verify IBM SkillsBuild Credly Badge ↗
+                  </a>
+                ) : null}
+              </div>
+            ))}
+          </section>
+
+          {/* Creative Commons Attribution Colophon for McLaren P1 GTR 2015 GLTF */}
+          <p className="cu-washi-attribution">
+            3D Exhibition Centerpiece:{" "}
+            <a href={MCLAREN_MODEL_ATTRIBUTION.modelUrl} target="_blank" rel="noopener noreferrer">
+              {MCLAREN_MODEL_ATTRIBUTION.modelTitle}
+            </a>{" "}
+            by{" "}
+            <a href={MCLAREN_MODEL_ATTRIBUTION.authorUrl} target="_blank" rel="noopener noreferrer">
+              {MCLAREN_MODEL_ATTRIBUTION.authorName}
+            </a>{" "}
+            (
+            <a href={MCLAREN_MODEL_ATTRIBUTION.licenseUrl} target="_blank" rel="noopener noreferrer">
+              {MCLAREN_MODEL_ATTRIBUTION.licenseLabel}
+            </a>
+            )
+          </p>
+        </>
+      ) : null}
     </SettingsShell>
   );
 }
