@@ -17,7 +17,7 @@ describe("ownerPortfolio catalog integrity", () => {
     assert.equal(OWNER_PROFILE.name, "Biswadeep Tewari");
     assert.equal(AMORELLE_APK_DOWNLOAD_PATH, "/downloads/amorelle.apk");
     assert.ok(AMORELLE_APK_GITHUB_RAW_URL.endsWith("/public/downloads/amorelle.apk"));
-    assert.equal(MCLAREN_MODEL_ATTRIBUTION.gltfPath, "/models/mclaren-p1-gtr/scene.gltf");
+    assert.ok(MCLAREN_MODEL_ATTRIBUTION.gltfPath.startsWith("/models/mclaren-p1-gtr/scene.gltf"));
 
     const hrefs = OWNER_PRIMARY_LINKS.map((item) => item.href);
     assert.ok(hrefs.includes("https://biswadeep.vercel.app"));

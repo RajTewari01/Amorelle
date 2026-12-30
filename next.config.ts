@@ -52,7 +52,7 @@ const nextConfig: NextConfig = {
         source: "/models/:path*.gltf",
         headers: [
           { key: "Content-Type", value: "model/gltf+json" },
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" }
+          { key: "Cache-Control", value: "public, max-age=3600, must-revalidate" }
         ]
       },
       {

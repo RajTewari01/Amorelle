@@ -1,0 +1,885 @@
+/* Japanese Minimalist Washi Editorial Owner Description — Scoped CSS Module */
+.page {
+  min-height: 100dvh;
+  background-color: #f6f2ea;
+  background-image:
+    radial-gradient(circle at 12% 4%, rgba(184, 36, 30, 0.045), transparent 36%),
+    radial-gradient(circle at 88% 96%, rgba(20, 19, 17, 0.035), transparent 40%);
+  color: #141311;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  padding: calc(var(--app-safe-top, 0px) + 18px) clamp(14px, 4vw, 34px)
+    calc(var(--app-safe-bottom, 0px) + 52px);
+  overflow-x: clip;
+  user-select: text;
+}
+
+.wrap {
+  width: min(940px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ── Top Minimal Atelier Bar ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dbd2c1;
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid #d4cab7;
+  background: #fcfaf4;
+  color: #141311;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.backBtn:hover {
+  border-color: #b8241e;
+  color: #b8241e;
+  transform: translateX(-1px);
+}
+
+.backBtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.editionMark {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #5c564d;
+  text-transform: uppercase;
+}
+
+.topbarSeal {
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+  background: #b8241e;
+  color: #fbf7f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(184, 36, 30, 0.28);
+}
+
+/* ── Top Box: Dedicated Live 3D McLaren P1 GTR Vitrine ── */
+.vitrine {
+  position: relative;
+  width: 100%;
+  height: clamp(248px, 42vw, 430px);
+  border-radius: 6px;
+  border: 1px solid #d2c8b6;
+  background: #f3eee2;
+  box-shadow: 0 22px 48px rgba(24, 20, 14, 0.085);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.vitrine:active {
+  cursor: grabbing;
+}
+
+.cornerMark {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-color: #b8241e;
+  border-style: solid;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.78;
+}
+
+.tl {
+  top: 10px;
+  left: 10px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.tr {
+  top: 10px;
+  right: 10px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.bl {
+  bottom: 10px;
+  left: 10px;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.br {
+  bottom: 10px;
+  right: 10px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.vitrineTop {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.carBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: rgba(20, 19, 17, 0.86);
+  color: #faf7f0;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.carBadgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d9382e;
+}
+
+.statusBadge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(253, 251, 246, 0.9);
+  border: 1px solid #d5cab7;
+  color: #3f3a33;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+}
+
+.loadingRail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: rgba(184, 36, 30, 0.16);
+  z-index: 6;
+}
+
+.loadingFill {
+  height: 100%;
+  background: #b8241e;
+  transition: width 0.2s ease;
+}
+
+.errorBox {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(246, 242, 234, 0.94);
+  color: #141311;
+  font-size: 0.84rem;
+  text-align: center;
+  padding: 16px;
+}
+
+.retryBtn {
+  appearance: none;
+  border: 1px solid #141311;
+  background: #141311;
+  color: #faf7f0;
+  border-radius: 3px;
+  padding: 6px 14px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vitrineVertical {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  color: rgba(20, 19, 17, 0.42);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.vitrineDock {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.presetGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dockBtn {
+  appearance: none;
+  border: 1px solid rgba(206, 196, 178, 0.95);
+  background: rgba(253, 251, 246, 0.88);
+  color: #141311;
+  padding: 5px 10px;
+  border-radius: 2px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.dockBtn:hover,
+.dockBtnActive {
+  background: #141311;
+  border-color: #141311;
+  color: #faf7f0;
+}
+
+.dockBtnRed {
+  background: #b8241e;
+  border-color: #9e1e18;
+  color: #faf7f0;
+}
+
+.dockBtnRed:hover {
+  background: #921b15;
+  border-color: #921b15;
+}
+
+/* ── Fullscreen Car Modal ── */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(20, 19, 17, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modalFrame {
+  position: relative;
+  width: min(1040px, 100%);
+  height: min(76dvh, 660px);
+  border-radius: 6px;
+  border: 1px solid #d2c8b6;
+  background: #f3eee2;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.modalFrame:active {
+  cursor: grabbing;
+}
+
+/* ── Editorial Nameplate Masthead ── */
+.masthead {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #dbd2c1;
+}
+
+.mastheadTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.mastheadLeft {
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #b8241e;
+}
+
+.eyebrowRule {
+  width: 24px;
+  height: 1.5px;
+  background: #b8241e;
+}
+
+.name {
+  margin: 0;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: clamp(2rem, 5.2vw, 3.05rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  color: #141311;
+}
+
+.jpName {
+  margin: 6px 0 0;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.84rem;
+  letter-spacing: 0.14em;
+  color: #6b6357;
+}
+
+.tagline {
+  margin: 12px 0 0;
+  font-size: clamp(0.92rem, 1.8vw, 1.04rem);
+  line-height: 1.55;
+  color: #2f2b26;
+  max-width: 60ch;
+}
+
+.eduLine {
+  margin: 10px 0 0;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: #5c564d;
+}
+
+.mastheadRight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  border-left: 1px solid #dbd2c1;
+  flex-shrink: 0;
+}
+
+.hankoBig {
+  width: 42px;
+  height: 42px;
+  border-radius: 3px;
+  background: #b8241e;
+  color: #faf7f0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 18px rgba(184, 36, 30, 0.28);
+}
+
+.epigraph {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  color: #5b5348;
+}
+
+.linkRibbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 4px;
+}
+
+.ribbonLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #c9bfad;
+  color: #141311;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.ribbonLink:hover {
+  color: #b8241e;
+  border-bottom-color: #b8241e;
+}
+
+/* ── Section Ma (間) Dividers ── */
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.kanjiNum {
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #b8241e;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #3f3a32;
+  text-transform: uppercase;
+}
+
+.sectionRule {
+  flex: 1;
+  height: 1px;
+  background: #d8cfc0;
+}
+
+.sectionDiamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: #b8241e;
+  flex-shrink: 0;
+}
+
+/* ── 〇一 · Hairline Links Ledger ── */
+.channelsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+  gap: 0 24px;
+  border-top: 1px solid #dbd2c1;
+}
+
+.channelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 4px;
+  border-bottom: 1px solid #dbd2c1;
+  text-decoration: none;
+  color: #141311;
+  transition: padding-left 0.16s ease, border-color 0.16s ease;
+}
+
+.channelRow:hover {
+  padding-left: 8px;
+  border-bottom-color: #b8241e;
+}
+
+.channelLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.channelTag {
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: #b8241e;
+}
+
+.channelTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #141311;
+}
+
+.channelSub {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.67rem;
+  color: #625b50;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.channelArrow {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.88rem;
+  color: #8c8273;
+  flex-shrink: 0;
+}
+
+.channelRow:hover .channelArrow {
+  color: #b8241e;
+}
+
+/* ── 〇二 · Selected Portfolio (2x2 Washi Exhibition Grid) ── */
+.workGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.projectCard {
+  background: #fdfbf6;
+  border: 1px solid #dcd3c2;
+  border-top: 2.5px solid #141311;
+  border-radius: 3px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 10px 26px rgba(24, 20, 14, 0.04);
+  transition: border-top-color 0.18s ease, transform 0.18s ease;
+}
+
+.projectCard:first-child {
+  border-top-color: #b8241e;
+}
+
+.projectCard:hover {
+  border-top-color: #b8241e;
+  transform: translateY(-2px);
+}
+
+.projectTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.projectTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.kanjiStamp {
+  width: 32px;
+  height: 32px;
+  border-radius: 2px;
+  border: 1.5px solid #b8241e;
+  color: #b8241e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.projectIdx {
+  display: block;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #7c7365;
+}
+
+.projectTitle {
+  margin: 0;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #141311;
+  line-height: 1.2;
+}
+
+.periodTag {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #5d564b;
+  background: #f2ece0;
+  border: 1px solid #dfd6c6;
+  padding: 3px 8px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.projectRole {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b8241e;
+}
+
+.metricBar {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 2px solid #b8241e;
+  background: #f6f1e6;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: #26221d;
+}
+
+.projectDesc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.56;
+  color: #3f3a33;
+  flex: 1;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.chip {
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: #f2ece0;
+  border: 1px solid #e2d9c8;
+  color: #2a2620;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+}
+
+.projectActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 2px;
+  background: #141311;
+  color: #faf7f0;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.actionBtn:hover {
+  background: #b8241e;
+}
+
+.archiveStrip {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border: 1px dashed #cfc5b3;
+  background: #faf6ee;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.archiveLabel {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #5c564d;
+}
+
+.archiveBtn {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid #d4cab8;
+  background: #fdfbf6;
+  color: #141311;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.archiveBtn:hover {
+  border-color: #b8241e;
+  color: #b8241e;
+}
+
+/* ── 〇三 · Stack & Credentials Split ── */
+.metaSplit {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 20px;
+}
+
+.panel {
+  background: #fdfbf6;
+  border: 1px solid #dcd3c2;
+  border-radius: 3px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.skillGroup + .skillGroup {
+  padding-top: 12px;
+  border-top: 1px solid #ede6d8;
+}
+
+.skillLabel {
+  margin-bottom: 7px;
+  font-family: Georgia, "Noto Serif JP", serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #141311;
+}
+
+.credItem + .credItem {
+  padding-top: 12px;
+  border-top: 1px solid #ede6d8;
+}
+
+.credTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.credTop strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #141311;
+}
+
+.credDesc {
+  margin: 4px 0 0;
+  font-size: 0.77rem;
+  line-height: 1.5;
+  color: #4f483e;
+}
+
+.credLink {
+  display: inline-block;
+  margin-top: 5px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #b8241e;
+  text-decoration: none;
+}
+
+.credLink:hover {
+  text-decoration: underline;
+}
+
+/* ── Colophon Footer ── */
+.colophon {
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid #dbd2c1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.colophonMain {
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #141311;
+}
+
+.colophonAttr {
+  margin: 0;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 0.64rem;
+  color: #6b6357;
+}
+
+.colophonAttr a {
+  color: #b8241e;
+  text-decoration: none;
+}
+
+.colophonAttr a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .workGrid,
+  .metaSplit {
+    grid-template-columns: 1fr;
+  }
+
+  .editionMark {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .mastheadRight {
+    padding-left: 10px;
+  }
+
+  .epigraph {
+    font-size: 0.66rem;
+  }
+
+  .vitrineVertical {
+    display: none;
+  }
+}
