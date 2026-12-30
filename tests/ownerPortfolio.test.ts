@@ -36,7 +36,12 @@ describe("ownerPortfolio catalog integrity", () => {
     assert.ok(amorelle);
     assert.ok(amorelle.links.some((link) => link.href === AMORELLE_APK_DOWNLOAD_PATH));
 
+    for (const link of OWNER_PRIMARY_LINKS) {
+      assert.ok(link.jpTag.length > 0, `Missing Japanese Washi tag on ${link.id}`);
+    }
+
     for (const project of OWNER_PROJECTS) {
+      assert.ok(project.kanjiNumeral.length > 0, `Missing Kanji index on ${project.id}`);
       assert.ok(project.links.length >= 2, `Missing links on ${project.id}`);
       assert.ok(project.stack.length >= 3, `Missing tech chips on ${project.id}`);
     }

@@ -5,6 +5,7 @@
 
 export interface OwnerLinkItem {
   readonly id: string;
+  readonly jpTag: string;
   readonly label: string;
   readonly sublabel: string;
   readonly href: string;
@@ -20,6 +21,7 @@ export interface PortfolioProjectLink {
 
 export interface PortfolioProjectItem {
   readonly id: string;
+  readonly kanjiNumeral: string;
   readonly indexLabel: string;
   readonly title: string;
   readonly role: string;
@@ -62,6 +64,7 @@ export const OWNER_PROFILE = {
 export const OWNER_PRIMARY_LINKS: readonly OwnerLinkItem[] = [
   {
     id: "portfolio",
+    jpTag: "作品集",
     label: "Personal Portfolio",
     sublabel: "biswadeep.vercel.app",
     href: "https://biswadeep.vercel.app",
@@ -69,6 +72,7 @@ export const OWNER_PRIMARY_LINKS: readonly OwnerLinkItem[] = [
   },
   {
     id: "linktree",
+    jpTag: "導線",
     label: "All Links Directory",
     sublabel: "link-tree-by-raj.vercel.app",
     href: "https://link-tree-by-raj.vercel.app",
@@ -76,6 +80,7 @@ export const OWNER_PRIMARY_LINKS: readonly OwnerLinkItem[] = [
   },
   {
     id: "github",
+    jpTag: "設計",
     label: "GitHub",
     sublabel: "github.com/RajTewari01",
     href: "https://github.com/RajTewari01",
@@ -83,6 +88,7 @@ export const OWNER_PRIMARY_LINKS: readonly OwnerLinkItem[] = [
   },
   {
     id: "linkedin",
+    jpTag: "職歴",
     label: "LinkedIn",
     sublabel: "in/biswadeep-tewari-9a93212a3",
     href: "https://www.linkedin.com/in/biswadeep-tewari-9a93212a3",
@@ -90,6 +96,7 @@ export const OWNER_PRIMARY_LINKS: readonly OwnerLinkItem[] = [
   },
   {
     id: "email",
+    jpTag: "連絡",
     label: "Direct Email",
     sublabel: "biswadeeptewari.23@nshm.edu.in",
     href: "mailto:biswadeeptewari.23@nshm.edu.in",
@@ -97,6 +104,7 @@ export const OWNER_PRIMARY_LINKS: readonly OwnerLinkItem[] = [
   },
   {
     id: "zenodo",
+    jpTag: "論文",
     label: "Research Preprint",
     sublabel: "DOI 10.5281/zenodo.19187986",
     href: "https://doi.org/10.5281/zenodo.19187986",
@@ -104,6 +112,7 @@ export const OWNER_PRIMARY_LINKS: readonly OwnerLinkItem[] = [
   },
   {
     id: "instagram",
+    jpTag: "写真",
     label: "Instagram",
     sublabel: "@biswadeep._dieu",
     href: "https://www.instagram.com/biswadeep._dieu?dmpr=cnNyMW9lajY4NHF4",
@@ -114,6 +123,7 @@ export const OWNER_PRIMARY_LINKS: readonly OwnerLinkItem[] = [
 export const OWNER_PROJECTS: readonly PortfolioProjectItem[] = [
   {
     id: "amorelle",
+    kanjiNumeral: "一",
     indexLabel: "01 · FLAGSHIP",
     title: "Amorelle",
     role: "3D WebGL Studio & Cross-Platform Companion App",
@@ -134,6 +144,7 @@ export const OWNER_PROJECTS: readonly PortfolioProjectItem[] = [
   },
   {
     id: "neural-citadel",
+    kanjiNumeral: "二",
     indexLabel: "02 · AI SYSTEMS",
     title: "Neural Citadel",
     role: "Multi-Model AI Serving Platform",
@@ -149,6 +160,7 @@ export const OWNER_PROJECTS: readonly PortfolioProjectItem[] = [
   },
   {
     id: "spatial-tracer",
+    kanjiNumeral: "三",
     indexLabel: "03 · SPATIAL CV",
     title: "Spatial Tracer",
     role: "Touchless Gesture Control Engine",
@@ -164,6 +176,7 @@ export const OWNER_PROJECTS: readonly PortfolioProjectItem[] = [
   },
   {
     id: "social-management-agent",
+    kanjiNumeral: "四",
     indexLabel: "04 · AGENTS & QUEUES",
     title: "Social Management Agent",
     role: "Multi-Agent Automation Platform",
