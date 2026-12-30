@@ -31,21 +31,22 @@ const CAMERA_PRESETS: Record<
   CameraPresetKey,
   { readonly theta: number; readonly phi: number; readonly radius: number; readonly label: string }
 > = {
-  hero: { theta: 0.68, phi: 1.24, radius: 5.9, label: "Front" },
-  profile: { theta: Math.PI / 2 - 0.05, phi: 1.31, radius: 6.1, label: "Side" },
-  rear: { theta: -2.42, phi: 1.22, radius: 5.95, label: "Rear" }
+  hero: { theta: 0.68, phi: 1.24, radius: 5.85, label: "Front" },
+  profile: { theta: Math.PI / 2 - 0.05, phi: 1.31, radius: 6.05, label: "Side" },
+  rear: { theta: -2.42, phi: 1.22, radius: 5.9, label: "Rear" }
 };
 
-function SectionHeader({ kanji, label }: { readonly kanji: string; readonly label: string }) {
+function SectionHeader({ index, label }: { readonly index: string; readonly label: string }) {
   return (
-    <div className={styles.sectionHead}>
-      <span className={styles.kanjiNum}>{kanji}</span>
+    <div className={styles.sectionHeader}>
+      <span className={styles.sectionNum}>{index}</span>
       <h2 className={styles.sectionTitle}>{label}</h2>
-      <span className={styles.sectionRule} aria-hidden="true" />
-      <span className={styles.sectionDiamond} aria-hidden="true" />
     </div>
   );
 }
+
+const TICKER_TEXT =
+  "BISWADEEP TEWARI · ALYPION · @RAJTEWARI01 · McLAREN P1 GTR 2015 · SYSTEMS & AI ARCHITECT · NEXT.JS 16 + WASM + FLUTTER · ";
 
 export function OwnerDescriptionView({
   giftToken,
@@ -128,7 +129,7 @@ export function OwnerDescriptionView({
   }, []);
 
   const renderVitrineControls = (isModal: boolean) => (
-    <div className={styles.vitrineDock}>
+    <div className={isModal ? styles.vitrineDock : styles.vitrineBar}>
       <div className={styles.presetGroup}>
         {(Object.keys(CAMERA_PRESETS) as CameraPresetKey[]).map((key) => (
           <button
@@ -161,102 +162,102 @@ export function OwnerDescriptionView({
   return (
     <main className={styles.page}>
       <div className={styles.wrap}>
-        {/* Minimalist Top Atelier Header */}
+        {/* Top Neo-Brutalist Bar */}
         <header className={styles.topbar}>
           <Link href={backHref} className={styles.backBtn} aria-label={`Back to ${backLabel}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
             <span>{backLabel}</span>
           </Link>
-          <span className={styles.editionMark}>AMORELLE · 作家紹介 · 2026</span>
+          <span className={styles.editionMark}>AMORELLE // OWNER.INFO // 2026</span>
           <span className={styles.topbarSeal} aria-hidden="true">
             作
           </span>
         </header>
 
-        {/* Dedicated Top 3D Vitrine Box: Live Red-Striped McLaren P1 GTR 2015 */}
+        {/* Dedicated Top 3D Box: Live Crimson-Striped McLaren P1 GTR 2015 */}
         {!fullscreen ? (
-          <section
-            className={styles.vitrine}
-            aria-label="Live 3D McLaren P1 GTR 2015 Showcase"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-          >
-            {!modelReady && !loadFailed ? (
-              <div className={styles.loadingRail} aria-hidden="true">
-                <div className={styles.loadingFill} style={{ width: `${Math.max(loadProgress, 6)}%` }} />
+          <div className={styles.vitrineShell}>
+            <section
+              className={styles.vitrine}
+              aria-label="Live 3D McLaren P1 GTR 2015 Showcase"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+            >
+              {!modelReady && !loadFailed ? (
+                <div className={styles.loadingRail} aria-hidden="true">
+                  <div className={styles.loadingFill} style={{ width: `${Math.max(loadProgress, 8)}%` }} />
+                </div>
+              ) : null}
+
+              <MclarenWashiStage
+                stageBridgeRef={stageBridgeRef}
+                reloadNonce={reloadNonce}
+                onLoadProgress={setLoadProgress}
+                onModelReady={() => setModelReady(true)}
+                onLoadError={() => setLoadFailed(true)}
+              />
+
+              <div className={styles.vitrineTop}>
+                <span className={styles.carBadge}>
+                  <span className={styles.carBadgeDot} aria-hidden="true" />
+                  McLAREN P1 GTR · 2015
+                </span>
+                <span className={styles.statusBadge}>
+                  {modelReady ? "Drag 360°" : loadFailed ? "Retry" : `Load ${loadProgress}%`}
+                </span>
               </div>
-            ) : null}
 
-            <MclarenWashiStage
-              stageBridgeRef={stageBridgeRef}
-              reloadNonce={reloadNonce}
-              onLoadProgress={setLoadProgress}
-              onModelReady={() => setModelReady(true)}
-              onLoadError={() => setLoadFailed(true)}
-            />
-
-            <span className={`${styles.cornerMark} ${styles.tl}`} aria-hidden="true" />
-            <span className={`${styles.cornerMark} ${styles.tr}`} aria-hidden="true" />
-            <span className={`${styles.cornerMark} ${styles.bl}`} aria-hidden="true" />
-            <span className={`${styles.cornerMark} ${styles.br}`} aria-hidden="true" />
-
-            <div className={styles.vitrineTop}>
-              <span className={styles.carBadge}>
-                <span className={styles.carBadgeDot} aria-hidden="true" />
-                McLAREN P1 GTR · 2015
-              </span>
-              <span className={styles.statusBadge}>
-                {modelReady ? "Drag 360°" : loadFailed ? "Unavailable" : `Loading ${loadProgress}%`}
-              </span>
-            </div>
-
-            <aside className={styles.vitrineVertical} aria-hidden="true">
-              赤線名車・和紙展示
-            </aside>
-
-            {loadFailed ? (
-              <div className={styles.errorBox}>
-                <span>Could not load the 3D McLaren P1 GTR model in this browser.</span>
-                <button type="button" className={styles.retryBtn} onClick={retryLoad}>
-                  Retry 3D Load
-                </button>
-              </div>
-            ) : null}
-
+              {loadFailed ? (
+                <div className={styles.errorBox}>
+                  <span>Could not load the 3D McLaren P1 GTR model.</span>
+                  <button type="button" className={styles.retryBtn} onClick={retryLoad}>
+                    Retry 3D Load
+                  </button>
+                </div>
+              ) : null}
+            </section>
             {renderVitrineControls(false)}
-          </section>
+          </div>
         ) : (
-          <div className={styles.vitrine} aria-hidden="true" />
+          <div className={styles.vitrineShell}>
+            <div className={styles.vitrine} aria-hidden="true" />
+          </div>
         )}
 
-        {/* Editorial Washi Nameplate Masthead */}
-        <section className={styles.masthead} aria-label="Owner identity and quick links">
-          <div className={styles.mastheadTop}>
-            <div className={styles.mastheadLeft}>
-              <p className={styles.eyebrow}>
-                <span className={styles.eyebrowRule} aria-hidden="true" />
-                {OWNER_PROFILE.alias.toUpperCase()} · {OWNER_PROFILE.handle} · DURGAPUR, IN
-              </p>
+        {/* Neo-Brutalist Ticker Ribbon */}
+        <div className={styles.ticker} aria-hidden="true">
+          <div className={styles.tickerTrack}>
+            {TICKER_TEXT}
+            {TICKER_TEXT}
+          </div>
+        </div>
+
+        {/* Bold Neo-Brutalist Nameplate Hero Card */}
+        <section className={styles.heroCard} aria-label="Owner profile and quick links">
+          <div className={styles.heroTop}>
+            <div className={styles.heroLeft}>
+              <div className={styles.stickerRow}>
+                <span className={styles.stickerRed}>{OWNER_PROFILE.alias} · {OWNER_PROFILE.handle}</span>
+                <span className={styles.stickerYellow}>Open to Relocation</span>
+                <span className={styles.stickerMint}>Durgapur, IN</span>
+              </div>
               <h1 className={styles.name}>{OWNER_PROFILE.name}</h1>
-              <p className={styles.jpName}>ビスワディープ・テワリ</p>
               <p className={styles.tagline}>{OWNER_PROFILE.tagline}</p>
-              <p className={styles.eduLine}>
-                {OWNER_PROFILE.education} · {OWNER_PROFILE.graduation} · Open to Relocation
+              <p className={styles.eduBox}>
+                {OWNER_PROFILE.education} · {OWNER_PROFILE.graduation}
               </p>
             </div>
-
-            <aside className={styles.mastheadRight} aria-hidden="true">
-              <span className={styles.hankoBig}>作印</span>
-              <span className={styles.epigraph}>和紙名車・設計の美</span>
-            </aside>
+            <span className={styles.hankoStamp} aria-hidden="true">
+              作印
+            </span>
           </div>
 
-          <nav className={styles.linkRibbon} aria-label="Primary owner links">
-            {OWNER_PRIMARY_LINKS.map((link) => {
+          <nav className={styles.quickLinks} aria-label="Primary owner links">
+            {OWNER_PRIMARY_LINKS.map((link, idx) => {
               const isMailto = link.href.startsWith("mailto:");
               return (
                 <a
@@ -264,7 +265,7 @@ export function OwnerDescriptionView({
                   href={link.href}
                   target={isMailto ? undefined : "_blank"}
                   rel={isMailto ? undefined : "noopener noreferrer"}
-                  className={styles.ribbonLink}
+                  className={`${styles.quickBtn}${idx === 0 ? ` ${styles.quickBtnPrimary}` : ""}`}
                 >
                   <span>{link.label}</span>
                   <span aria-hidden="true">↗</span>
@@ -274,10 +275,10 @@ export function OwnerDescriptionView({
           </nav>
         </section>
 
-        {/* 〇一 · All Verified Links & Channels */}
+        {/* 01 · All Verified Links Grid */}
         <section aria-label="All verified links directory">
-          <SectionHeader kanji="〇一" label="Channels & Links Directory" />
-          <div className={styles.channelsGrid}>
+          <SectionHeader index="01" label="Links & Channels" />
+          <div className={styles.linksGrid}>
             {OWNER_PRIMARY_LINKS.map((link) => {
               const isMailto = link.href.startsWith("mailto:");
               return (
@@ -286,14 +287,14 @@ export function OwnerDescriptionView({
                   href={link.href}
                   target={isMailto ? undefined : "_blank"}
                   rel={isMailto ? undefined : "noopener noreferrer"}
-                  className={styles.channelRow}
+                  className={styles.linkCard}
                 >
-                  <div className={styles.channelLeft}>
-                    <span className={styles.channelTag}>{link.jpTag}</span>
-                    <strong className={styles.channelTitle}>{link.label}</strong>
-                    <span className={styles.channelSub}>{link.sublabel}</span>
+                  <div className={styles.linkLeft}>
+                    <span className={styles.linkTag}>{link.jpTag} {"//"} {link.kind}</span>
+                    <strong className={styles.linkTitle}>{link.label}</strong>
+                    <span className={styles.linkSub}>{link.sublabel}</span>
                   </div>
-                  <span className={styles.channelArrow} aria-hidden="true">
+                  <span className={styles.linkArrow} aria-hidden="true">
                     ↗
                   </span>
                 </a>
@@ -302,16 +303,16 @@ export function OwnerDescriptionView({
           </div>
         </section>
 
-        {/* 〇二 · Selected Engineering Portfolio (Zero APK links inside owner-description) */}
+        {/* 02 · Selected Portfolio (Zero APK links inside owner-description) */}
         <section aria-label="Selected engineering portfolio">
-          <SectionHeader kanji="〇二" label="Selected Portfolio" />
+          <SectionHeader index="02" label="Selected Portfolio" />
           <div className={styles.workGrid}>
-            {OWNER_PROJECTS.map((project) => (
+            {OWNER_PROJECTS.map((project, idx) => (
               <article key={project.id} className={styles.projectCard}>
                 <div className={styles.projectTop}>
                   <div className={styles.projectTitleWrap}>
-                    <span className={styles.kanjiStamp} aria-hidden="true">
-                      {project.kanjiNumeral}
+                    <span className={styles.numSquare} aria-hidden="true">
+                      0{idx + 1}
                     </span>
                     <div>
                       <span className={styles.projectIdx}>{project.indexLabel}</span>
@@ -351,7 +352,7 @@ export function OwnerDescriptionView({
           </div>
 
           <div className={styles.archiveStrip}>
-            <span className={styles.archiveLabel}>蔵書 · ADDITIONAL REPOSITORIES</span>
+            <span className={styles.archiveLabel}>MORE REPOSITORIES // OPEN SOURCE</span>
             <div className={styles.chips}>
               {OWNER_MORE_REPOS.map((repo) => (
                 <a
@@ -368,9 +369,9 @@ export function OwnerDescriptionView({
           </div>
         </section>
 
-        {/* 〇三 · Technical Stack & Credentials Split */}
+        {/* 03 · Stack & Credentials Split */}
         <section aria-label="Technical stack and credentials">
-          <SectionHeader kanji="〇三" label="Stack & Credentials" />
+          <SectionHeader index="03" label="Stack & Credentials" />
           <div className={styles.metaSplit}>
             <div className={styles.panel}>
               {OWNER_SKILL_GROUPS.map((group) => (
@@ -402,7 +403,7 @@ export function OwnerDescriptionView({
                       rel="noopener noreferrer"
                       className={styles.credLink}
                     >
-                      Verify IBM SkillsBuild Credly Badge ↗
+                      Verify IBM SkillsBuild Credly ↗
                     </a>
                   ) : null}
                 </div>
@@ -411,10 +412,10 @@ export function OwnerDescriptionView({
           </div>
         </section>
 
-        {/* Clean Washi Colophon & CC-BY-4.0 Attribution */}
+        {/* Brutalist Colophon Footer */}
         <footer className={styles.colophon}>
           <span className={styles.colophonMain}>
-            Made by Alypion · Biswadeep Tewari @ 2026
+            MADE BY ALYPION · BISWADEEP TEWARI @ 2026
           </span>
           <p className={styles.colophonAttr}>
             3D Centerpiece:{" "}
@@ -429,12 +430,12 @@ export function OwnerDescriptionView({
             <a href={MCLAREN_MODEL_ATTRIBUTION.licenseUrl} target="_blank" rel="noopener noreferrer">
               {MCLAREN_MODEL_ATTRIBUTION.licenseLabel}
             </a>
-            ) · Red-stripe lacquer recolor
+            ) · Crimson stripe lacquer recolor
           </p>
         </footer>
       </div>
 
-      {/* Optional Fullscreen Modal Lightbox for Inspecting the Live 3D McLaren */}
+      {/* Fullscreen 3D Modal Lightbox */}
       {fullscreen ? (
         <div
           className={styles.modalBackdrop}
@@ -462,7 +463,7 @@ export function OwnerDescriptionView({
             <div className={styles.vitrineTop}>
               <span className={styles.carBadge}>
                 <span className={styles.carBadgeDot} aria-hidden="true" />
-                McLAREN P1 GTR · 2015 · RED EDITION
+                McLAREN P1 GTR · 2015 · RED
               </span>
               <span className={styles.statusBadge}>Drag 360°</span>
             </div>

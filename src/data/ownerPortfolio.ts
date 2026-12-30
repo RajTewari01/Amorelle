@@ -245,5 +245,5 @@ export const MCLAREN_MODEL_ATTRIBUTION = {
   modelUrl: "https://sketchfab.com/3d-models/mclaren-p1-gtr-2015-187bdc110d16417e8a02e71af4ebd8d8",
   licenseLabel: "CC-BY-4.0",
   licenseUrl: "http://creativecommons.org/licenses/by/4.0/",
-  gltfPath: "/models/mclaren-p1-gtr/scene.gltf?v=red-1"
+  gltfPath: "/models/mclaren-p1-gtr/scene.gltf?v=red-2"
 } as const;

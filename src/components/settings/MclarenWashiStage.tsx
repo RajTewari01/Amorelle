@@ -23,7 +23,7 @@ interface MclarenWashiStageProps {
   readonly onLoadError: () => void;
 }
 
-const PETAL_COUNT = 22;
+const PETAL_COUNT = 16;
 
 interface PetalState {
   baseAngle: number;
@@ -38,70 +38,52 @@ interface PetalState {
   rotSpeedZ: number;
 }
 
-function buildMinimalGalleryPlinth(disposeables: {
+function buildSeamlessWashiFloor(disposeables: {
   geometries: THREE.BufferGeometry[];
   materials: THREE.Material[];
 }): THREE.Group {
   const group = new THREE.Group();
 
-  // Seamless warm Washi cyclorama floor catching crisp shadows
-  const floorGeo = new THREE.CircleGeometry(18, 72);
-  floorGeo.rotateX(-Math.PI / 2);
-  const floorMat = new THREE.MeshStandardMaterial({
-    color: 0xf1ebde,
-    roughness: 0.96,
-    metalness: 0.0
+  // Seamless shadow-only catcher directly on warm Washi background (no grey disc seam)
+  const shadowGeo = new THREE.PlaneGeometry(24, 24);
+  shadowGeo.rotateX(-Math.PI / 2);
+  const shadowMat = new THREE.ShadowMaterial({
+    color: 0x1e1610,
+    opacity: 0.24
   });
-  const floor = new THREE.Mesh(floorGeo, floorMat);
-  floor.position.y = -0.04;
-  floor.receiveShadow = true;
-  group.add(floor);
-  disposeables.geometries.push(floorGeo);
-  disposeables.materials.push(floorMat);
+  const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+  shadowPlane.position.y = -0.002;
+  shadowPlane.receiveShadow = true;
+  group.add(shadowPlane);
+  disposeables.geometries.push(shadowGeo);
+  disposeables.materials.push(shadowMat);
 
-  // Clean ultra-low Sumi charcoal turntable plate
-  const plinthGeo = new THREE.CylinderGeometry(2.62, 2.74, 0.036, 80);
-  const plinthMat = new THREE.MeshStandardMaterial({
-    color: 0x1e1c1a,
-    roughness: 0.56,
-    metalness: 0.16
-  });
-  const plinth = new THREE.Mesh(plinthGeo, plinthMat);
-  plinth.position.y = -0.018;
-  plinth.receiveShadow = true;
-  group.add(plinth);
-  disposeables.geometries.push(plinthGeo);
-  disposeables.materials.push(plinthMat);
-
-  // Razor-thin Urushi Vermilion Red hairline accent ring matching car stripes
-  const ringGeo = new THREE.TorusGeometry(2.66, 0.012, 12, 96);
-  ringGeo.rotateX(Math.PI / 2);
-  const ringMat = new THREE.MeshStandardMaterial({
-    color: 0xb8241e,
-    emissive: 0x4b0d09,
-    emissiveIntensity: 0.35,
-    roughness: 0.32,
-    metalness: 0.28
-  });
-  const ring = new THREE.Mesh(ringGeo, ringMat);
-  ring.position.y = -0.002;
-  group.add(ring);
-  disposeables.geometries.push(ringGeo);
-  disposeables.materials.push(ringMat);
-
-  // Subtle concentric ivory stone rule ring outside turntable
-  const outerGeo = new THREE.RingGeometry(2.96, 3.0, 96);
-  outerGeo.rotateX(-Math.PI / 2);
-  const outerMat = new THREE.MeshBasicMaterial({
-    color: 0xb8241e,
+  // Delicate double concentric sumi & vermilion hairline floor rings
+  const innerRingGeo = new THREE.RingGeometry(2.44, 2.465, 112);
+  innerRingGeo.rotateX(-Math.PI / 2);
+  const innerRingMat = new THREE.MeshBasicMaterial({
+    color: 0xa81814,
     transparent: true,
-    opacity: 0.2
+    opacity: 0.36
   });
-  const outerRule = new THREE.Mesh(outerGeo, outerMat);
-  outerRule.position.y = -0.036;
-  group.add(outerRule);
-  disposeables.geometries.push(outerGeo);
-  disposeables.materials.push(outerMat);
+  const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
+  innerRing.position.y = 0.001;
+  group.add(innerRing);
+  disposeables.geometries.push(innerRingGeo);
+  disposeables.materials.push(innerRingMat);
+
+  const outerRingGeo = new THREE.RingGeometry(2.74, 2.752, 112);
+  outerRingGeo.rotateX(-Math.PI / 2);
+  const outerRingMat = new THREE.MeshBasicMaterial({
+    color: 0x181614,
+    transparent: true,
+    opacity: 0.14
+  });
+  const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
+  outerRing.position.y = 0.0005;
+  group.add(outerRing);
+  disposeables.geometries.push(outerRingGeo);
+  disposeables.materials.push(outerRingMat);
 
   return group;
 }
@@ -109,38 +91,39 @@ function buildMinimalGalleryPlinth(disposeables: {
 function createPetalGeometry(): THREE.ShapeGeometry {
   const shape = new THREE.Shape();
   shape.moveTo(0, 0);
-  shape.bezierCurveTo(0.042, 0.022, 0.052, 0.075, 0.015, 0.1);
-  shape.lineTo(0, 0.088);
-  shape.lineTo(-0.015, 0.1);
-  shape.bezierCurveTo(-0.052, 0.075, -0.042, 0.022, 0, 0);
+  shape.bezierCurveTo(0.04, 0.02, 0.05, 0.072, 0.014, 0.095);
+  shape.lineTo(0, 0.084);
+  shape.lineTo(-0.014, 0.095);
+  shape.bezierCurveTo(-0.05, 0.072, -0.04, 0.02, 0, 0);
   return new THREE.ShapeGeometry(shape, 5);
 }
 
 /**
- * Ensures any cached or residual violet material renders in rich Urushi Vermilion Red,
- * and replaces multi-pass KHR transmission glass so mobile GPUs always render cleanly.
+ * Ensures any cached violet or overly bright coral material renders in rich deep
+ * Japanese Urushi Crimson, and simplifies transmissive glass for reliable mobile WebGL.
  */
 function sanitizeSupercarMaterial(mat: THREE.Material): void {
   if (!(mat instanceof THREE.MeshStandardMaterial)) return;
 
   const c = mat.color;
   const isViolet = c.b > 0.35 && c.r > 0.12 && c.g < 0.15;
-  if (isViolet) {
-    c.setRGB(0.68, 0.038, 0.032);
-    mat.metalness = 0.34;
-    mat.roughness = 0.24;
+  const isBrightCoral = c.r > 0.5 && c.g < 0.08 && c.b < 0.08 && mat.emissiveIntensity === 0;
+  if (isViolet || isBrightCoral) {
+    c.setRGB(0.38, 0.006, 0.006);
+    mat.metalness = 0.36;
+    mat.roughness = 0.18;
   }
 
   if (mat instanceof THREE.MeshPhysicalMaterial && mat.transmission > 0) {
     mat.transmission = 0;
     mat.transparent = true;
-    mat.opacity = 0.48;
+    mat.opacity = 0.54;
     mat.roughness = 0.08;
-    mat.metalness = 0.28;
-    mat.color.setHex(0x14171c);
+    mat.metalness = 0.32;
+    mat.color.setHex(0x111418);
   }
 
-  mat.envMapIntensity = Math.max(mat.envMapIntensity ?? 1, 1.35);
+  mat.envMapIntensity = Math.max(mat.envMapIntensity ?? 1, 1.25);
   mat.needsUpdate = true;
 }
 
@@ -170,7 +153,7 @@ export function MclarenWashiStage({
         canvas,
         antialias: true,
         powerPreference: "default",
-        alpha: false
+        alpha: true
       });
     } catch {
       callbacksRef.current.onLoadError();
@@ -188,15 +171,14 @@ export function MclarenWashiStage({
     const initial = getSize();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(initial.w, initial.h, false);
+    renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 0.98;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf3eee2);
-    scene.fog = new THREE.FogExp2(0xf3eee2, 0.032);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -205,7 +187,7 @@ export function MclarenWashiStage({
     roomEnv.dispose();
     pmrem.dispose();
 
-    const camera = new THREE.PerspectiveCamera(32, initial.w / initial.h, 0.1, 60);
+    const camera = new THREE.PerspectiveCamera(30, initial.w / initial.h, 0.1, 60);
 
     const disposeables = {
       geometries: [] as THREE.BufferGeometry[],
@@ -213,65 +195,65 @@ export function MclarenWashiStage({
       textures: [] as THREE.Texture[]
     };
 
-    // Serene Kyoto gallery studio lighting: crisp warm key, subtle crimson rim, soft fill
-    const hemi = new THREE.HemisphereLight(0xfffdf8, 0xd8cbb6, 1.55);
+    // Neutral crisp studio gallery lighting so carbon black stays deep & red stays true crimson
+    const hemi = new THREE.HemisphereLight(0xfffaf2, 0xd8cec0, 1.15);
     scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xfff9ee, 2.55);
-    key.position.set(5.2, 6.4, 5.6);
+    const key = new THREE.DirectionalLight(0xfffcf6, 2.3);
+    key.position.set(5.4, 6.8, 5.2);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.near = 1;
     key.shadow.camera.far = 22;
-    key.shadow.camera.left = -3.8;
-    key.shadow.camera.right = 3.8;
-    key.shadow.camera.top = 3.8;
-    key.shadow.camera.bottom = -3.8;
+    key.shadow.camera.left = -3.6;
+    key.shadow.camera.right = 3.6;
+    key.shadow.camera.top = 3.6;
+    key.shadow.camera.bottom = -3.6;
     key.shadow.bias = -0.0005;
     scene.add(key);
 
-    const crimsonRim = new THREE.DirectionalLight(0xd9382e, 1.15);
-    crimsonRim.position.set(-5.0, 2.9, -4.6);
-    scene.add(crimsonRim);
+    const coolRim = new THREE.DirectionalLight(0xf6f2ec, 1.05);
+    coolRim.position.set(-5.2, 3.1, -4.8);
+    scene.add(coolRim);
 
-    const softFill = new THREE.DirectionalLight(0xfffaf0, 1.1);
-    softFill.position.set(-4.0, 2.4, 5.0);
+    const softFill = new THREE.DirectionalLight(0xffffff, 0.78);
+    softFill.position.set(-3.8, 2.2, 4.6);
     scene.add(softFill);
 
-    scene.add(buildMinimalGalleryPlinth(disposeables));
+    scene.add(buildSeamlessWashiFloor(disposeables));
 
     const carPivot = new THREE.Group();
     scene.add(carPivot);
 
-    // Subtle delicate drifting red sakura petals strictly along outer perimeter
+    // Subtle delicate drifting crimson petals around outer margin
     const petalGeo = createPetalGeometry();
     const petalMat = new THREE.MeshBasicMaterial({
       color: 0xffffff,
       transparent: true,
-      opacity: 0.68,
+      opacity: 0.65,
       side: THREE.DoubleSide
     });
     const petalsMesh = new THREE.InstancedMesh(petalGeo, petalMat, PETAL_COUNT);
     petalsMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     const petals: PetalState[] = [];
     const petalColors = [
-      new THREE.Color(0xb8241e),
-      new THREE.Color(0xd95f55),
-      new THREE.Color(0xe6b4ae)
+      new THREE.Color(0xa81814),
+      new THREE.Color(0xc93b32),
+      new THREE.Color(0xe6b5ae)
     ];
 
     for (let i = 0; i < PETAL_COUNT; i++) {
       petals.push({
-        baseAngle: (i / PETAL_COUNT) * Math.PI * 2 + (i % 4) * 0.21,
-        radius: 2.75 + ((i * 29) % 100) / 70,
-        speed: 0.08 + ((i * 17) % 100) / 720,
-        y: 0.14 + ((i * 37) % 100) / 42,
-        vy: 0.09 + ((i * 19) % 100) / 520,
+        baseAngle: (i / PETAL_COUNT) * Math.PI * 2 + (i % 4) * 0.23,
+        radius: 2.65 + ((i * 29) % 100) / 70,
+        speed: 0.08 + ((i * 17) % 100) / 750,
+        y: 0.22 + ((i * 37) % 100) / 48,
+        vy: 0.08 + ((i * 19) % 100) / 560,
         swayFreq: 0.72 + ((i * 11) % 8) * 0.08,
         phase: i * 0.73,
-        scale: 0.48 + ((i * 13) % 8) * 0.055,
-        rotSpeedX: 0.35 + ((i * 7) % 6) * 0.12,
-        rotSpeedZ: 0.26 + ((i * 5) % 7) * 0.11
+        scale: 0.45 + ((i * 13) % 8) * 0.05,
+        rotSpeedX: 0.32 + ((i * 7) % 6) * 0.12,
+        rotSpeedZ: 0.24 + ((i * 5) % 7) * 0.1
       });
       petalsMesh.setColorAt(i, petalColors[i % petalColors.length]);
     }
@@ -280,13 +262,14 @@ export function MclarenWashiStage({
     disposeables.geometries.push(petalGeo);
     disposeables.materials.push(petalMat);
 
-    // Load live McLaren P1 GTR 2015 GLTF (red-striped edition) with multi-file progress tracking
+    // Multi-file LoadingManager for smooth accurate progress across GLTF + bin + textures
     const manager = new THREE.LoadingManager();
     manager.onProgress = (_url, itemsLoaded, itemsTotal) => {
       if (cancelled || itemsTotal <= 0) return;
       const pct = Math.min(99, Math.max(8, Math.round((itemsLoaded / itemsTotal) * 100)));
       callbacksRef.current.onLoadProgress(pct);
     };
+
     const loader = new GLTFLoader(manager);
     let loadedRoot: THREE.Group | null = null;
     let entryReveal = 0;
@@ -299,12 +282,12 @@ export function MclarenWashiStage({
         const rawBox = new THREE.Box3().setFromObject(root);
         const rawSize = rawBox.getSize(new THREE.Vector3());
         const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z, 0.001);
-        const scale = 4.18 / maxDim;
+        const scale = 4.25 / maxDim;
         root.scale.setScalar(scale);
 
         const fittedBox = new THREE.Box3().setFromObject(root);
         const center = fittedBox.getCenter(new THREE.Vector3());
-        root.position.set(-center.x, -fittedBox.min.y + 0.003, -center.z);
+        root.position.set(-center.x, -fittedBox.min.y, -center.z);
 
         root.traverse((node) => {
           if (node instanceof THREE.Mesh) {
@@ -367,10 +350,10 @@ export function MclarenWashiStage({
       curPhi += (bridge.targetPhi - curPhi) * alpha;
       curRadius += (bridge.targetRadius - curRadius) * alpha;
 
-      // Adapt radius smoothly so nose-to-wing always fits with room above the bottom dock
-      const aspectBoost = camera.aspect < 1.55 ? 1.55 / Math.max(camera.aspect, 0.92) : 1.0;
+      // Adapt radius smoothly so nose-to-wing fits generously on both mobile & desktop
+      const aspectBoost = camera.aspect < 1.55 ? 1.55 / Math.max(camera.aspect, 0.96) : 1.0;
       const r = curRadius * aspectBoost;
-      const lookY = 0.28;
+      const lookY = 0.44;
 
       camera.position.set(
         r * Math.sin(curPhi) * Math.sin(curTheta),
@@ -387,10 +370,10 @@ export function MclarenWashiStage({
 
       for (let i = 0; i < PETAL_COUNT; i++) {
         const p = petals[i];
-        p.y -= p.vy * dt * 0.36;
-        if (p.y < 0.02) p.y = 2.4;
+        p.y -= p.vy * dt * 0.34;
+        if (p.y < 0.04) p.y = 2.3;
         const a = p.baseAngle + elapsed * p.speed;
-        const wobble = Math.sin(elapsed * p.swayFreq + p.phase) * 0.16;
+        const wobble = Math.sin(elapsed * p.swayFreq + p.phase) * 0.14;
         dummy.position.set(
           Math.cos(a) * (p.radius + wobble),
           p.y,
